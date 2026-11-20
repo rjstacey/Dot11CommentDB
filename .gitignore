@@ -8,6 +8,7 @@ node_modules
 .elasticbeanstalk
 build
 !build/.platform
+build.zip
 
 *storybook.log
 storybook-static
