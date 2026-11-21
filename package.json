@@ -18,7 +18,7 @@
 		"version": "echo version $npm_package_name-$npm_package_version",
 		"build": "npm version patch && npm run build --workspaces",
 		"test-build": "npm run build --workspaces",
-		"deploy": "(cd build; zip -rq ../build.zip .) && eb deploy --label $npm_package_name-$npm_package_version test-802tools-env --archive build.zip --region us-west-2"
+		"deploy": "(cd build; zip -rq ../build.zip .) && eb deploy --label $npm_package_name-$npm_package_version"
 	},
 	"repository": {
 		"type": "git",
