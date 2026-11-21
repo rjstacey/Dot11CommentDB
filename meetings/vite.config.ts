@@ -41,6 +41,12 @@ export default defineConfig(({ command, mode }) => {
 				devOptions: {
 					enabled: false,
 				},
+				workbox: {
+					globPatterns: [
+						"**/*.{js,css,ico,png,svg,.woff,.woff2}",
+					],
+					navigateFallback: null,
+				},
 				manifest: {
 					name: "802 tools | Meetings",
 					short_name: "802|MTG",

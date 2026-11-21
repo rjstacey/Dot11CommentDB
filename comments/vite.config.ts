@@ -45,8 +45,9 @@ export default defineConfig(({ command, mode }) => {
 				registerType: "autoUpdate",
 				workbox: {
 					globPatterns: [
-						"**/*.{js,css,html,ico,png,svg,.woff,.woff2}",
+						"**/*.{js,css,ico,png,svg,.woff,.woff2}",
 					],
+					navigateFallback: null,
 				},
 				includeAssets: ["*.ico", "*.svg", "*.png"],
 				manifest: {
