@@ -44,8 +44,9 @@ export default defineConfig(({ command, mode }) => {
 				},
 				registerType: "autoUpdate",
 				workbox: {
+					//maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
 					globPatterns: [
-						"**/*.{js,css,ico,png,svg,.woff,.woff2}",
+						"**/*.{js,css,ico,png,svg,.woff,.woff2,wasm}",
 					],
 					navigateFallback: null,
 				},

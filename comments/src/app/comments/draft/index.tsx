@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { v4 as uuid } from "uuid";
-import { PDFViewer, PDFViewerRef, DocumentManagerPlugin, ScrollPlugin, AnnotationPlugin, PdfAnnotationSubtype, PdfAnnotationBorderStyle, PdfAnnotationObject } from '@embedpdf/react-pdf-viewer';
+import { PDFViewer, type Viewer, type Layout } from '@embedpdf/viewer-react';
+import type { OpenDocumentResult } from '@embedpdf/react/runtime';
+import type { AnnotationDraft, AnnotationRef } from '@embedpdf/react/annotation';
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentsState, CommentResolution, selectCommentsBallot } from "@/store/comments";
-import { type Ballot, openDraft } from "@/store/ballots";
+import { openDraft } from "@/store/ballots";
 
-function commentAnnotation(comment: CommentResolution, ballot: Ballot | undefined): PdfAnnotationObject {
+function commentAnnotation(comment: CommentResolution): AnnotationDraft {
 	const pageLine = comment.Page ? comment.Page : 0;
-	const pageNumber = Math.floor(pageLine);
 	const lineNumber = (pageLine - Math.floor(pageLine)) * 100;
 
 	const lineStart = 60;
@@ -16,143 +16,148 @@ function commentAnnotation(comment: CommentResolution, ballot: Ballot | undefine
 	const lineSpacing = (lineEnd - lineStart) / nLines;
 	const x = 50;
 	const y = lineStart + lineNumber * lineSpacing;
-	const size = { width: 10, height: 10 };
-
-	const contents = `Comment:\n${comment.Comment}\n\nProposed Change:\n${comment.ProposedChange}`;
+	const contents = `Commenter: ${comment.CommenterName}\n\nComment:\n${comment.Comment}\n\nProposed Change:\n${comment.ProposedChange}`;
 
 	return {
-		id: uuid(),
-		type: PdfAnnotationSubtype.CIRCLE,
-		pageIndex: pageNumber - 1,
-		rect: { origin: { x, y }, size },
-		color: "red",
-		strokeColor: "red",
+		subtype: 'circle',
+		box: { x, y, width: 10, height: 10 },
+		color: '#ff0000',
+		interiorColor: '#ffeb96',
 		strokeWidth: 0.5,
-		strokeStyle: PdfAnnotationBorderStyle.SOLID,
+		borderStyle: 'solid',
 		opacity: 1,
-		author: comment.CommenterName,
-		created: ballot?.End ? new Date(ballot.End) : new Date(Date.now()),
 		contents,
-		flags: ["readOnly"],
+		readOnly: true,
 	};
 }
 
-type DocState = {
-	id: string | null;
-	ballot_id: number | null;
+type BufferName = {
+	buffer: ArrayBuffer;
 	name: string;
-	isReady: boolean;
+} | {
+	buffer: null;
+	name: null;
 };
-const docStateNull = { id: null, ballot_id: null, name: "", isReady: false };
 
-type Plugins = {
-	docManager: ReturnType<DocumentManagerPlugin['provides']>;
-	scroll: ReturnType<ScrollPlugin['provides']>;
-	annotation: ReturnType<AnnotationPlugin['provides']>;
-}
+type State = {
+	ballotId: number | null;
+	bufferP: Promise<BufferName | null> | null;
+	documentP: Promise<OpenDocumentResult | null> | null;
+	documentId: string | null;
+} & BufferName;
+
+const stateNull: State = { ballotId: null, bufferP: null, buffer: null, name: null, documentP: null, documentId: null };
+
+const layout = (layout: Layout) => layout
+	.remove('menu:document', { from: 'main' })
+	.remove('menu:view', { from: 'main' })
+	.remove('panel:thumbnails', { from: 'main' })
+	.addMenu('menu', [
+		{ title: 'Document', items: ['document:open', 'document:download', 'document:print'] },
+		{ title: 'Page layout', items: ['view:single-page', 'view:two-pages', 'view:cover-page'] },
+		{ title: 'Scrolling', items: ['view:scroll-vertical', 'view:scroll-horizontal', 'view:scroll-paged'] },
+		{ title: 'Rotate', items: ['view:rotate-clockwise', 'view:rotate-counterclockwise'] }
+	])
+	.add('menu:document', { to: 'main', section: 'start', before: 'zoom' })	
+	.add('panel:outline', { to: 'main', section: 'start', before: 'zoom' })
+	.add('view:fullscreen', { to: 'main', section: 'end' });
+
+const commands =  [
+	{ id: 'menu:document', label: 'Document', icon: 'menu', menu: 'menu' }
+];
+
+const config = {
+	commands,
+	layout
+};
 
 export function DraftDetail() {
 	const dispatch = useAppDispatch();
-	const viewerRef = useRef<PDFViewerRef>(null);
+	const [viewer, setViewer] = useState<Viewer | null>(null);
+	const [state, setState] = useState<State>(stateNull);
+	const annotationsRef = useRef<AnnotationRef[]>([]);
 	const { selected, entities } = useAppSelector(selectCommentsState);
 	const comments = useMemo(() => selected.map((id) => entities[id]!).filter(Boolean), [selected, entities]);
 	const ballot = useAppSelector(selectCommentsBallot);
-	const [plugins, setPlugins] = useState<Plugins | null>(null);
-	const [docState, setDocState] = useState<DocState>(docStateNull);
-	const annotationsRef = useRef<PdfAnnotationObject[]>([]);
-
-	const onViewerReady = useCallback(async () => {
-		const registry = await viewerRef.current?.registry;
-		const docManager = registry
-			?.getPlugin<DocumentManagerPlugin>('document-manager')
-			?.provides();
-		docManager?.onDocumentOpened(async (doc) => {
-			console.log(`Opened: ${doc.name} (${doc.id})`);
-			setDocState(s => s.id === doc.id ? { ...s, name: doc.name || "Untitled" } : s);
-		});
-		docManager?.onDocumentClosed(async (documentId) => {
-			console.log(`Closed: ${documentId}`);
-			setDocState(s => s.id === documentId ? docStateNull : s);
-		});
-		docManager?.onDocumentError(async (doc) => {
-			console.log(`Error: ${doc.documentId}`);
-		});
-		docManager?.onActiveDocumentChanged(async ({ currentDocumentId }) => {
-			console.log(`Active: ${currentDocumentId}`);
-			setDocState(s => s.id !== currentDocumentId ? { ...s, isReady: false } : s);
-		});
-
-		const scroll = registry
-			?.getPlugin<ScrollPlugin>('scroll')
-			?.provides();
-		scroll?.onLayoutReady((event) => {
-			console.log(`Layout ready ${event.documentId}`);
-			setDocState(s => s.id === event.documentId ? { ...s, isReady: true } : s);
-		});
-
-		const annotation = registry
-			?.getPlugin<AnnotationPlugin>('annotation')
-			?.provides();
-
-		if (docManager && scroll && annotation)
-			setPlugins({ docManager, scroll, annotation });
-	}, [setPlugins, setDocState]);
 
 	useEffect(() => {
-		if (!plugins) return;
-		const { docManager } = plugins;
+		if (!viewer) return;
+		return viewer.documents.onClosed(({ documentId }) => {
+			annotationsRef.current = [];
+			setState(s => s.documentId === documentId ? ({...s, documentId: null }) : s);
+    	});
+	}, [viewer]);
 
-		if (docState.id && docState.ballot_id !== ballot?.id) {
-			docManager.closeDocument(docState.id);
-			return;
+	useEffect(() => {
+		let ballotId = ballot?.id ?? null;
+		let newState = state;
+
+		if (state.ballotId !== ballotId) {
+			if (state.documentId && viewer) {
+				// A document (different ballot) is currently open => close it
+				viewer.documents.close(state.documentId);
+			}
+			newState = { ...stateNull, ballotId };
+			setState(newState);
 		}
-
-		async function openDoc() {
-			const file = await dispatch(openDraft(ballot!));
-			console.log("open draft", file)
-			if (file) {
-				let doc;
-				try {
-					doc = await docManager.openDocumentBuffer({
-						buffer: await file.arrayBuffer(),
-						name: file.name,
-						autoActivate: true
-					}).toPromise();
-				} catch (error) {
-					console.error("Failed to open document buffer:", error);
-					return;
-				}
-				setDocState({ id: doc.documentId, ballot_id: ballot!.id, name: file.name, isReady: false });
+		
+		if (ballot && ballot.DocLink !== null) {
+			if (newState.bufferP === null) {
+				const bufferP = dispatch(openDraft(ballot)).then(async (file) => {
+					const bufferName = file? {buffer: await file.arrayBuffer(), name: file.name || 'unknown'} : {buffer: null, name: null};
+					setState(s => s.ballotId === ballotId ? ({ ...s, ...bufferName }) : s);
+					return bufferName;
+				});
+				setState(s => ({ ...s, bufferP }));
+			}
+			else if (newState.documentP === null && newState.buffer !== null && viewer !== null) {
+				newState.documentP = viewer.documents.open({ kind: "bytes", bytes: newState.buffer }, { name: newState.name! }).then((result) => {
+					const { document } = result;
+					setState(s => s.ballotId === ballotId ? ({ ...s, documentId: document.id }) : s);
+					return result;
+				});
+				setState(newState);
 			}
 		}
+	}, [viewer, ballot, state]);
 
-		if (docState.id === null)
-			openDoc();
-	}, [plugins, ballot]);
+	useEffect(() => {
+		if (viewer === null || state.documentId === null) return;
 
-	useLayoutEffect(() => {
-		async function updateAnnotations() {
-			const { annotation, scroll } = plugins!;
+		const documentViewer = viewer.forDocument(state.documentId);
+		const annotation = documentViewer.get('annotation');
+		const stage = documentViewer.get('stage');
 
-			annotationsRef.current.forEach((a) => annotation.deleteAnnotation(a.pageIndex, a.id));
-			annotationsRef.current = comments.map(c => commentAnnotation(c, ballot));
-			annotationsRef.current.forEach(a => annotation.createAnnotation(a.pageIndex, a))
-			const a = annotationsRef.current[0];
-			if (a)
-				scroll.scrollToPage({ pageNumber: a.pageIndex + 1, behavior: 'instant' });
+		function clearAnnotations() {
+			const previousAnnotations = annotationsRef.current;
+			annotationsRef.current = [];
+			previousAnnotations.map(ref => annotation.delete(ref));
 		}
-		if (docState.isReady) updateAnnotations();
-	}, [ballot, comments, docState.isReady]);
+
+		async function updateAnnotations() {
+			const createdAnnotations = await Promise.all(comments.map(async comment => {
+				const pageIndex = Math.max(0, Math.floor(comment.Page || 0) - 1);
+				const { annotation: created } = await annotation.create(pageIndex, commentAnnotation(comment));
+				return created.ref;
+			}));
+			annotationsRef.current = createdAnnotations;
+
+			if (comments[0])
+				stage.goToPage(Math.max(0, Math.floor(comments[0].Page || 0) - 1), { behavior: 'instant' });
+		}
+
+		updateAnnotations();
+		return clearAnnotations;
+	}, [viewer, comments, state.documentId]);
 
 	return (
 		<PDFViewer
-			ref={viewerRef}
-			className="d-flex w-100 flex-grow-1 overflow-auto"
-			onReady={onViewerReady}
-			config={{
-				theme: { preference: 'light' },
-				disabledCategories: ['annotation', 'print', 'export', 'insert', 'form', 'redaction'],
-			}}
+			className="w-100"
+			theme="light"
+			onReady={setViewer}
+			readOnly
+			warnBeforeLeaving={false}
+			{...config}
 		/>
 	);
 }
