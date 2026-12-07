@@ -156,7 +156,13 @@ export const fields: Fields = {
 	Page: {
 		label: "Page",
 		type: FieldType.NUMERIC,
-		dataRenderer: v => v.toFixed(2)
+		dataRenderer: v => {
+			try {
+				return v.toFixed(2);
+			} catch {
+				return "";
+			}
+		}
 	},
 	Comment: { label: "Comment" },
 	ProposedChange: { label: "Proposed change" },

@@ -10,20 +10,28 @@ function commentAnnotation(comment: CommentResolution): AnnotationDraft {
 	const pageLine = comment.Page ? comment.Page : 0;
 	const lineNumber = (pageLine - Math.floor(pageLine)) * 100;
 
-	const lineStart = 60;
-	const lineEnd = 710;
+	const lineStart = 65;
+	const lineEnd = 715;
 	const nLines = 65;
 	const lineSpacing = (lineEnd - lineStart) / nLines;
 	const x = 50;
 	const y = lineStart + lineNumber * lineSpacing;
-	const contents = `Commenter: ${comment.CommenterName}\n\nComment:\n${comment.Comment}\n\nProposed Change:\n${comment.ProposedChange}`;
+	const contents = `CID: ${comment.CID}\n\nCommenter: ${comment.CommenterName}\n\nComment:\n${comment.Comment}\n\nProposed Change:\n${comment.ProposedChange}`;
 
 	return {
-		subtype: 'circle',
-		box: { x, y, width: 10, height: 10 },
+		subtype: 'polygon',
+		vertices: [
+			{ x: x - 10, y: y - 2 },
+			{ x: x + 2, y: y - 2 },
+			{ x: x + 2, y: y - 5 },
+			{ x: x + 10, y },
+			{ x: x + 2, y: y + 5 },
+			{ x: x + 2, y: y + 2 },
+			{ x: x - 10, y: y + 2 },
+		],
 		color: '#ff0000',
 		interiorColor: '#ffeb96',
-		strokeWidth: 0.5,
+		strokeWidth: 1.5,
 		borderStyle: 'solid',
 		opacity: 1,
 		contents,
