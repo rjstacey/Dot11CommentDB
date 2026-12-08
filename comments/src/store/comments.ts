@@ -1,19 +1,7 @@
 import { v4 as uuid } from "uuid";
 import { createSelector, createAction } from "@reduxjs/toolkit";
-import type {
-	Action,
-	EntityId,
-	PayloadAction,
-	ThunkAction
-} from "@reduxjs/toolkit";
-import {
-	fetcher,
-	setError,
-	createAppTableDataSlice,
-	getAppTableDataSelectors,
-	FieldType,
-	Fields
-} from "@common";
+import type { Action, EntityId, PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { fetcher, setError, createAppTableDataSlice, getAppTableDataSelectors, FieldType, Fields } from "@common";
 
 import type { RootState, AppThunk } from ".";
 import {
@@ -71,8 +59,7 @@ export type {
 };
 export { AdHocStatus, AccessLevel, commentStatusOrder, getCommentStatus };
 
-export type CommentResolutionChange = CommentChange &
-	ResolutionChange & { ResolutionCount?: number };
+export type CommentResolutionChange = CommentChange & ResolutionChange & { ResolutionCount?: number };
 export type CommentResolutionUpdate = {
 	id: EntityId;
 	changes: CommentResolutionChange;
@@ -104,12 +91,10 @@ export const resnStatusMap: Record<ResnStatusType, string> = {
 export const resnStatusOptions: {
 	value: ResnStatusType | null;
 	label: string;
-}[] = (Object.keys(resnStatusMap) as ResnStatusType[]).map(
-	(value: ResnStatusType | null) => ({
-		value,
-		label: resnStatusMap[value!]
-	})
-);
+}[] = (Object.keys(resnStatusMap) as ResnStatusType[]).map((value: ResnStatusType | null) => ({
+	value,
+	label: resnStatusMap[value!]
+}));
 resnStatusOptions.unshift({ value: null, label: "(Blank)" });
 
 const editStatusOptions = [
@@ -118,21 +103,23 @@ const editStatusOptions = [
 	{ value: "N", label: "No change" }
 ];
 
-const mustSatisfyLabels = mustSatisfyOptions.reduce((obj, o) => {
-	obj[o.value] = o.label;
-	return obj;
-}, {} as Record<number, string>);
+const mustSatisfyLabels = mustSatisfyOptions.reduce(
+	(obj, o) => {
+		obj[o.value] = o.label;
+		return obj;
+	},
+	{} as Record<number, string>
+);
 
-function getCID (b: Ballot | undefined, c: CommentResolution) {
+function getCID(b: Ballot | undefined, c: CommentResolution) {
 	let CID: string;
-	if (b && b.Type === BallotType.SA)
-		CID = (b.stage === 0 ? "I" : "R" + b.stage) + "-" + c.CommentID;
+	if (b && b.Type === BallotType.SA) CID = (b.stage === 0 ? "I" : "R" + b.stage) + "-" + c.CommentID;
 	else CID = c.CommentID.toString();
 	if (c.ResolutionCount > 1) CID += "." + c.ResolutionID;
 	return CID;
 }
 
-const commentStatusOptions = commentStatusOrder.map(value => ({
+const commentStatusOptions = commentStatusOrder.map((value) => ({
 	value,
 	label: value ? value : "(Blank)"
 }));
@@ -156,13 +143,7 @@ export const fields: Fields = {
 	Page: {
 		label: "Page",
 		type: FieldType.NUMERIC,
-		dataRenderer: v => {
-			try {
-				return v.toFixed(2);
-			} catch {
-				return "";
-			}
-		}
+		dataRenderer: (v) => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(2) : "")
 	},
 	Comment: { label: "Comment" },
 	ProposedChange: { label: "Proposed change" },
@@ -182,7 +163,7 @@ export const fields: Fields = {
 
 //const selectId = (c) => c.id; //c.CID;
 
-export function getField (entity: CommentResolution, dataKey: string) {
+export function getField(entity: CommentResolution, dataKey: string) {
 	//if (dataKey === "CID") return getCID(entity);
 	if (dataKey === "Status") return getCommentStatus(entity);
 	return entity[dataKey as keyof CommentResolution];
@@ -193,7 +174,7 @@ type Update<T> = {
 	changes: Partial<T>;
 };
 
-function getResolutionCountUpdates (
+function getResolutionCountUpdates(
 	ids: EntityId[],
 	entities: Record<EntityId, CommentResolution>,
 	comment_ids: number[]
@@ -207,7 +188,7 @@ function getResolutionCountUpdates (
 		}
 		const ResolutionCount = comments.length;
 		updates.push(
-			...comments.map(c => ({
+			...comments.map((c) => ({
 				id: c.id,
 				changes: { ResolutionCount }
 			}))
@@ -224,9 +205,7 @@ const initialState = {
 
 const dataSet = "comments";
 const sortComparer = (c1: CommentResolution, c2: CommentResolution) =>
-	c1.CommentID === c2.CommentID
-		? (c1.ResolutionID || 0) - (c2.ResolutionID || 0)
-		: c1.CommentID - c2.CommentID;
+	c1.CommentID === c2.CommentID ? (c1.ResolutionID || 0) - (c2.ResolutionID || 0) : c1.CommentID - c2.CommentID;
 const slice = createAppTableDataSlice({
 	name: dataSet,
 	fields,
@@ -234,7 +213,7 @@ const slice = createAppTableDataSlice({
 	sortComparer,
 	initialState,
 	reducers: {
-		setRoleGroupId (state, action: { payload: string | null }) {
+		setRoleGroupId(state, action: { payload: string | null }) {
 			state.roleGroupId = action.payload;
 		}
 	},
@@ -255,16 +234,16 @@ const slice = createAppTableDataSlice({
 			)
 			.addMatcher(
 				(action: Action) => action.type === clearComments.toString(),
-				state => {
+				(state) => {
 					dataAdapter.removeAll(state);
 					state.valid = false;
 				}
 			)
 			.addMatcher(
-				action => action.type === getCommit.toString(),
+				(action) => action.type === getCommit.toString(),
 				(state, action: ReturnType<typeof getCommit>) => {
 					const comments = action.payload;
-					const updates = comments.map(c => ({
+					const updates = comments.map((c) => ({
 						id: c.id,
 						changes: c
 					}));
@@ -272,10 +251,10 @@ const slice = createAppTableDataSlice({
 				}
 			)
 			.addMatcher(
-				action => action.type === updateCommit.toString(),
+				(action) => action.type === updateCommit.toString(),
 				(state, action: ReturnType<typeof updateCommit>) => {
 					const { comments } = action.payload;
-					const updates = comments.map(c => ({
+					const updates = comments.map((c) => ({
 						id: c.id,
 						changes: c
 					}));
@@ -283,38 +262,26 @@ const slice = createAppTableDataSlice({
 				}
 			)
 			.addMatcher(
-				action => action.type === addManyRollback.toString(),
+				(action) => action.type === addManyRollback.toString(),
 				(state, action: ReturnType<typeof addManyRollback>) => {
 					const added_ids = action.payload;
-					if (!Array.isArray(added_ids))
-						console.error("missing or bad payload; expected array");
-					const comment_ids = added_ids.map(
-						id => state.entities[id]!.comment_id
-					);
+					if (!Array.isArray(added_ids)) console.error("missing or bad payload; expected array");
+					const comment_ids = added_ids.map((id) => state.entities[id]!.comment_id);
 					dataAdapter.removeMany(state, added_ids);
 					const { ids, entities } = state;
-					const updates = getResolutionCountUpdates(
-						ids,
-						entities,
-						comment_ids
-					);
+					const updates = getResolutionCountUpdates(ids, entities, comment_ids);
 					dataAdapter.updateMany(state, updates);
 				}
 			)
 			.addMatcher(
-				action => action.type === removeManyRollback.toString(),
+				(action) => action.type === removeManyRollback.toString(),
 				(state, action: ReturnType<typeof removeManyRollback>) => {
 					const comments = action.payload;
-					if (!Array.isArray(comments))
-						console.error("missing or bad payload; expected array");
+					if (!Array.isArray(comments)) console.error("missing or bad payload; expected array");
 					dataAdapter.addMany(state, comments);
 					const { ids, entities } = state;
-					const comment_ids = comments.map(c => c.comment_id);
-					const updates = getResolutionCountUpdates(
-						ids,
-						entities,
-						comment_ids
-					);
+					const comment_ids = comments.map((c) => c.comment_id);
+					const updates = getResolutionCountUpdates(ids, entities, comment_ids);
 					dataAdapter.updateMany(state, updates);
 				}
 			);
@@ -327,9 +294,7 @@ export default slice;
 export const commentsActions: {
 	setSelected: (
 		ids: EntityId[]
-	) =>
-		| PayloadAction<EntityId[]>
-		| ThunkAction<void, unknown, unknown, PayloadAction<EntityId[]>>;
+	) => PayloadAction<EntityId[]> | ThunkAction<void, unknown, unknown, PayloadAction<EntityId[]>>;
 } & Omit<typeof slice.actions, "setSelected"> = slice.actions;
 
 const {
@@ -344,19 +309,13 @@ const {
 } = slice.actions;
 
 // Overload getPending() with one that sets ballot_id
-const getPending = createAction<{ ballot_id: number | null }>(
-	dataSet + "/getPending"
-);
+const getPending = createAction<{ ballot_id: number | null }>(dataSet + "/getPending");
 export const clearComments = createAction(dataSet + "/clear");
 
 const getCommit = createAction<CommentResolution[]>(dataSet + "/getCommit");
-const updateCommit = createAction<{ comments: CommentResolution[] }>(
-	dataSet + "/updateCommit"
-);
+const updateCommit = createAction<{ comments: CommentResolution[] }>(dataSet + "/updateCommit");
 const addManyRollback = createAction<EntityId[]>(dataSet + "/addManyRollback");
-const removeManyRollback = createAction<CommentResolution[]>(
-	dataSet + "/removeManyRollback"
-);
+const removeManyRollback = createAction<CommentResolution[]>(dataSet + "/removeManyRollback");
 
 export { setSelected, setUiProperties, setRoleGroupId };
 
@@ -369,14 +328,10 @@ const selectCommentsAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectCommentIds = (state: RootState) =>
-	selectCommentsState(state).ids;
-export const selectCommentEntities = (state: RootState) =>
-	selectCommentsState(state).entities;
-export const selectCommentsBallot_id = (state: RootState) =>
-	selectCommentsState(state).ballot_id;
-export const selectRoleGroupId = (state: RootState) =>
-	selectCommentsState(state).roleGroupId;
+export const selectCommentIds = (state: RootState) => selectCommentsState(state).ids;
+export const selectCommentEntities = (state: RootState) => selectCommentsState(state).entities;
+export const selectCommentsBallot_id = (state: RootState) => selectCommentsState(state).ballot_id;
+export const selectRoleGroupId = (state: RootState) => selectCommentsState(state).roleGroupId;
 
 export const selectCommentsBallot = (state: RootState) => {
 	const ballot_id = selectCommentsBallot_id(state);
@@ -405,20 +360,16 @@ export const selectCommentsRoleAccess = (state: RootState) => {
 	return AccessLevel.ro;
 };
 
-const selectCommentsLastModified = createSelector(
-	selectCommentIds,
-	selectCommentEntities,
-	(ids, entities) => {
-		let lastModified = 0;
-		ids.forEach(id => {
-			const c = entities[id]!;
-			const d = c.LastModifiedTime ? Date.parse(c.LastModifiedTime) : 0;
-			if (d > lastModified) lastModified = d;
-			return lastModified;
-		});
-		return new Date(lastModified).toISOString();
-	}
-);
+const selectCommentsLastModified = createSelector(selectCommentIds, selectCommentEntities, (ids, entities) => {
+	let lastModified = 0;
+	ids.forEach((id) => {
+		const c = entities[id]!;
+		const d = c.LastModifiedTime ? Date.parse(c.LastModifiedTime) : 0;
+		if (d > lastModified) lastModified = d;
+		return lastModified;
+	});
+	return new Date(lastModified).toISOString();
+});
 
 export const selectSyncedCommentEntities = createSelector(
 	selectCommentIds,
@@ -444,6 +395,12 @@ export const commentsSelectors = getAppTableDataSelectors(selectCommentsState, {
 	selectEntities: selectSyncedCommentEntities,
 	getField
 });
+
+export const selectCommentsSelectedFilteredIds = createSelector(
+	commentsSelectors.selectSelected,
+	commentsSelectors.selectFilteredIds,
+	(selectedIds, filteredIds) => selectedIds.filter((id) => filteredIds.includes(id))
+);
 
 /*
  * Thunk actions
@@ -515,13 +472,11 @@ export const updateComments =
 		for (const id of ids) {
 			const c = entities[id]!;
 			const comment_id = c.comment_id;
-			const u = updates.find(u => u.id === comment_id);
+			const u = updates.find((u) => u.id === comment_id);
 			if (u) {
 				localUpdates.push({ id, changes: u.changes });
 				const changes: CommentResolutionChange = {};
-				for (const key of Object.keys(
-					u.changes
-				) as (keyof CommentResolution)[]) {
+				for (const key of Object.keys(u.changes) as (keyof CommentResolution)[]) {
 					// @ts-expect-error - 2322
 					changes[key] = c[key];
 				}
@@ -539,8 +494,7 @@ export const updateComments =
 export const deleteAllComments =
 	(ballot_id: number): AppThunk =>
 	async (dispatch, getState) => {
-		if (selectCommentsBallot_id(getState()) === ballot_id)
-			dispatch(clearComments());
+		if (selectCommentsBallot_id(getState()) === ballot_id) dispatch(clearComments());
 		const summary = { Count: 0, CommentIDMin: 0, CommentIDMax: 0 };
 		dispatch(updateBallotsLocal([{ id: ballot_id, Comments: summary }]));
 		const url = `${baseCommentsUrl}/${ballot_id}/removeAll`;
@@ -558,8 +512,7 @@ export const deleteComments =
 		const { ids, entities } = selectCommentsState(getState());
 		const commentResolution_ids = [];
 		for (const id of ids) {
-			if (comment_ids.includes(entities[id]!.comment_id))
-				commentResolution_ids.push(id);
+			if (comment_ids.includes(entities[id]!.comment_id)) commentResolution_ids.push(id);
 		}
 		dispatch(localRemoveMany(commentResolution_ids));
 		//const summary = { Count: 0, CommentIDMin: 0, CommentIDMax: 0 };
@@ -580,11 +533,9 @@ export const importComments =
 		const url = `${baseCommentsUrl}/${ballot_id}/import`;
 		try {
 			const response = await fetcher.post(url, { startCommentId });
-			const { comments, ballot } =
-				uploadCommentsResponseSchema.parse(response);
+			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState()))
-				dispatch(localAddMany(comments));
+			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
@@ -597,11 +548,9 @@ export const uploadComments =
 		const params = { startCommentId: 1 };
 		try {
 			const response = await fetcher.postFile(url, file, params);
-			const { comments, ballot } =
-				uploadCommentsResponseSchema.parse(response);
+			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState()))
-				dispatch(localAddMany(comments));
+			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
@@ -614,11 +563,9 @@ export const uploadUserComments =
 		const params = { SAPIN: sapin };
 		try {
 			const response = await fetcher.postFile(url, file, params);
-			const { comments, ballot } =
-				uploadCommentsResponseSchema.parse(response);
+			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState()))
-				dispatch(localAddMany(comments));
+			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
@@ -630,11 +577,9 @@ export const uploadPublicReviewComments =
 		const url = `${baseCommentsUrl}/${ballot_id}/publicReviewUpload`;
 		try {
 			const response = await fetcher.postFile(url, file);
-			const { comments, ballot } =
-				uploadCommentsResponseSchema.parse(response);
+			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState()))
-				dispatch(localAddMany(comments));
+			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
@@ -646,11 +591,9 @@ export const setStartCommentId =
 		const url = `${baseCommentsUrl}/${ballot_id}/startCommentId`;
 		try {
 			const response = await fetcher.patch(url, { startCommentId });
-			const { comments, ballot } =
-				uploadCommentsResponseSchema.parse(response);
+			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState()))
-				dispatch(localAddMany(comments));
+			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("PATCH " + url, error));
 		}
@@ -676,13 +619,11 @@ const updateMany =
 		const { entities, ballot_id } = selectCommentsState(state);
 		const lastModified = selectCommentsLastModified(state);
 
-		const rollbackUpdates = updates.map(u => {
+		const rollbackUpdates = updates.map((u) => {
 			const id = u.id;
 			const changes: Partial<CommentResolution> = {};
 			const entity = entities[id]!;
-			for (const key of Object.keys(
-				u.changes
-			) as (keyof CommentResolution)[]) {
+			for (const key of Object.keys(u.changes) as (keyof CommentResolution)[]) {
 				// @ts-expect-error - abcd
 				changes[key] = entity[key];
 			}
@@ -704,7 +645,7 @@ const removeMany =
 		const { entities, ballot_id } = selectCommentsState(state);
 		const lastModified = selectCommentsLastModified(state);
 
-		const comments = ids.map(id => entities[id]!);
+		const comments = ids.map((id) => entities[id]!);
 		dispatch(localRemoveMany(ids));
 		const url = `${baseResolutionsUrl}/${ballot_id}?modifiedSince=${lastModified}`;
 		const effect: Effect = { url, method: "DELETE", params: ids };
@@ -738,9 +679,7 @@ export const addResolutions =
 			}
 
 			// Find a unique ResolutionID
-			const existingResolutionIDs = new Set(
-				comments.map(c => c.ResolutionID)
-			);
+			const existingResolutionIDs = new Set(comments.map((c) => c.ResolutionID));
 			let ResolutionID = 0;
 			while (existingResolutionIDs.has(ResolutionID)) ResolutionID++;
 
@@ -773,7 +712,7 @@ export const addResolutions =
 
 				// Update ResolutionCount for other comments
 				updates.push(
-					...comments.map(c => ({
+					...comments.map((c) => ({
 						id: c.id,
 						changes: { ResolutionCount }
 					}))
@@ -788,7 +727,7 @@ export const addResolutions =
 		const url = `${baseResolutionsUrl}/${ballot_id}?modifiedSince=${lastModified}`;
 		const effect: Effect = { url, method: "POST", params: remoteAdds };
 		const commit: Action = { type: updateCommit.toString() };
-		const rollback: Action = addManyRollback(adds.map(c => c.id));
+		const rollback: Action = addManyRollback(adds.map((c) => c.id));
 		dispatch(offlineFetch({ effect, commit, rollback }));
 		dispatch(setSelected(selected));
 	};
@@ -821,20 +760,12 @@ export const deleteResolutions =
 			const resolution_ids = toDelete[comment_id];
 
 			// Sort by ResolutionID
-			resolution_ids.sort(
-				(id1, id2) =>
-					(entities[id1]!.ResolutionID || 0) -
-					(entities[id2]!.ResolutionID || 0)
-			);
+			resolution_ids.sort((id1, id2) => (entities[id1]!.ResolutionID || 0) - (entities[id2]!.ResolutionID || 0));
 
 			// Find all comments that would remain
 			const remainingComments = ids
-				.map(id => entities[id]!)
-				.filter(
-					c =>
-						c.comment_id === comment_id &&
-						!resolution_ids.includes(c.id)
-				);
+				.map((id) => entities[id]!)
+				.filter((c) => c.comment_id === comment_id && !resolution_ids.includes(c.id));
 
 			if (remainingComments.length === 0) {
 				// No resolutions would remain with this comment_id
@@ -855,7 +786,7 @@ export const deleteResolutions =
 				// Update the ResolutionCount for the remaining comments
 				const ResolutionCount = remainingComments.length;
 				commentUpdates.push(
-					...remainingComments.map(c => ({
+					...remainingComments.map((c) => ({
 						id: c.id,
 						changes: { ResolutionCount }
 					}))
@@ -871,13 +802,7 @@ export const deleteResolutions =
 		dispatch(setSelected(selected));
 	};
 
-export type FieldToUpdate =
-	| "cid"
-	| "clausepage"
-	| "adhoc"
-	| "assignee"
-	| "resolution"
-	| "editing";
+export type FieldToUpdate = "cid" | "clausepage" | "adhoc" | "assignee" | "resolution" | "editing";
 export type MatchAlgo = "cid" | "comment" | "elimination";
 export type MatchUpdate = "all" | "any" | "add";
 
@@ -898,7 +823,7 @@ export const uploadResolutions =
 		sheetName: string,
 		file: File
 	): AppThunk<UploadResult | undefined> =>
-	async dispatch => {
+	async (dispatch) => {
 		const url = `${baseResolutionsUrl}/${ballot_id}/upload`;
 		const params: ResolutionsUploadParams = {
 			toUpdate,
@@ -914,15 +839,7 @@ export const uploadResolutions =
 			dispatch(setError("Unable to upload resolutions", error));
 			return;
 		}
-		const {
-			comments,
-			ballot,
-			matched,
-			unmatched,
-			added,
-			remaining,
-			updated
-		} = r;
+		const { comments, ballot, matched, unmatched, added, remaining, updated } = r;
 		dispatch(getPending({ ballot_id }));
 		dispatch(getSuccess(comments));
 		dispatch(updateBallotsLocal([ballot]));
@@ -937,7 +854,7 @@ export const exportCommentsSpreadsheet =
 		file?: File,
 		appendSheets = false
 	): AppThunk =>
-	async dispatch => {
+	async (dispatch) => {
 		const params: CommentsExportParams = {
 			format,
 			style,

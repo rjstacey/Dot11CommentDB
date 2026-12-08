@@ -1,14 +1,9 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
-import {
-	ConfirmModal,
-	shallowDiff,
-	Multiple,
-	deepMergeTagMultiple,
-	useDebounce,
-} from "@common";
+import { ConfirmModal, shallowDiff, Multiple, deepMergeTagMultiple, useDebounce } from "@common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	selectCommentsState,
+	selectCommentsSelectedFilteredIds,
 	CommentResolution,
 	Comment,
 	CommentChange,
@@ -21,14 +16,12 @@ import {
 	AccessLevel,
 	updateComments,
 	deleteResolutions,
-	deleteComments,
+	deleteComments
 } from "@/store/comments";
 import { useCommentsAccess } from "./useCommentsAccess";
 
 export type MultipleCommentResolution = Multiple<CommentResolution>;
-export type MultipleComment = Multiple<
-	Omit<Comment, "id"> & { Vote?: CommentResolution["Vote"] }
->;
+export type MultipleComment = Multiple<Omit<Comment, "id"> & { Vote?: CommentResolution["Vote"] }>;
 export type MultipleResolution = Multiple<Resolution>;
 
 type CommentsEditState =
@@ -72,7 +65,7 @@ function commentFromCommentResolution(cr: CommentResolution): Comment {
 		CommenterEmail: cr.CommenterEmail,
 		//Vote: cr.Vote,
 		LastModifiedBy: cr.LastModifiedBy,
-		LastModifiedTime: cr.LastModifiedTime,
+		LastModifiedTime: cr.LastModifiedTime
 	} satisfies Comment;
 }
 
@@ -92,20 +85,17 @@ function resolutionFromCommentResolution(cr: CommentResolution): Resolution {
 		EditInDraft: cr.EditInDraft,
 		EditNotes: cr.EditNotes,
 		LastModifiedBy: cr.LastModifiedBy,
-		LastModifiedTime: cr.LastModifiedTime,
+		LastModifiedTime: cr.LastModifiedTime
 	} satisfies Resolution;
 }
 
 export function useCommentsEdit(readOnly: boolean) {
 	const dispatch = useAppDispatch();
-	const { selected, entities, loading, valid } =
-		useAppSelector(selectCommentsState);
-	const commentResolutions = useMemo(
-		() => selected.map((id) => entities[id]!).filter(Boolean),
-		[selected, entities],
-	);
-	const [commentsAccess, resolutionsAccess] =
-		useCommentsAccess(commentResolutions);
+	const { entities, loading, valid } = useAppSelector(selectCommentsState);
+	const selected = useAppSelector(selectCommentsSelectedFilteredIds);
+
+	const commentResolutions = useMemo(() => selected.map((id) => entities[id]!).filter(Boolean), [selected, entities]);
+	const [commentsAccess, resolutionsAccess] = useCommentsAccess(commentResolutions);
 
 	const initState = useCallback((): CommentsEditState => {
 		let message: string;
@@ -117,17 +107,13 @@ export function useCommentsEdit(readOnly: boolean) {
 			const comments: Comment[] = [];
 			const resolutions: Resolution[] = [];
 			for (const cr of commentResolutions) {
-				if (!comments.find((c) => c.id === cr.comment_id))
-					comments.push(commentFromCommentResolution(cr));
-				if (cr.resolution_id)
-					resolutions.push(resolutionFromCommentResolution(cr));
+				if (!comments.find((c) => c.id === cr.comment_id)) comments.push(commentFromCommentResolution(cr));
+				if (cr.resolution_id) resolutions.push(resolutionFromCommentResolution(cr));
 			}
 			let commentsEdited = {} as MultipleComment;
-			for (const c of comments)
-				commentsEdited = deepMergeTagMultiple(commentsEdited, c);
+			for (const c of comments) commentsEdited = deepMergeTagMultiple(commentsEdited, c);
 			let resolutionsEdited = {} as MultipleResolution;
-			for (const r of resolutions)
-				resolutionsEdited = deepMergeTagMultiple(resolutionsEdited, r);
+			for (const r of resolutions) resolutionsEdited = deepMergeTagMultiple(resolutionsEdited, r);
 
 			return {
 				action: "update",
@@ -137,12 +123,12 @@ export function useCommentsEdit(readOnly: boolean) {
 				resolutionsSaved: resolutionsEdited,
 				comments,
 				resolutions,
-				commentResolutions,
+				commentResolutions
 			} satisfies CommentsEditState;
 		}
 		return {
 			action: null,
-			message,
+			message
 		} satisfies CommentsEditState;
 	}, [commentResolutions, loading, valid]);
 
@@ -150,20 +136,17 @@ export function useCommentsEdit(readOnly: boolean) {
 
 	const triggerSave = useDebounce(() => {
 		if (state.action !== "update") return;
-		const c_changes = shallowDiff(
-			state.commentsSaved,
-			state.commentsEdited,
-		) as CommentChange;
+		const c_changes = shallowDiff(state.commentsSaved, state.commentsEdited) as CommentChange;
 		if (Object.keys(c_changes).length > 0) {
 			const updates = state.comments.map((c) => ({
 				id: c.id,
-				changes: c_changes,
+				changes: c_changes
 			}));
 			dispatch(updateComments(updates));
 		}
 		const r_changes: ResolutionChange = shallowDiff(
 			state.resolutionsSaved,
-			state.resolutionsEdited,
+			state.resolutionsEdited
 		) as ResolutionChange;
 		if (Object.keys(r_changes).length > 0) {
 			const updates: ResolutionUpdate[] = [];
@@ -171,7 +154,7 @@ export function useCommentsEdit(readOnly: boolean) {
 				if ("id" in r)
 					updates.push({
 						id: r.id,
-						changes: r_changes,
+						changes: r_changes
 					});
 			}
 			if (updates.length > 0) dispatch(updateResolutions(updates));
@@ -184,15 +167,14 @@ export function useCommentsEdit(readOnly: boolean) {
 		setState({
 			...state,
 			commentsSaved: state.commentsEdited,
-			resolutionsSaved: state.resolutionsEdited,
+			resolutionsSaved: state.resolutionsEdited
 		});
 	});
 
 	useEffect(() => {
 		if (
 			state.action === "update" &&
-			(state.commentsEdited !== state.commentsSaved ||
-				state.resolutionsEdited !== state.resolutionsSaved)
+			(state.commentsEdited !== state.commentsSaved || state.resolutionsEdited !== state.resolutionsSaved)
 		) {
 			triggerSave.flush();
 		}
@@ -215,7 +197,7 @@ export function useCommentsEdit(readOnly: boolean) {
 				return { ...state, commentsEdited };
 			});
 		},
-		[readOnly, setState, triggerSave],
+		[readOnly, setState, triggerSave]
 	);
 
 	const onDeleteComments = async () => {
@@ -227,13 +209,13 @@ export function useCommentsEdit(readOnly: boolean) {
 			console.warn("onDeleteComments: bad state");
 			return;
 		}
-		const cidsStr = state.comments.map((c) => c.CommentID).join(", ").toString();
-		const ok = await ConfirmModal.show(
-			"Are you sure you want to delete comments: " + cidsStr + "?",
-		);
+		const cidsStr = state.comments
+			.map((c) => c.CommentID)
+			.join(", ")
+			.toString();
+		const ok = await ConfirmModal.show("Are you sure you want to delete comments: " + cidsStr + "?");
 		if (!ok) return;
-		const ids = state.comments
-			.map((c) => c.id);
+		const ids = state.comments.map((c) => c.id);
 		console.log(ids);
 		await dispatch(deleteComments(ids));
 	};
@@ -252,12 +234,12 @@ export function useCommentsEdit(readOnly: boolean) {
 				triggerSave();
 				const resolutionsEdited = {
 					...state.resolutionsEdited,
-					...changes,
+					...changes
 				};
 				return { ...state, resolutionsEdited };
 			});
 		},
-		[readOnly, setState, triggerSave],
+		[readOnly, setState, triggerSave]
 	);
 
 	const onAddResolutions = async () => {
@@ -275,15 +257,13 @@ export function useCommentsEdit(readOnly: boolean) {
 				state.resolutions.length > 1
 					? "One of the comments has an approved resolution."
 					: "The comment has an approved resolution.";
-			const ok = await ConfirmModal.show(
-				msg + " Are you sure you want to add another resolution?",
-			);
+			const ok = await ConfirmModal.show(msg + " Are you sure you want to add another resolution?");
 			if (!ok) return;
 		}
 
 		// Add one entry per comment_id
 		const resolutions: ResolutionCreate[] = state.comments.map((c) => ({
-			comment_id: c.id,
+			comment_id: c.id
 		}));
 		await dispatch(addResolutions(resolutions));
 	};
@@ -311,6 +291,6 @@ export function useCommentsEdit(readOnly: boolean) {
 		onDeleteComments,
 		onChangeResolutions,
 		onAddResolutions,
-		onDeleteResolutions,
+		onDeleteResolutions
 	};
 }
