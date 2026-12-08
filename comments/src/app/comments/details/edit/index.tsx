@@ -13,6 +13,7 @@ import { useCommentsEdit } from "@/hooks/commentsEdit";
 
 import { ShowAccess } from "@/components/ShowAccess";
 import { FullscreenButton } from "../FullscreenButton";
+import { ShowPdfButton } from "../ShowPdfButton";
 import { ShowHistoryButton } from "../ShowHistoryButton";
 import CommentEdit from "./CommentEdit";
 import ResolutionEdit from "./ResolutionEdit";
@@ -170,8 +171,9 @@ export function CommentEditDetail({
 						</ToggleButton>
 					)}
 				</div>
-				<div className="d-flex justify-content-end gap-2">
+				<div className="d-flex align-items-center justify-content-end gap-2">
 					{actionElements}
+					<ShowPdfButton />
 					<FullscreenButton />
 				</div>
 			</div>

@@ -2,7 +2,7 @@ import { panelKeys, type PanelKey, useCommentsLayout } from "@/hooks/commentsLay
 
 import { CommentsListFilters, CommentsList } from "./list";
 import { CommentsDetail } from "./details";
-import { DraftDetail } from "./draft";
+import { DraftDetail } from "./pdf";
 import { Panels, Panel } from "./panels";
 
 import "./comments.css";
@@ -10,11 +10,9 @@ import "./comments.css";
 function getPanelContent(key: PanelKey) {
 	if (key === "list") {
 		return <CommentsList />;
-	}
-	else if (key === "detail") {
+	} else if (key === "detail") {
 		return <CommentsDetail />;
-	}
-	else if (key === "draft") {
+	} else if (key === "draft") {
 		return <DraftDetail />;
 	}
 }
@@ -24,9 +22,9 @@ export function CommentsMain() {
 
 	return (
 		<>
-			<CommentsListFilters />
+			{visiblePanels.includes("list") && <CommentsListFilters />}
 
-			<Panels widths={widths} setWidths={setWidths} >
+			<Panels widths={widths} setWidths={setWidths}>
 				{panelKeys.map((key) => (
 					<Panel
 						key={key}

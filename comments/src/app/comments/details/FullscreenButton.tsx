@@ -3,15 +3,11 @@ import { Button } from "react-bootstrap";
 import { useCommentsSearch } from "@/hooks/commentsSearch";
 
 export function FullscreenButton() {
-	const { layout, prevLayout, setLayout } = useCommentsSearch();
+	const { layout, setLayout } = useCommentsSearch();
 	const isFullscreen = layout === "detail";
 
 	const toggleFullscreen = () => {
-		if (isFullscreen) {
-			setLayout(prevLayout === "detail" ? "list-detail" : prevLayout);
-		} else {
-			setLayout("detail");
-		}
+		setLayout(isFullscreen ? "list-detail" : "detail");
 	};
 
 	return (
