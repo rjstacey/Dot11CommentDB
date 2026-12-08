@@ -19,6 +19,7 @@ import {
 import { useCommentsEdit } from "@/hooks/commentsEdit";
 
 import { ShowAccess } from "@/components/ShowAccess";
+import { FullscreenButton } from "../FullscreenButton";
 import { ShowHistoryButton } from "../ShowHistoryButton";
 import CommentEdit from "./CommentEdit";
 import ResolutionEdit from "./ResolutionEdit";
@@ -199,6 +200,7 @@ export function CommentEditDetail({
 			</div>
 			<div className="d-flex justify-content-end gap-2">
 				{actionElements}
+				<FullscreenButton />
 			</div>
 		</div>
 		<Container className="main">{content}</Container>
