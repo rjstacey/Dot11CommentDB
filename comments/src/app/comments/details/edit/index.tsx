@@ -1,11 +1,4 @@
-import {
-	Container,
-	Row,
-	Col,
-	Button,
-	ToggleButton,
-	Form,
-} from "react-bootstrap";
+import { Container, Row, Col, Button, ToggleButton, Form } from "react-bootstrap";
 import { MULTIPLE, isMultiple } from "@common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -14,7 +7,7 @@ import {
 	selectCommentsState,
 	CommentResolution,
 	AccessLevel,
-	getCommentStatus,
+	getCommentStatus
 } from "@/store/comments";
 import { useCommentsEdit } from "@/hooks/commentsEdit";
 
@@ -33,16 +26,11 @@ function renderCommentsStatus(commentResolutions: CommentResolution[]) {
 		if (!status) status = s;
 		else if (status !== s) status = MULTIPLE;
 	});
-	if (isMultiple(status))
-		return <span style={{ fontStyle: "italic" }}>(Multiple)</span>;
+	if (isMultiple(status)) return <span style={{ fontStyle: "italic" }}>(Multiple)</span>;
 	else return status;
 }
 
-function CidAndStatusRow({
-	commentResolutions,
-}: {
-	commentResolutions: CommentResolution[];
-}) {
+function CidAndStatusRow({ commentResolutions }: { commentResolutions: CommentResolution[] }) {
 	const cids = commentResolutions.map((c) => c.CID /*getCID(c)*/);
 	const cidsStr = cids.join(", ");
 	const cidsLabel = cids.length > 1 ? "CIDs:" : "CID:";
@@ -67,18 +55,15 @@ const Placeholder = (props: React.ComponentProps<"span">) => (
 
 export function CommentEditDetail({
 	showHistory,
-	setShowHistory,
+	setShowHistory
 }: {
 	showHistory: boolean;
 	setShowHistory: (show: boolean) => void;
-}
-) {
+}) {
 	const dispatch = useAppDispatch();
 
-	const editMode: boolean | undefined =
-		useAppSelector(selectCommentsState).ui.editMode;
-	const setEditMode = (editMode: boolean) =>
-		dispatch(setUiProperties({ editMode }));
+	const editMode: boolean | undefined = useAppSelector(selectCommentsState).ui.editMode;
+	const setEditMode = (editMode: boolean) => dispatch(setUiProperties({ editMode }));
 	const readOnly = !editMode;
 
 	const {
@@ -89,7 +74,7 @@ export function CommentEditDetail({
 		onDeleteComments,
 		onChangeResolutions,
 		onAddResolutions,
-		onDeleteResolutions,
+		onDeleteResolutions
 	} = useCommentsEdit(!editMode);
 
 	const actionElements: React.ReactElement[] = [];
@@ -99,10 +84,7 @@ export function CommentEditDetail({
 				key="delete-comments"
 				variant="outline-danger"
 				title="Delete selected comments"
-				disabled={
-					state.action !== "update" ||
-					!editMode
-				}
+				disabled={state.action !== "update" || !editMode}
 				onClick={onDeleteComments}
 			>
 				<i className="bi-trash me-1" />
@@ -116,10 +98,7 @@ export function CommentEditDetail({
 				key="create-resolution"
 				variant="outline-primary"
 				title="Create alternate resolution"
-				disabled={
-					state.action !== "update" ||
-					!editMode
-				}
+				disabled={state.action !== "update" || !editMode}
 				onClick={onAddResolutions}
 			>
 				<i className="bi-plus-lg me-1" />
@@ -131,10 +110,7 @@ export function CommentEditDetail({
 				key="delete-resolutions"
 				variant="outline-primary"
 				title="Delete selected resolutions"
-				disabled={
-					state.action !== "update" ||
-					!editMode
-				}
+				disabled={state.action !== "update" || !editMode}
 				onClick={onDeleteResolutions}
 			>
 				<i className="bi-trash me-1" />
@@ -142,11 +118,7 @@ export function CommentEditDetail({
 			</Button>
 		);
 		actionElements.push(
-			<ShowHistoryButton
-				key="show-history"
-				showHistory={showHistory}
-				setShowHistory={setShowHistory}
-			/>
+			<ShowHistoryButton key="show-history" showHistory={showHistory} setShowHistory={setShowHistory} />
 		);
 	}
 
@@ -154,35 +126,35 @@ export function CommentEditDetail({
 	if (state.action === null) {
 		content = <Placeholder>{state.message}</Placeholder>;
 	} else {
-		content = <>
-			<CidAndStatusRow
-				commentResolutions={state.commentResolutions}
-			/>
-			<CommentEdit
-				edited={state.commentsEdited}
-				onChange={onChangeComments}
-				readOnly={readOnly || commentsAccess < AccessLevel.rw}
-			/>
-			<ResolutionEdit
-				resolution={state.resolutionsEdited}
-				updateResolution={onChangeResolutions}
-				readOnly={readOnly || resolutionsAccess < AccessLevel.rw}
-				commentsAccess={commentsAccess}
-			/>
-			<EditingNotesRowCollapsable
-				resolution={state.resolutionsEdited}
-				updateResolution={onChangeResolutions}
-				readOnly={readOnly || commentsAccess < AccessLevel.rw}
-			/>
-		</>;
+		content = (
+			<>
+				<CidAndStatusRow commentResolutions={state.commentResolutions} />
+				<CommentEdit
+					edited={state.commentsEdited}
+					onChange={onChangeComments}
+					readOnly={readOnly || commentsAccess < AccessLevel.rw}
+				/>
+				<ResolutionEdit
+					resolution={state.resolutionsEdited}
+					updateResolution={onChangeResolutions}
+					readOnly={readOnly || resolutionsAccess < AccessLevel.rw}
+					commentsAccess={commentsAccess}
+				/>
+				<EditingNotesRowCollapsable
+					resolution={state.resolutionsEdited}
+					updateResolution={onChangeResolutions}
+					readOnly={readOnly || commentsAccess < AccessLevel.rw}
+				/>
+			</>
+		);
 	}
 
-	return <>
-		<div className="d-flex justify-content-between align-items-center">
-			<div className="d-flex align-items-center gap-2">
-				<RoleSelect />
-				{(commentsAccess >= AccessLevel.rw ||
-					resolutionsAccess >= AccessLevel.rw) && (
+	return (
+		<>
+			<div className="d-flex justify-content-between align-items-center">
+				<div className="d-flex align-items-center gap-2">
+					<RoleSelect />
+					{(commentsAccess >= AccessLevel.rw || resolutionsAccess >= AccessLevel.rw) && (
 						<ToggleButton
 							id="toggle-edit-mode"
 							type="checkbox"
@@ -197,13 +169,14 @@ export function CommentEditDetail({
 							{"Edit"}
 						</ToggleButton>
 					)}
+				</div>
+				<div className="d-flex justify-content-end gap-2">
+					{actionElements}
+					<FullscreenButton />
+				</div>
 			</div>
-			<div className="d-flex justify-content-end gap-2">
-				{actionElements}
-				<FullscreenButton />
-			</div>
-		</div>
-		<Container className="main">{content}</Container>
-		<ShowAccess access={[commentsAccess, resolutionsAccess]} />
-	</>;
+			<Container className="main">{content}</Container>
+			<ShowAccess access={[commentsAccess, resolutionsAccess]} />
+		</>
+	);
 }

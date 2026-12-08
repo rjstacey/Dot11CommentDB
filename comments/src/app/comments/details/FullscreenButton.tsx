@@ -9,8 +9,7 @@ export function FullscreenButton() {
 	const toggleFullscreen = () => {
 		if (isFullscreen) {
 			setLayout(prevLayout === "detail" ? "list-detail" : prevLayout);
-		}
-		else {
+		} else {
 			setLayout("detail");
 		}
 	};
