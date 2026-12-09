@@ -13,9 +13,10 @@ export function ShowHistoryButton({
 
 	return (
 		<Button
-			id="toggle-detail-history"
 			variant="outline-warning"
-			value="history"
+			title={showHistory ? "Hide history" : "Show history"}
+			aria-label={showHistory ? "Hide history" : "Show history"}
+			aria-pressed={showHistory}
 			onClick={() => setShowHistory(!showHistory)}
 			active={showHistory}
 			disabled={!isOnline}

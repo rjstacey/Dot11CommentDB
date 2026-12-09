@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { useAppSelector } from "@/store/hooks";
 import { selectTopLevelGroupByName, AccessLevel } from "@/store/groups";
 import { selectCurrentBallotID } from "@/store/ballots";
-import { selectCommentsSearch } from "@/hooks/commentsSearch";
+import { selectCommentsSearch } from "@/hooks/commentsLayout";
 
 type MenuPath = { pathname: string; search?: string };
 type MenuItem = {

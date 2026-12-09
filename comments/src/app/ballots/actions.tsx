@@ -3,11 +3,7 @@ import { Button, Row, Col } from "react-bootstrap";
 import { TableColumnSelector, SplitPanelButton } from "@common";
 
 import { useAppSelector } from "@/store/hooks";
-import {
-	selectBallotsState,
-	ballotsSelectors,
-	ballotsActions,
-} from "@/store/ballots";
+import { selectBallotsState, ballotsSelectors, ballotsActions } from "@/store/ballots";
 
 import { BallotsSubmenu } from "./submenu";
 import { tableColumns, quickSelect } from "./tableColumns";
@@ -17,10 +13,11 @@ export function BallotsActions() {
 	const { loading } = useAppSelector(selectBallotsState);
 
 	return (
-		<Row className="w-100 d-flex justify-content-between align-items-center m-2">
-			<BallotsSubmenu />
-			<Col xs="auto" className="d-flex align-items-center gap-2"
-			>
+		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+			<div className="d-flex align-items-center gap-2">
+				<BallotsSubmenu />
+			</div>
+			<div className="d-flex align-items-center gap-2">
 				<TableColumnSelector
 					columns={tableColumns}
 					selectors={ballotsSelectors}
@@ -28,8 +25,8 @@ export function BallotsActions() {
 					quickSelect={quickSelect}
 				/>
 				<SplitPanelButton selectors={ballotsSelectors} actions={ballotsActions} />
-			</Col>
-			<Col xs="auto" className="d-flex justify-content-end gap-2">
+			</div>
+			<div className="d-flex align-items-center gap-2">
 				<Button
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
@@ -37,7 +34,7 @@ export function BallotsActions() {
 					onClick={refresh}
 					disabled={loading}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }

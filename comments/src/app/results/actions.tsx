@@ -1,4 +1,4 @@
-import { Row, Col, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { TableColumnSelector, SplitPanelButton } from "@common";
 
 import { ResultsSummary } from "./ResultsSummary";
@@ -6,11 +6,7 @@ import { ResultsExport } from "./ResultsExport";
 import ProjectBallotSelector from "@/components/ProjectBallotSelector";
 
 import { useAppSelector } from "@/store/hooks";
-import {
-	selectResultsBallot_id,
-	resultsSelectors,
-	resultsActions,
-} from "@/store/results";
+import { selectResultsBallot_id, resultsSelectors, resultsActions } from "@/store/results";
 import { selectBallot } from "@/store/ballots";
 import { selectIsOnline } from "@/store/offline";
 
@@ -26,19 +22,15 @@ export function ResultsActions() {
 	);
 
 	return (
-		<Row className="w-100 justify-content-between align-items-center">
-			<Col>
+		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+			<div className="d-flex align-items-center gap-2">
 				<ProjectBallotSelector />
-			</Col>
-			<Col xs="auto" className="d-flex justify-content-end gap-2">
-				<TableColumnSelector
-					columns={tableColumns}
-					selectors={resultsSelectors}
-					actions={resultsActions}
-				/>
+			</div>
+			<div className="d-flex justify-content-end gap-2">
+				<TableColumnSelector columns={tableColumns} selectors={resultsSelectors} actions={resultsActions} />
 				<SplitPanelButton selectors={resultsSelectors} actions={resultsActions} />
-			</Col>
-			<Col xs="auto" className="d-flex justify-content-end gap-2">
+			</div>
+			<div className="d-flex justify-content-end gap-2">
 				<ResultsSummary />
 				<ResultsExport ballot={resultsBallot} />
 				<Button
@@ -48,7 +40,7 @@ export function ResultsActions() {
 					disabled={!isOnline}
 					onClick={refresh}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }

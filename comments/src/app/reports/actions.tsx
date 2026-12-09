@@ -13,24 +13,27 @@ export function ReportsActions() {
 	const data = useReportData(report);
 
 	return (
-		<Row className="w-100 justify-content-between align-items-center">
-			<Col>
+		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+			<div className="d-flex align-items-center gap-2">
 				<ProjectBallotSelector />
-			</Col>
-			<Col xs="auto" className="d-flex justify-content-end gap-2">
+			</div>
+			<div className="d-flex justify-content-end gap-2">
 				<Button
 					variant="outline-secondary"
 					className="bi-copy"
+					title="Copy report to clipboard"
+					aria-label="Copy report to clipboard"
 					onClick={() => renderTableToClipboard(data)}
 				/>
 				<Button
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 					disabled={!isOnline}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }

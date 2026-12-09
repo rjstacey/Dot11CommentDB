@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import isEqual from "lodash.isequal";
+import { createSelector } from "@reduxjs/toolkit";
 
 import type { RootState, AppThunk } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -41,6 +42,25 @@ export const selectCommentsPrevLayout = (state: RootState): Layout => {
 	const { prevLayout } = selectCommentsState(state).ui;
 	return prevLayout || layoutOptions[0];
 };
+
+export const selectCommentsSearch = createSelector(
+	(state: RootState) => selectCommentsState(state).selected,
+	selectCommentEntities,
+	selectCommentsLayout,
+	(selected, entities, layout) => {
+		const searchParams = new URLSearchParams();
+		searchParams.append("layout", layout);
+		selected
+			.map((id) => {
+				const entity = entities[id];
+				return entity ? entity.CID : null;
+			})
+			.forEach((cid) => {
+				if (cid) searchParams.append("cid", cid);
+			});
+		return searchParams.toString();
+	}
+);
 
 const setCommentsPannelsState = (panelsState: { [x: string]: Record<string, number> }) =>
 	setUiProperties({ panelsState });
