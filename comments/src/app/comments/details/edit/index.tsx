@@ -152,7 +152,7 @@ export function CommentEditDetail({
 
 	return (
 		<>
-			<div className="d-flex justify-content-between align-items-center">
+			<div className="d-flex align-items-center justify-content-between">
 				<div className="d-flex align-items-center gap-2">
 					<RoleSelect />
 					{(commentsAccess >= AccessLevel.rw || resolutionsAccess >= AccessLevel.rw) && (
@@ -171,7 +171,7 @@ export function CommentEditDetail({
 						</ToggleButton>
 					)}
 				</div>
-				<div className="d-flex align-items-center justify-content-end gap-2">
+				<div className="d-flex align-items-center gap-2">
 					{actionElements}
 					<PdfButton />
 					<FullscreenButton />

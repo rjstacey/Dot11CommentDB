@@ -8,6 +8,15 @@ import { useCommentAnnotations } from "./CommentAnnotations";
 import { PdfButton } from "../PdfButton";
 import { FullscreenButton } from "../FullscreenButton";
 
+function CustomButtons() {
+	return (
+		<div className="d-flex align-items-center justify-content-end gap-2">
+			<PdfButton />
+			<FullscreenButton />
+		</div>
+	);
+}
+
 type BufferName =
 	| {
 			buffer: ArrayBuffer;
@@ -40,8 +49,7 @@ const layout = (layout: Layout) =>
 		])
 		.add("menu:document", { to: "main", section: "start", before: "zoom" })
 		.add("panel:outline", { to: "main", section: "start", before: "zoom" })
-		.add({ custom: "toggle-show-pdf" }, { to: "main", section: "end" })
-		.add({ custom: "toggle-fullscreen" }, { to: "main", section: "end" });
+		.add({ custom: "custom-buttons" }, { to: "main", section: "end" });
 //.add("view:fullscreen", { to: "main", section: "end" });
 
 const commands = [{ id: "menu:document", label: "Document", icon: "menu", menu: "menu" }];
@@ -111,11 +119,8 @@ export function CommentsPdf() {
 				warnBeforeLeaving={false}
 				{...config}
 			>
-				<ToolbarItem id="toggle-show-pdf">
-					<PdfButton />
-				</ToolbarItem>
-				<ToolbarItem id="toggle-fullscreen">
-					<FullscreenButton />
+				<ToolbarItem id="custom-buttons">
+					<CustomButtons />
 				</ToolbarItem>
 			</PDFViewer>
 		</>

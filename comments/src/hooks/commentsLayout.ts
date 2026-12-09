@@ -24,7 +24,10 @@ export type Layout = (typeof layoutOptions)[number];
 export const setCommentsLayout =
 	(layout: string | null): AppThunk =>
 	async (dispatch, getState) => {
-		if (!layoutOptions.includes(layout as Layout)) layout = layoutOptions[0];
+		if (layout !== null && !layoutOptions.includes(layout as Layout)) {
+			console.warn(`Invalid layout "${layout}", falling back to default layout.`);
+			layout = layoutOptions[0];
+		}
 		const prevLayout = selectCommentsLayout(getState());
 		dispatch(setUiProperties({ layout, prevLayout }));
 	};
@@ -74,6 +77,10 @@ export function useCommentsLayout() {
 
 	const toLayout = useCallback((layout: string | PanelKey[] | null) => {
 		if (Array.isArray(layout)) layout = layout.join("-");
+		if (layout !== null && !layoutOptions.includes(layout as Layout)) {
+			console.warn(`Invalid layout "${layout}", falling back to default layout.`);
+			layout = layoutOptions[0];
+		}
 		s.current((searchParams) => {
 			if (layout) searchParams.set("layout", layout);
 			else searchParams.delete("layout");
