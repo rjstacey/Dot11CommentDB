@@ -52,9 +52,13 @@ export function useCommentAnnotations(viewer: Viewer | null, documentId: string 
 		const documentViewer = viewer.forDocument(documentId);
 		const annotation = documentViewer.get("annotation");
 		const stage = documentViewer.get("stage");
-		let canceled = false;
+		let active = true;
 
 		async function updateAnnotations() {
+			const previousAnnotations = annotationsRef.current;
+			annotationsRef.current = [];
+			previousAnnotations.forEach((ref) => annotation.delete(ref));
+
 			const createdAnnotations = await Promise.all(
 				comments.map(async (comment) => {
 					const pageIndex = Math.max(0, Math.floor(comment.Page || 0) - 1);
@@ -62,12 +66,7 @@ export function useCommentAnnotations(viewer: Viewer | null, documentId: string 
 					return created.ref;
 				})
 			);
-
-			if (canceled) {
-				createdAnnotations.forEach((ref) => annotation.delete(ref));
-				return;
-			}
-
+			if (!active) return;
 			annotationsRef.current = createdAnnotations;
 
 			if (comments[0]) {
@@ -76,12 +75,8 @@ export function useCommentAnnotations(viewer: Viewer | null, documentId: string 
 		}
 
 		updateAnnotations();
-
 		return () => {
-			canceled = true;
-			const previousAnnotations = annotationsRef.current;
-			annotationsRef.current = [];
-			previousAnnotations.forEach((ref) => annotation.delete(ref));
+			active = false;
 		};
 	}, [viewer, comments, documentId]);
 }
