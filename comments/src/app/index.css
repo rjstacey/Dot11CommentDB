@@ -54,10 +54,9 @@ main {
 	font-weight: bold;
 }
 
-.draft-panel {
+.pdf-panel {
 	display: flex;
 }
-
 
 .top-row {
 	display: flex;

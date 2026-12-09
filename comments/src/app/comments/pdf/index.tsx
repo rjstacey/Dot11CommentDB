@@ -4,55 +4,9 @@ import type { OpenDocumentResult } from "@embedpdf/react/runtime";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentsBallot } from "@/store/comments";
 import { openDraft } from "@/store/ballots";
-import { useCommands } from "@embedpdf/react/commands";
-import { useCommentsSearch } from "@/hooks/commentsSearch";
-import { ShowPdfButton, togglePdfLayout } from "../details/ShowPdfButton";
 import { useCommentAnnotations } from "./CommentAnnotations";
-import { PdfFullscreenButton } from "./FullscreenButton";
-
-const PDF_TOGGLE_COMMAND = "comments:toggle-pdf";
-const PDF_FULLSCREEN_COMMAND = "comments:toggle-pdf-fullscreen";
-
-function ShowPdfToolbarButton() {
-	const { layout, setLayout } = useCommentsSearch();
-	const commands = useCommands();
-
-	useEffect(() => {
-		return commands.registerCommand(
-			{
-				id: PDF_TOGGLE_COMMAND,
-				label: layout.includes("draft") ? "Show details" : "Show PDF",
-				icon: "document",
-				active: () => layout.includes("draft"),
-				run: () => setLayout(togglePdfLayout(layout))
-			},
-			{ replace: true }
-		);
-	}, [commands, layout, setLayout]);
-
-	return <ShowPdfButton />;
-}
-
-function PdfFullscreenToolbarButton() {
-	const { layout, setLayout } = useCommentsSearch();
-	const commands = useCommands();
-	const isFullscreen = layout === "draft";
-
-	useEffect(() => {
-		return commands.registerCommand(
-			{
-				id: PDF_FULLSCREEN_COMMAND,
-				label: isFullscreen ? "Exit fullscreen" : "Fullscreen",
-				icon: isFullscreen ? "collapse" : "fullscreen",
-				active: () => isFullscreen,
-				run: () => setLayout(isFullscreen ? "list-draft" : "draft")
-			},
-			{ replace: true }
-		);
-	}, [commands, isFullscreen, setLayout]);
-
-	return <PdfFullscreenButton />;
-}
+import { PdfButton } from "../PdfButton";
+import { FullscreenButton } from "../FullscreenButton";
 
 type BufferName =
 	| {
@@ -86,8 +40,8 @@ const layout = (layout: Layout) =>
 		])
 		.add("menu:document", { to: "main", section: "start", before: "zoom" })
 		.add("panel:outline", { to: "main", section: "start", before: "zoom" })
-		.add({ custom: "show-pdf", command: "comments:toggle-pdf" }, { to: "main", section: "end" })
-		.add({ custom: "pdf-fullscreen", command: "comments:toggle-pdf-fullscreen" }, { to: "main", section: "end" });
+		.add({ custom: "toggle-show-pdf" }, { to: "main", section: "end" })
+		.add({ custom: "toggle-fullscreen" }, { to: "main", section: "end" });
 //.add("view:fullscreen", { to: "main", section: "end" });
 
 const commands = [{ id: "menu:document", label: "Document", icon: "menu", menu: "menu" }];
@@ -97,7 +51,7 @@ const config = {
 	layout
 };
 
-export function DraftDetail() {
+export function CommentsPdf() {
 	const dispatch = useAppDispatch();
 	const [viewer, setViewer] = useState<Viewer | null>(null);
 	const [state, setState] = useState<State>(stateNull);
@@ -157,11 +111,11 @@ export function DraftDetail() {
 				warnBeforeLeaving={false}
 				{...config}
 			>
-				<ToolbarItem id="show-pdf">
-					<ShowPdfToolbarButton />
+				<ToolbarItem id="toggle-show-pdf">
+					<PdfButton />
 				</ToolbarItem>
-				<ToolbarItem id="pdf-fullscreen">
-					<PdfFullscreenToolbarButton />
+				<ToolbarItem id="toggle-fullscreen">
+					<FullscreenButton />
 				</ToolbarItem>
 			</PDFViewer>
 		</>

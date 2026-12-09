@@ -1,4 +1,4 @@
-import { RouteObject } from "react-router";
+import type { RouteObject } from "react-router";
 
 import { AppErrorPage } from "../errorPage";
 import { CommentsLayout } from "./layout";
@@ -11,15 +11,15 @@ const route: RouteObject = {
 		{
 			index: true,
 			loader: indexLoader,
-			element: null,
+			element: null
 		},
 		{
 			path: ":ballotId",
 			loader: commentsLoader,
 			element: <CommentsMain />,
-			errorElement: <AppErrorPage />,
-		},
-	],
+			errorElement: <AppErrorPage />
+		}
+	]
 };
 
 export default route;

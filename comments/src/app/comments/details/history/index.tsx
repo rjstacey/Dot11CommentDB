@@ -1,6 +1,6 @@
 import CommentHistory from "./CommentHistory";
-import { FullscreenButton } from "../FullscreenButton";
-import { ShowPdfButton } from "../ShowPdfButton";
+import { FullscreenButton } from "../../FullscreenButton";
+import { PdfButton } from "../../PdfButton";
 import { ShowHistoryButton } from "../ShowHistoryButton";
 
 export function CommentHistoryDetail({
@@ -14,7 +14,7 @@ export function CommentHistoryDetail({
 		<div className="main">
 			<div className="d-flex justify-content-end gap-2">
 				<ShowHistoryButton showHistory={showHistory} setShowHistory={setShowHistory} />
-				<ShowPdfButton />
+				<PdfButton />
 				<FullscreenButton />
 			</div>
 			<CommentHistory />

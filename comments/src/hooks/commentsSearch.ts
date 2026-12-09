@@ -1,15 +1,10 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { createSelector } from "@reduxjs/toolkit";
 
 import type { RootState } from "@/store";
 import { selectCommentsState, selectCommentEntities } from "@/store/comments";
-import {
-	layoutOptions,
-	selectCommentsLayout,
-	selectCommentsPrevLayout,
-	type Layout
-} from "./commentsLayout";
+import { layoutOptions, PanelKey, selectCommentsLayout, selectCommentsPrevLayout, type Layout } from "./commentsLayout";
 import { useAppSelector } from "@/store/hooks";
 
 export { type Layout, layoutOptions };
@@ -22,28 +17,30 @@ export const selectCommentsSearch = createSelector(
 		const searchParams = new URLSearchParams();
 		if (layout) searchParams.append("layout", layout);
 		selected
-			.map(id => {
+			.map((id) => {
 				const entity = entities[id];
 				return entity ? entity.CID : null;
 			})
-			.forEach(cid => {
+			.forEach((cid) => {
 				if (cid) searchParams.append("cid", cid);
 			});
 		return searchParams.toString();
 	}
 );
 
-export function useCommentsSearch () {
+export function useCommentsSearch() {
 	const [, setSearchParams] = useSearchParams();
 	const s = useRef(setSearchParams);
 	s.current = setSearchParams; // stable reference since setSearchParams changes with navigation
 
 	const layout = useAppSelector(selectCommentsLayout);
+	const visiblePanels = useMemo(() => layout.split("-") as PanelKey[], [layout]);
 	const prevLayout = useAppSelector(selectCommentsPrevLayout);
 	const entities = useAppSelector(selectCommentEntities);
 
-	const setLayout = useCallback((layout: string | null) => {
-		s.current(searchParams => {
+	const setLayout = useCallback((layout: string | PanelKey[] | null) => {
+		if (Array.isArray(layout)) layout = layout.join("-");
+		s.current((searchParams) => {
 			if (layout) searchParams.set("layout", layout);
 			else searchParams.delete("layout");
 			return searchParams;
@@ -52,14 +49,14 @@ export function useCommentsSearch () {
 
 	const setSelected = useCallback(
 		(selected: (string | number)[]) => {
-			s.current(searchParams => {
+			s.current((searchParams) => {
 				searchParams.delete("cid");
 				selected
-					.map(id => {
+					.map((id) => {
 						const entity = entities[id];
 						return entity ? entity.CID : null;
 					})
-					.forEach(cid => {
+					.forEach((cid) => {
 						if (cid) searchParams.append("cid", cid);
 					});
 				return searchParams;
@@ -69,5 +66,5 @@ export function useCommentsSearch () {
 		[entities]
 	);
 
-	return { layout, prevLayout, setLayout, setSelected };
+	return { layout, prevLayout, visiblePanels, setLayout, setSelected };
 }

@@ -1,26 +1,28 @@
-import { useCallback } from "react";
+import { useCallback, useMemo, useRef } from "react";
+import { useSearchParams } from "react-router";
 import isEqual from "lodash.isequal";
 
 import type { RootState, AppThunk } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { selectCommentsState, setUiProperties } from "@/store/comments";
+import { selectCommentEntities, selectCommentsState, setUiProperties } from "@/store/comments";
 
-export const panelKeys = ["list", "detail", "draft"] as const;
-export type PanelKey = typeof panelKeys[number];
+export const panelKeys = ["list", "detail", "pdf"] as const;
+export type PanelKey = (typeof panelKeys)[number];
 
 export const layoutOptions = [
 	"list",
 	"detail",
-	"draft",
+	"pdf",
 	"list-detail",
-	"list-draft",
-	"detail-draft",
-	"list-detail-draft",
-	"list-draft-detail"
+	"list-pdf",
+	"detail-pdf",
+	"list-detail-pdf",
+	"list-pdf-detail"
 ] as const;
-export type Layout = typeof layoutOptions[number];
+export type Layout = (typeof layoutOptions)[number];
 
-export const setCommentsLayout = (layout: string | null): AppThunk =>
+export const setCommentsLayout =
+	(layout: string | null): AppThunk =>
 	async (dispatch, getState) => {
 		if (!layoutOptions.includes(layout as Layout)) layout = layoutOptions[0];
 		const prevLayout = selectCommentsLayout(getState());
@@ -37,13 +39,11 @@ export const selectCommentsPrevLayout = (state: RootState): Layout => {
 	return prevLayout || layoutOptions[0];
 };
 
-const setCommentsPannelsState = (panelsState: {
-	[x: string]: Record<string, number>;
-}) => setUiProperties({ panelsState });
+const setCommentsPannelsState = (panelsState: { [x: string]: Record<string, number> }) =>
+	setUiProperties({ panelsState });
 
 const selectCommentsPanelsState = (state: RootState) => {
-	const panelsState: { [x: string]: Record<string, number> } =
-		selectCommentsState(state).ui.panelsState || {};
+	const panelsState: { [x: string]: Record<string, number> } = selectCommentsState(state).ui.panelsState || {};
 	return panelsState;
 };
 
@@ -54,23 +54,51 @@ const updateCommentsPanelWidths =
 		dispatch(setCommentsPannelsState({ ...panelsState, [layout]: widths }));
 	};
 
-export function useCommentsLayout () {
+export function useCommentsLayout() {
 	const dispatch = useAppDispatch();
+	const [, setSearchParams] = useSearchParams();
+	const s = useRef(setSearchParams);
+	s.current = setSearchParams; // stable reference since setSearchParams changes with navigation
 
 	const layout = useAppSelector(selectCommentsLayout);
-	const visiblePanels = layout.split("-");
+	const panels = useMemo(() => layout.split("-") as PanelKey[], [layout]);
+	const prevLayout = useAppSelector(selectCommentsPrevLayout);
+	const entities = useAppSelector(selectCommentEntities);
 
-	const widths = useAppSelector(
-		state => selectCommentsPanelsState(state)[layout] ?? {},
-		isEqual
-	);
+	const widths = useAppSelector((state) => selectCommentsPanelsState(state)[layout] ?? {}, isEqual);
 
 	const setWidths = useCallback(
-		(widths: Record<string, number>) => {
-			dispatch(updateCommentsPanelWidths(layout, widths));
-		},
+		(widths: Record<string, number>) => dispatch(updateCommentsPanelWidths(layout, widths)),
 		[layout, dispatch]
 	);
 
-	return { visiblePanels, widths, setWidths };
+	const toLayout = useCallback((layout: string | PanelKey[] | null) => {
+		if (Array.isArray(layout)) layout = layout.join("-");
+		s.current((searchParams) => {
+			if (layout) searchParams.set("layout", layout);
+			else searchParams.delete("layout");
+			return searchParams;
+		});
+	}, []);
+
+	const toSelected = useCallback(
+		(selected: (string | number)[]) => {
+			s.current((searchParams) => {
+				searchParams.delete("cid");
+				selected
+					.map((id) => {
+						const entity = entities[id];
+						return entity ? entity.CID : null;
+					})
+					.forEach((cid) => {
+						if (cid) searchParams.append("cid", cid);
+					});
+				return searchParams;
+			});
+			return () => {};
+		},
+		[entities]
+	);
+
+	return { layout, prevLayout, panels, widths, setWidths, toLayout, toSelected };
 }

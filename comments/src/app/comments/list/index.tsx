@@ -1,18 +1,9 @@
 import { useMemo } from "react";
 import { Row, Col } from "react-bootstrap";
-import {
-	AppTable,
-	ShowFilters,
-	GlobalFilter,
-	TableColumnSelector,
-} from "@common";
+import { AppTable, ShowFilters, GlobalFilter, TableColumnSelector } from "@common";
 
-import {
-	fields,
-	commentsSelectors,
-	commentsActions,
-} from "@/store/comments";
-import { useCommentsSearch } from "@/hooks/commentsSearch";
+import { fields, commentsSelectors, commentsActions } from "@/store/comments";
+import { useCommentsLayout } from "@/hooks/commentsLayout";
 
 import { useTableColumns, tableColumns, quickSelect } from "./tableColumns";
 
@@ -24,32 +15,25 @@ export function CommentsListColumnSelector() {
 			actions={commentsActions}
 			quickSelect={quickSelect}
 		/>
-	)
+	);
 }
 
 export function CommentsListFilters() {
 	return (
 		<Row className="w-100">
 			<Col>
-				<ShowFilters
-					selectors={commentsSelectors}
-					actions={commentsActions}
-					fields={fields}
-				/>
+				<ShowFilters selectors={commentsSelectors} actions={commentsActions} fields={fields} />
 			</Col>
 			<Col xs={2} className="d-flex align-items-center">
-				<GlobalFilter
-					selectors={commentsSelectors}
-					actions={commentsActions}
-				/>
+				<GlobalFilter selectors={commentsSelectors} actions={commentsActions} />
 			</Col>
 		</Row>
 	);
 }
 
 export function CommentsList() {
-	const { setSelected } = useCommentsSearch();
-	const actions = useMemo(() => ({ ...commentsActions, setSelected }), [setSelected]);
+	const { toSelected } = useCommentsLayout();
+	const actions = useMemo(() => ({ ...commentsActions, setSelected: toSelected }), [toSelected]);
 
 	const { columns, rowGetter, defaultTablesConfig } = useTableColumns({ actions, selectors: commentsSelectors });
 
