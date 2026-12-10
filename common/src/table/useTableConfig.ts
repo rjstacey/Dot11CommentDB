@@ -61,11 +61,14 @@ export function useSetDefaultTablesConfig<S, T1 extends {}, T2 extends T1, Id ex
 				width: colConfigCurrent?.width ?? colConfigDefault.width,
 			};
 		}
-		if (!isEqual(config, tableConfigCurrent)) {
-			dispatch(actions.setTableConfig(config));
-		}
 		return config;
 	}, [tableConfigCurrent, tableConfigDefault, columns]);
+
+	useEffect(() => {
+		if (!isEqual(tableConfig, tableConfigCurrent)) {
+			dispatch(actions.setTableConfig(tableConfig));
+		}
+	}, [dispatch, actions, tableConfig, tableConfigCurrent]);
 
 	return tableConfig;
 }
