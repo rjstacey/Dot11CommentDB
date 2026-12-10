@@ -1,6 +1,6 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { SplitPanelButton, TableColumnSelector } from "@common";
-import { displayDateRange } from "@common";
+import { SplitPanelButton, TableColumnSelector } from "@802tools/common";
+import { displayDateRange } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectRecentSessions } from "@/store/sessions";

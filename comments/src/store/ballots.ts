@@ -9,7 +9,7 @@ import {
 	FieldType,
 	getAppTableDataSelectors,
 	selectUser
-} from "@common";
+} from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import {

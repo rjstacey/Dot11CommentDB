@@ -11,7 +11,7 @@ import {
 	TablesConfig,
 	HeaderCellRendererProps,
 	RowGetterProps,
-} from "@common";
+} from "@802tools/common";
 
 import { useAppDispatch } from "@/store/hooks";
 import {

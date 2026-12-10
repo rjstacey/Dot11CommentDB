@@ -1,5 +1,5 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { displayDateRange, SplitPanelButton, TableColumnSelector } from "@common";
+import { displayDateRange, SplitPanelButton, TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {

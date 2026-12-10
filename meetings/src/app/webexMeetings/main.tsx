@@ -1,4 +1,4 @@
-import { AppTable, SplitPanel, Panel, RowGetterProps } from "@common";
+import { AppTable, SplitPanel, Panel, RowGetterProps } from "@802tools/common";
 import {
 	getField,
 	webexMeetingsSelectors,

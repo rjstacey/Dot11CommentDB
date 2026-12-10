@@ -24,7 +24,7 @@ import {
 	userSlice,
 	createPersistReady,
 	RESET_STORE_ACTION,
-} from "@common";
+} from "@802tools/common";
 
 import timeZonesSlice from "./timeZones";
 import groupsSlice from "./groups";
@@ -33,7 +33,7 @@ import pollingSocketSlice from "./pollingSocket";
 import pollingAdminSlice from "./pollingAdmin";
 import pollingUserSlice from "./pollingUser";
 
-export { setUser, selectUser, setError, resetStore } from "@common";
+export { setUser, selectUser, setError, resetStore } from "@802tools/common";
 
 const PERSIST_VERSION = 1;
 

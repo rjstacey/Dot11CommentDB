@@ -6,7 +6,7 @@ import {
 	TableConfig,
 	CellRendererProps,
 	IdSelector,
-} from "@common";
+} from "@802tools/common";
 import { ProvidedExisting } from "@/components/ProvidedExisting";
 
 import {

@@ -1,4 +1,4 @@
-import { Select, isMultiple, MULTIPLE } from "@common";
+import { Select, isMultiple, MULTIPLE } from "@802tools/common";
 import { statusOptions, StatusType } from "@/store/members";
 import { MULTIPLE_STR, BLANK_STR } from "@/components/constants";
 

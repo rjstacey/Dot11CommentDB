@@ -11,7 +11,7 @@ import {
 } from "react-bootstrap";
 import { DateTime } from "luxon";
 
-import { isMultiple } from "@common";
+import { isMultiple } from "@802tools/common";
 
 import type {
 	MemberChange,

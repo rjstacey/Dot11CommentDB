@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Multiple, shallowDiff } from "@common";
+import { Multiple, shallowDiff } from "@802tools/common";
 import { useAppDispatch } from "@/store/hooks";
 import {
 	addGroup,

@@ -14,7 +14,7 @@ import {
 	FieldType,
 	getAppTableDataSelectors,
 	Fields,
-} from "@common";
+} from "@802tools/common";
 import { BallotType, type Ballot } from "@schemas/ballots";
 import {
 	type BallotSeries,

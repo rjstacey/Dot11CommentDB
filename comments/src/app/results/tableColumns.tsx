@@ -3,7 +3,7 @@ import {
 	TablesConfig,
 	ChangeableColumnProperties,
 	CellRendererProps,
-} from "@common";
+} from "@802tools/common";
 import { BallotType, AccessLevel } from "@/store/ballots";
 
 const renderItem = ({ rowData, dataKey }: CellRendererProps) => (

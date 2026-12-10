@@ -16,8 +16,7 @@
 		"jsx": "react-jsx",
 
 		"paths": {
-			"@schemas/*": ["./schemas/*"],
-			"@common": ["./common/src"]
+			"@schemas/*": ["./schemas/*"]
 		}
 	},
 	"include": ["./schemas", "./common/src"],

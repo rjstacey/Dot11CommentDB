@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Form, Row, Col } from "react-bootstrap";
-import { Select, isMultiple } from "@common";
+import { Select, isMultiple } from "@802tools/common";
 import type {
 	MeetingEntryMultiple,
 	MeetingEntryPartial,

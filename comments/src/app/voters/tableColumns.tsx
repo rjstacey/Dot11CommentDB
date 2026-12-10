@@ -4,7 +4,7 @@ import {
 	ColumnProperties,
 	TablesConfig,
 	TableConfig,
-} from "@common";
+} from "@802tools/common";
 import { votersSelectors, votersActions } from "@/store/voters";
 
 type ColumnPropertiesWithWidth = ColumnProperties & { width: number };

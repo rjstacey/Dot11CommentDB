@@ -10,7 +10,7 @@ import {
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
 import { $isLinkNode, $createAutoLinkNode } from "@lexical/link";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { useDebounce } from "@common";
+import { useDebounce } from "@802tools/common";
 
 function $recursivelyReplaceLinkWithAutoLink(node: LexicalNode) {
 	if (!$isElementNode(node)) return;

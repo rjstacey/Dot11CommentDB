@@ -1,4 +1,4 @@
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 
 const voteOptions = [
 	{ label: "Approve", value: "Approve" },

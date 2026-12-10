@@ -5,7 +5,7 @@ import {
 	Panel,
 	ShowFilters,
 	GlobalFilter,
-} from "@common";
+} from "@802tools/common";
 
 import {
 	sessionAttendeesSelectors,

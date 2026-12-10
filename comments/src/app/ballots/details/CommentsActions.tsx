@@ -7,7 +7,7 @@ import {
 	DropdownButton,
 	Spinner,
 } from "react-bootstrap";
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 
 import { BallotComments } from "../BallotComments";
 import { MemberSelect } from "../../voters/MemberSelect";

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { createSelector } from "@reduxjs/toolkit";
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import { selectGroupEntities, selectActiveSubgroupIds } from "@/store/groups";
 

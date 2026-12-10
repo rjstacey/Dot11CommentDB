@@ -4,7 +4,7 @@ import {
 	Panel,
 	displayDateRange,
 	RowGetterProps,
-} from "@common";
+} from "@802tools/common";
 
 import {
 	getField,

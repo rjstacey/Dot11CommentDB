@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useMemo, useReducer } from "react";
-import { shallowDiff } from "@common";
+import { shallowDiff } from "@802tools/common";
 import isEqual from "lodash.isequal";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";

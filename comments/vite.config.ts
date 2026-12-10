@@ -75,7 +75,6 @@ export default defineConfig(({ command, mode }) => {
 			alias: {
 				"@": "/src",
 				"@schemas": path.resolve(__dirname, "../schemas"),
-				"@common": path.resolve(__dirname, "../common/src"),
 			},
 		},
 		server: {

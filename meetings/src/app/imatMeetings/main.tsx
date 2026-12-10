@@ -1,4 +1,4 @@
-import { AppTable } from "@common";
+import { AppTable } from "@802tools/common";
 import {
 	imatMeetingsSelectors,
 	imatMeetingsActions,

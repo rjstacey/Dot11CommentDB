@@ -1,5 +1,5 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { TableColumnSelector, SplitPanelButton } from "@common";
+import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectMembersState, Member, MembersDictionary } from "@/store/members";

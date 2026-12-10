@@ -1,5 +1,5 @@
 import { Container, Row, Col, Button, ToggleButton, Form } from "react-bootstrap";
-import { MULTIPLE, isMultiple } from "@common";
+import { MULTIPLE, isMultiple } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

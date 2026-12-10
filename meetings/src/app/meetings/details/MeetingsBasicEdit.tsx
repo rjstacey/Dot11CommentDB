@@ -1,5 +1,5 @@
 import { Form, Row, Col, Button } from "react-bootstrap";
-import { isMultiple } from "@common";
+import { isMultiple } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import type { Session } from "@/store/sessions";

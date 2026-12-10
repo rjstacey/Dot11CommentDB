@@ -6,7 +6,7 @@ import {
 	getAppTableDataSelectors,
 	FieldType,
 	Fields,
-} from "@common";
+} from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { selectCurrentBallot_id, updateBallotsLocal } from "./ballots";

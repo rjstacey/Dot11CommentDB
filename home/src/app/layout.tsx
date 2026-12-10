@@ -1,6 +1,6 @@
 import { Outlet, Link } from "react-router";
 import { Container } from "react-bootstrap";
-import { ErrorModal, ConfirmModal } from "@common";
+import { ErrorModal, ConfirmModal } from "@802tools/common";
 import Header from "./Header";
 
 function Layout() {

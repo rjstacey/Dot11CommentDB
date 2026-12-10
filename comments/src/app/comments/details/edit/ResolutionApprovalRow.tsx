@@ -1,5 +1,5 @@
 import { Row, Col, Form } from "react-bootstrap";
-import { isMultiple, Multiple } from "@common";
+import { isMultiple, Multiple } from "@802tools/common";
 
 import type { Resolution } from "@/store/comments";
 import { BLANK_STR, MULTIPLE_STR } from "@/components/constants";

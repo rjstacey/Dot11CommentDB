@@ -1,7 +1,7 @@
 import { Nav } from "react-bootstrap";
 import { NavLink } from "react-router";
 import { DateTime } from "luxon";
-import { displayDate } from "@common";
+import { displayDate } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import { selectPollingAdminEvents, Event } from "@/store/pollingAdmin";
 import { EventCreateButton } from "./eventCreate";

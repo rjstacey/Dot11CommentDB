@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { shallowDiff, MULTIPLE, type Multiple } from "@common";
+import { shallowDiff, MULTIPLE, type Multiple } from "@802tools/common";
 import type { AppThunk } from "@/store";
 import { useAppDispatch } from "@/store/hooks";
 import {

@@ -1,4 +1,4 @@
-import { displayDateRange } from "@common";
+import { displayDateRange } from "@802tools/common";
 import { type Session } from "@/store/sessions";
 
 const sessionDescStyle: React.CSSProperties = {

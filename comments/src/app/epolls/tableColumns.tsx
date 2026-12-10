@@ -1,4 +1,4 @@
-import { ColumnProperties, TablesConfig, TableConfig } from "@common";
+import { ColumnProperties, TablesConfig, TableConfig } from "@802tools/common";
 import { fields } from "@/store/epolls";
 
 export const tableColumns: (ColumnProperties & { width: number })[] = [

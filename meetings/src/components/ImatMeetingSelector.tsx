@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { Select, displayDateRange } from "@common";
+import { Select, displayDateRange } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectImatMeetingsState, ImatMeeting } from "@/store/imatMeetings";

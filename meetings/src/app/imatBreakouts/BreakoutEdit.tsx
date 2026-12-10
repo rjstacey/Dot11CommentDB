@@ -4,7 +4,7 @@ import { Form, Row, Col } from "react-bootstrap";
 
 import { useAppSelector } from "@/store/hooks";
 
-import { isMultiple, Select } from "@common";
+import { isMultiple, Select } from "@802tools/common";
 
 import ImatCommitteeSelector from "@/components/ImatCommitteeSelector";
 import MeetingSelector from "@/components/MeetingSelector";

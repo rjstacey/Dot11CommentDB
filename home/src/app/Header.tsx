@@ -3,7 +3,7 @@ import { Container, Button, Nav } from "react-bootstrap";
 import { useAppSelector } from "@/store/hooks";
 import { selectUser } from "@/store";
 import { AccountDropdown } from "./AccountDropdown";
-import { loginAndReturn } from "@common";
+import { loginAndReturn } from "@802tools/common";
 
 function SignIn() {
 	return <Button onClick={loginAndReturn}>Sign In</Button>;

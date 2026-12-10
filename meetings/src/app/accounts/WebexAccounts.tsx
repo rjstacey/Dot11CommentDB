@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Container, Button, FormControl, FormCheck } from "react-bootstrap";
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectMemberEntities } from "@/store/members";
 import {

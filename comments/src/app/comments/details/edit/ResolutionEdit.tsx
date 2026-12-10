@@ -1,4 +1,4 @@
-import { Multiple } from "@common";
+import { Multiple } from "@802tools/common";
 import {
 	type Resolution,
 	type ResolutionChange,

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Row, Col } from "react-bootstrap";
-import { AppTable, ShowFilters, GlobalFilter, TableColumnSelector } from "@common";
+import { AppTable, ShowFilters, GlobalFilter, TableColumnSelector } from "@802tools/common";
 
 import { fields, commentsSelectors, commentsActions } from "@/store/comments";
 import { useCommentsLayout } from "@/hooks/commentsLayout";

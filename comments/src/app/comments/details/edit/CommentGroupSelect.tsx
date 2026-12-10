@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createSelector } from "@reduxjs/toolkit";
 
-import { Select, SelectRendererProps } from "@common";
+import { Select, SelectRendererProps } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer } from "react";
 import { DateTime } from "luxon";
 import isEqual from "lodash.isequal";
-import { shallowDiff, deepMerge } from "@common";
+import { shallowDiff, deepMerge } from "@802tools/common";
 
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import {

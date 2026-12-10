@@ -7,7 +7,7 @@ import {
 	FieldType,
 	getAppTableDataSelectors,
 	Fields,
-} from "@common";
+} from "@802tools/common";
 
 import type { AppThunk, RootState } from ".";
 import { setError } from ".";

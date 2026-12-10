@@ -8,7 +8,7 @@ import {
 	displayDateRange,
 	SplitPanelButton,
 	TableColumnSelector,
-} from "@common";
+} from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { fields, membersSelectors, membersActions } from "@/store/members";

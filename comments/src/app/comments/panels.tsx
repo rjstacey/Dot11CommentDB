@@ -1,6 +1,6 @@
 import { cloneElement, useRef, useCallback, useMemo } from "react";
 import clsx from "clsx";
-import { ColumnResizer } from "@common";
+import { ColumnResizer } from "@802tools/common";
 
 export type PanelProps = { isVisible?: boolean } & React.HTMLProps<HTMLDivElement>;
 export const Panel = ({ isVisible, ...props }: PanelProps) => <div {...props} />;

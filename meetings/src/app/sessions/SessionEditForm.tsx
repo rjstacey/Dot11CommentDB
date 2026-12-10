@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Form, Tabs, Tab } from "react-bootstrap";
-import { shallowDiff } from "@common";
+import { shallowDiff } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	setUiProperties,

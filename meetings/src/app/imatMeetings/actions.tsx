@@ -1,5 +1,5 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { SplitPanelButton, TableColumnSelector } from "@common";
+import { SplitPanelButton, TableColumnSelector } from "@802tools/common";
 
 import {
 	imatMeetingsSelectors,

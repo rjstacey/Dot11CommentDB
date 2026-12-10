@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Button, Row, Col, Form, Spinner } from "react-bootstrap";
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 
 import { BallotResults } from "../BallotResults";
 import { useAppDispatch } from "@/store/hooks";

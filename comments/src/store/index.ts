@@ -23,7 +23,7 @@ import {
 	userSlice,
 	createPersistReady,
 	RESET_STORE_ACTION,
-} from "@common";
+} from "@802tools/common";
 
 import groupsSlice from "./groups";
 import membersSlice from "./members";
@@ -36,7 +36,7 @@ import votersSlice from "./voters";
 import offlineSlice, { registerOffline } from "./offline";
 import liveUpdateSlice, { registerLiveUpdate } from "./liveUpdate";
 
-export { selectUser, setUser, resetStore } from "@common";
+export { selectUser, setUser, resetStore } from "@802tools/common";
 
 const STORE_FORMAT_VERSION = 1;
 

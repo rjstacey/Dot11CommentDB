@@ -15,7 +15,7 @@ import {
 //import autoMergeLevel2 from "redux-persist/lib/stateReconciler/autoMergeLevel2";
 import createIdbStorage from "@piotr-cz/redux-persist-idb-storage";
 
-import { errorsSlice, userSlice, createPersistReady } from "@common";
+import { errorsSlice, userSlice, createPersistReady } from "@802tools/common";
 
 import currentSlice from "./current";
 import membersSlice from "./members";
@@ -33,7 +33,7 @@ import imatBreakoutAttendanceSlice from "./imatBreakoutAttendance";
 import webexMeetingsSlice from "./webexMeetingsSlice";
 import ieee802WorldSlice from "./ieee802World";
 
-export { setError, setUser, selectUser, type User } from "@common";
+export { setError, setUser, selectUser, type User } from "@802tools/common";
 
 // Change the version number with a breaking change in the store structure
 const version = 4;

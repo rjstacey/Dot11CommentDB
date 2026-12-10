@@ -1,5 +1,5 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { AppTable, SplitPanel, Panel, SplitPanelButton, TableColumnSelector } from "@common";
+import { AppTable, SplitPanel, Panel, SplitPanelButton, TableColumnSelector } from "@802tools/common";
 
 import {
 	membershipOverTimeSelectors,

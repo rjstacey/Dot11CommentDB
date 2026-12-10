@@ -1,5 +1,5 @@
 import { Form, Row, Col } from "react-bootstrap";
-import { Select, isMultiple, Multiple, InputDates, InputTime } from "@common";
+import { Select, isMultiple, Multiple, InputDates, InputTime } from "@802tools/common";
 
 import { getSessionDates, type Session } from "@/store/sessions";
 import type {

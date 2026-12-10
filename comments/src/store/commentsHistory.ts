@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-import { fetcher, setError } from "@common";
+import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { selectCommentsBallot_id } from "./comments";

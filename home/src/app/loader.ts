@@ -1,4 +1,4 @@
-import { getUserLocalStorage, fetcher, type User } from "@common";
+import { getUserLocalStorage, fetcher, type User } from "@802tools/common";
 import { store, persistReady, resetStore, setUser, selectUser } from "@/store";
 import { loadGroups } from "@/store/groups";
 

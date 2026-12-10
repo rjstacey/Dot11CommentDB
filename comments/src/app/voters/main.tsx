@@ -1,4 +1,4 @@
-import { AppTable, ShowFilters, SplitPanel, Panel } from "@common";
+import { AppTable, ShowFilters, SplitPanel, Panel } from "@802tools/common";
 import { fields, votersSelectors, votersActions } from "@/store/voters";
 
 import { tableColumns, defaultTablesConfig } from "./tableColumns";

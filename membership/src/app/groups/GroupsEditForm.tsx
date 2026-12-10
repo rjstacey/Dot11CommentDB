@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Form, Row, Col } from "react-bootstrap";
-import { isMultiple } from "@common";
+import { isMultiple } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {

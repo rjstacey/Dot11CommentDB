@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Form } from "react-bootstrap";
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 import type {
 	AffiliationMap,
 	AffiliationMapCreate,

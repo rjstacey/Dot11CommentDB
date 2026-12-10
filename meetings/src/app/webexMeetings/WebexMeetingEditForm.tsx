@@ -7,7 +7,7 @@ import {
 import { Row, Col, Form } from "react-bootstrap";
 
 import { useAppSelector } from "@/store/hooks";
-import { Select, isMultiple, Multiple, InputTime } from "@common";
+import { Select, isMultiple, Multiple, InputTime } from "@802tools/common";
 
 import type {
 	WebexMeetingOptions,

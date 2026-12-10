@@ -1,6 +1,6 @@
 import { Button } from "react-bootstrap";
 
-import { TableColumnSelector, SplitPanelButton } from "@common";
+import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectBallotsState, ballotsSelectors, ballotsActions } from "@/store/ballots";

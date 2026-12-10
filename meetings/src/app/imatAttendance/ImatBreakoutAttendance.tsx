@@ -3,7 +3,7 @@ import {
 	SelectHeaderCell,
 	SelectCell,
 	ColumnProperties,
-} from "@common";
+} from "@802tools/common";
 
 import {
 	imatBreakoutAttendanceSelectors,

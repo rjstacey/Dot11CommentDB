@@ -1,5 +1,5 @@
 import { Dropdown } from "react-bootstrap";
-import { clearUserLocalStorage } from "@common";
+import { clearUserLocalStorage } from "@802tools/common";
 import { resetStore, persistor, selectUser, setUser } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 

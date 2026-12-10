@@ -1,5 +1,5 @@
 import type { RouteObject } from "react-router";
-import { getUserLocalStorage, loginAndReturn, fetcher, User } from "@common";
+import { getUserLocalStorage, loginAndReturn, fetcher, User } from "@802tools/common";
 import { store, persistReady, resetStore, setUser, selectUser } from "@/store";
 
 /** Prepare the store and fetcher */

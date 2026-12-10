@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectAllMembers } from "@/store/members";

@@ -1,4 +1,4 @@
-import { AppTable, ShowFilters, SplitPanel, Panel } from "@common";
+import { AppTable, ShowFilters, SplitPanel, Panel } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import {
 	fields,

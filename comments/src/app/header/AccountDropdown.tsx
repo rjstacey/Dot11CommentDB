@@ -1,5 +1,5 @@
 import { Dropdown } from "react-bootstrap";
-import { loginAndReturn } from "@common";
+import { loginAndReturn } from "@802tools/common";
 import { resetStore, persistor, selectUser, setUser } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 

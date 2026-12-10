@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { loadTimeZones, selectTimeZonesState } from "@/store/timeZones";

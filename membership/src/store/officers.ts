@@ -1,7 +1,7 @@
 import { createSlice, createEntityAdapter } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import { v4 as uuid } from "uuid";
-import { fetcher } from "@common";
+import { fetcher } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer } from "react";
 import isEqual from "lodash.isequal";
 
 import { EntityId } from "@reduxjs/toolkit";
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectTopLevelGroupId } from "@/store/groups";

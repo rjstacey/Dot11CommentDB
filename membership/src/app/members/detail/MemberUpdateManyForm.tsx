@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Row, Form } from "react-bootstrap";
 
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 
 import { type MemberChange } from "@/store/members";
 import type { MultipleMember } from "@/hooks/membersEdit";

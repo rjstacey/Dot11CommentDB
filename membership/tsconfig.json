@@ -3,8 +3,7 @@
 	"compilerOptions": {
 		"paths": {
 			"@/*": ["./src/*"],
-			"@schemas/*": ["../schemas/*"],
-			"@common": ["../common/src"]
+			"@schemas/*": ["../schemas/*"]
 		}
 	},
 	"include": ["src"],

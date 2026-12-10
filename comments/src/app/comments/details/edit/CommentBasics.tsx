@@ -5,7 +5,7 @@ import {
 	type ChangeEvent,
 } from "react";
 import { Row, Col, Form } from "react-bootstrap";
-import { isMultiple, type Multiple, MULTIPLE } from "@common";
+import { isMultiple, type Multiple, MULTIPLE } from "@802tools/common";
 
 import { categoryMap, type Comment } from "@/store/comments";
 import { MULTIPLE_STR } from "@/components/constants";

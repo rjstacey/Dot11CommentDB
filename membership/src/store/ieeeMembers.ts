@@ -5,8 +5,8 @@ import {
 	Action,
 } from "@reduxjs/toolkit";
 
-import { fetcher } from "@common";
-import { createAppTableDataSlice, FieldType } from "@common";
+import { fetcher } from "@802tools/common";
+import { createAppTableDataSlice, FieldType } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";

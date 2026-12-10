@@ -35,9 +35,9 @@ import {
 	userSlice,
 	createPersistReady,
 	RESET_STORE_ACTION,
-} from "@common";
+} from "@802tools/common";
 
-export { setError, setUser, selectUser, resetStore, type User } from "@common";
+export { setError, setUser, selectUser, resetStore, type User } from "@802tools/common";
 
 const PERSIST_VERSION = 4;
 

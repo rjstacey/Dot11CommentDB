@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Select, SelectItemRendererProps, SelectRendererProps } from "@common";
+import { Select, SelectItemRendererProps, SelectRendererProps } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import { selectActiveMembers } from "@/store/members";
 import { EmailTemplate } from "@/store/emailTemplates";

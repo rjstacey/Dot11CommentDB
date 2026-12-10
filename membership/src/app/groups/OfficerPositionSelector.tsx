@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 import { officerPositionsForGroupType } from "@/store/officers";
 import { GroupType } from "@/store/groups";
 

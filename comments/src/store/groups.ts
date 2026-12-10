@@ -5,7 +5,7 @@ import {
 	PayloadAction,
 } from "@reduxjs/toolkit";
 
-import { fetcher, setError } from "@common";
+import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import {

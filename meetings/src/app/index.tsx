@@ -6,7 +6,7 @@ import { store } from "@/store";
 import { routes } from "./routes";
 
 import "./index.css";
-import "@common/styles/index.css";
+import "@802tools/common/styles/index.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 const router = createBrowserRouter(routes, { basename: "/meetings" });

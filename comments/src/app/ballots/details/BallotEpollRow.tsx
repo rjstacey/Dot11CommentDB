@@ -1,5 +1,5 @@
 import { Row, Col, Form } from "react-bootstrap";
-import { isMultiple } from "@common";
+import { isMultiple } from "@802tools/common";
 
 import type { BallotMultiple } from "@/hooks/ballotsEdit";
 import {

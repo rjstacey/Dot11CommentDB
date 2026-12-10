@@ -8,7 +8,7 @@ import {
 	MULTIPLE,
 	isMultiple,
 	type Multiple,
-} from "@common";
+} from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectGroupEntities, selectTopLevelGroupId } from "@/store/groups";
 import { selectWebexAccountDefaultId } from "@/store/webexAccounts";

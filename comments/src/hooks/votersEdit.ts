@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer } from "react";
 import isEqual from "lodash.isequal";
-import { ConfirmModal, shallowDiff } from "@common";
+import { ConfirmModal, shallowDiff } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	selectVotersState,

@@ -1,6 +1,6 @@
 import { useParams, useNavigate, useSearchParams } from "react-router";
 import { Form, Spinner } from "react-bootstrap";
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {

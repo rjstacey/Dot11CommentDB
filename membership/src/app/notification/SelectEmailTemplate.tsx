@@ -1,4 +1,4 @@
-import { Select, SelectRendererProps } from "@common";
+import { Select, SelectRendererProps } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	addEmailTemplate,

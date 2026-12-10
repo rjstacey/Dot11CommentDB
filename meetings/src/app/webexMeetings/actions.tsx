@@ -1,5 +1,5 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { TableColumnSelector, SplitPanelButton } from "@common";
+import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
 
 import {
 	webexMeetingsSelectors,

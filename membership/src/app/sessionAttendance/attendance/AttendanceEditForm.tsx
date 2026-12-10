@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Row, Col, Form, Button, Spinner } from "react-bootstrap";
 
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 
 import { AttendanceTabs } from "./AttendanceTabs";
 import type { SessionAttendanceSummaryChange } from "@/store/attendanceSummaries";

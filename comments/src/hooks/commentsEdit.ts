@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { ConfirmModal, shallowDiff, Multiple, deepMergeTagMultiple, useDebounce } from "@common";
+import { ConfirmModal, shallowDiff, Multiple, deepMergeTagMultiple, useDebounce } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	selectCommentsState,

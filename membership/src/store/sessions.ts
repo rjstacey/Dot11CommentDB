@@ -6,7 +6,7 @@ import {
 } from "@reduxjs/toolkit";
 import { DateTime } from "luxon";
 
-import { fetcher } from "@common";
+import { fetcher } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";

@@ -1,5 +1,5 @@
 import { Row, Col, Form, Accordion } from "react-bootstrap";
-import { isMultiple } from "@common";
+import { isMultiple } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

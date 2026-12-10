@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tabs, Tab, Row, Form } from "react-bootstrap";
 
-import { ConfirmModal, shallowDiff } from "@common";
+import { ConfirmModal, shallowDiff } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

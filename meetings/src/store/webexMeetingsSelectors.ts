@@ -1,7 +1,7 @@
 import { createSelector, EntityId } from "@reduxjs/toolkit";
 import { DateTime } from "luxon";
 
-import { displayDate, getAppTableDataSelectors, FieldType } from "@common";
+import { displayDate, getAppTableDataSelectors, FieldType } from "@802tools/common";
 
 import type { RootState } from ".";
 import { selectMeetingEntities } from "./meetingsSelectors";

@@ -1,5 +1,5 @@
 import { createAction } from "@reduxjs/toolkit";
-import { createAppTableDataSlice, shallowEqual } from "@common";
+import { createAppTableDataSlice, shallowEqual } from "@802tools/common";
 
 import { dataSet, fields, type WebexMeeting } from "./webexMeetingsSelectors";
 import { WebexMeetingsQuery } from "@schemas/webex";

@@ -1,5 +1,5 @@
 import { Spinner, Button } from "react-bootstrap";
-import { SplitPanelButton, TableColumnSelector } from "@common";
+import { SplitPanelButton, TableColumnSelector } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
 import { loadMoreEpolls, selectEpollsState, epollsSelectors, epollsActions } from "@/store/epolls";

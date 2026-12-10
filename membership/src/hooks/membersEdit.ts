@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer } from "react";
 import isEqual from "lodash.isequal";
 
-import { ConfirmModal, deepMergeTagMultiple } from "@common";
+import { ConfirmModal, deepMergeTagMultiple } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {

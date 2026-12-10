@@ -1,5 +1,5 @@
 import { useMemo, useEffect } from "react";
-import { AppTable, ShowFilters, SplitPanel, Panel } from "@common";
+import { AppTable, ShowFilters, SplitPanel, Panel } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

@@ -1,4 +1,4 @@
-import { displayDateRange } from "@common";
+import { displayDateRange } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import { selectImatMeetingEntities } from "@/store/imatMeetings";
 

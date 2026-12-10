@@ -1,4 +1,4 @@
-import { AppTable, SplitPanel, Panel } from "@common";
+import { AppTable, SplitPanel, Panel } from "@802tools/common";
 
 import { epollsSelectors, epollsActions } from "@/store/epolls";
 

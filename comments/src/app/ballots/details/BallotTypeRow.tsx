@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { Row, Col, Form } from "react-bootstrap";
-import { isMultiple } from "@common";
+import { isMultiple } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {

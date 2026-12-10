@@ -1,12 +1,12 @@
 import { createAction, createSelector, type Action } from "@reduxjs/toolkit";
 
-import { fetcher } from "@common";
+import { fetcher } from "@802tools/common";
 import {
 	createAppTableDataSlice,
 	Fields,
 	FieldType,
 	getAppTableDataSelectors,
-} from "@common";
+} from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";

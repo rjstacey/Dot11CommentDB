@@ -5,7 +5,7 @@ import {
 	GlobalFilter,
 	Panel,
 	SplitPanel,
-} from "@common";
+} from "@802tools/common";
 import {
 	sessionRegistrationSelectors,
 	sessionRegistrationActions,

@@ -1,7 +1,7 @@
 import { v4 as uuid } from "uuid";
 import { createSelector, createAction } from "@reduxjs/toolkit";
 import type { Action, EntityId, PayloadAction, ThunkAction } from "@reduxjs/toolkit";
-import { fetcher, setError, createAppTableDataSlice, getAppTableDataSelectors, FieldType, Fields } from "@common";
+import { fetcher, setError, createAppTableDataSlice, getAppTableDataSelectors, FieldType, Fields } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import {

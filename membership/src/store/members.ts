@@ -7,7 +7,7 @@ import {
 	getAppTableDataSelectors,
 	FieldType,
 	Fields,
-} from "@common";
+} from "@802tools/common";
 import {
 	StatusChangeEntry,
 	StatusType,

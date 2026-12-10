@@ -9,7 +9,7 @@ import {
 	CellRendererProps,
 	RowGetterProps,
 	ChangeableColumnProperties,
-} from "@common";
+} from "@802tools/common";
 
 import {
 	CommentMBS,

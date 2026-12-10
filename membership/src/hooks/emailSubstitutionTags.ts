@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { displayDateRange } from "@common";
+import { displayDateRange } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import type { User } from "@/store";

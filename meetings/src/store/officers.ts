@@ -6,7 +6,7 @@ import {
 } from "@reduxjs/toolkit";
 import type { EntityId } from "@reduxjs/toolkit";
 
-import { fetcher, setError } from "@common";
+import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { OfficerId, Officer, officersSchema } from "@schemas/officers";

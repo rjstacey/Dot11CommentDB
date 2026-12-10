@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 import { Row, Col, Form } from "react-bootstrap";
-import { isMultiple, Select } from "@common";
+import { isMultiple, Select } from "@802tools/common";
 
 import TimeZoneSelector from "@/components/TimeZoneSelector";
 import ImatMeetingSelector from "@/components/ImatMeetingSelector";

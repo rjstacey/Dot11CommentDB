@@ -25,10 +25,10 @@ import {
 	userSlice,
 	createPersistReady,
 	RESET_STORE_ACTION,
-} from "@common";
+} from "@802tools/common";
 import groupsSlice from "./groups";
 
-export { resetStore, setUser, selectUser } from "@common";
+export { resetStore, setUser, selectUser } from "@802tools/common";
 
 // Change the version number with a breaking change in the store structure
 const version = 1;

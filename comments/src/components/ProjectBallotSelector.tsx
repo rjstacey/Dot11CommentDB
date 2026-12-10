@@ -1,7 +1,7 @@
 import { FormCheck } from "react-bootstrap";
 import { useLocation, useNavigate, useParams } from "react-router";
 
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

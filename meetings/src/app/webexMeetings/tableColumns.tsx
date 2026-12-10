@@ -6,7 +6,7 @@ import {
 	ColumnProperties,
 	TablesConfig,
 	TableConfig,
-} from "@common";
+} from "@802tools/common";
 
 import {
 	fields,

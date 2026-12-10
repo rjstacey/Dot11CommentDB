@@ -11,7 +11,7 @@ import {
 	HeaderCellRendererProps,
 	displayDate,
 	CellRendererProps,
-} from "@common";
+} from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectGroupEntities } from "@/store/groups";

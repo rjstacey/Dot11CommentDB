@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Row, Col, Form } from "react-bootstrap";
 import cx from "clsx";
-import { isMultiple, MULTIPLE, Multiple } from "@common";
+import { isMultiple, MULTIPLE, Multiple } from "@802tools/common";
 
 import type { Resolution, ResnStatusType } from "@/store/comments";
 

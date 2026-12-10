@@ -1,4 +1,4 @@
-import { Select } from "@common";
+import { Select } from "@802tools/common";
 
 const options = [
 	{ value: "Voter", label: "Voter" },

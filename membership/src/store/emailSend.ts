@@ -1,4 +1,4 @@
-import { fetcher } from "@common";
+import { fetcher } from "@802tools/common";
 
 import type { AppThunk } from ".";
 import { setError } from ".";

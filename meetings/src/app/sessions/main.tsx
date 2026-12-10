@@ -1,4 +1,4 @@
-import { AppTable, SplitPanel, Panel } from "@common";
+import { AppTable, SplitPanel, Panel } from "@802tools/common";
 import { sessionsSelectors, sessionsActions } from "@/store/sessions";
 import { SessionsDetails } from "./details";
 import { tableColumns, defaultTablesConfig } from "./tableColumns";

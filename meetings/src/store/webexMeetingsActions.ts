@@ -1,4 +1,4 @@
-import { fetcher, shallowEqual } from "@common";
+import { fetcher, shallowEqual } from "@802tools/common";
 
 import slice, { getPending, clearWebexMeetings } from "./webexMeetingsSlice";
 import type { AppThunk } from ".";

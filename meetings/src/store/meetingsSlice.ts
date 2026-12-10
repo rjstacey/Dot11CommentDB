@@ -1,7 +1,7 @@
 import { createAction, PayloadAction } from "@reduxjs/toolkit";
 import { DateTime } from "luxon";
 
-import { createAppTableDataSlice, shallowEqual } from "@common";
+import { createAppTableDataSlice, shallowEqual } from "@802tools/common";
 
 import {
 	dataSet,

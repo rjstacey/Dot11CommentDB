@@ -8,7 +8,7 @@ import {
 	ConfirmModal,
 	MULTIPLE,
 	type Multiple,
-} from "@common";
+} from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectWebexAccountDefaultId } from "@/store/webexAccounts";
 import {

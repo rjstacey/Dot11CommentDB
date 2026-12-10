@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ConfirmModal, shallowDiff, useDebounce } from "@common";
+import { ConfirmModal, shallowDiff, useDebounce } from "@802tools/common";
 
 import { useAppDispatch } from "@/store/hooks";
 import {

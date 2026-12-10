@@ -1,7 +1,7 @@
 import React from "react";
 import { DateTime } from "luxon";
 import { Form, Row, DropdownButton, Col } from "react-bootstrap";
-import { InputTime } from "@common";
+import { InputTime } from "@802tools/common";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { pollingAdminEventCreate, EventCreate } from "@/store/pollingAdmin";
 import { selectSelectedGroupId } from "@/store/groups";

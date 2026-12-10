@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { RootState, AppThunk } from ".";
 
-import { fetcher } from "@common";
+import { fetcher } from "@802tools/common";
 import { setError } from ".";
 import { timeZonesSchema } from "@schemas/timeZones";
 

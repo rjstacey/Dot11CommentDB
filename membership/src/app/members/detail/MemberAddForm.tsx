@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Row, Col, Form } from "react-bootstrap";
 
-import { ConfirmModal } from "@common";
+import { ConfirmModal } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import type { MemberCreate, MemberChange } from "@/store/members";

@@ -7,7 +7,7 @@ import {
 	TablesConfig,
 	TableConfig,
 	IdSelector,
-} from "@common";
+} from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import {
 	ballotParticipationSelectors,

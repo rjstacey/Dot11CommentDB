@@ -1,5 +1,5 @@
 import { Row, Col, Form } from "react-bootstrap";
-import { isMultiple, Multiple } from "@common";
+import { isMultiple, Multiple } from "@802tools/common";
 
 import { AssigneeSelect } from "./AssigneeSelect";
 import { SubmissionSelect } from "./SubmissionSelect";

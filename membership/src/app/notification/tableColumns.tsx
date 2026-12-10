@@ -9,7 +9,7 @@ import {
 	TablesConfig,
 	CellRendererProps,
 	HeaderCellRendererProps,
-} from "@common";
+} from "@802tools/common";
 
 import {
 	fields,

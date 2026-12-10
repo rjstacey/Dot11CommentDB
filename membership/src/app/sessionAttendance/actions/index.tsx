@@ -1,7 +1,7 @@
 import { useParams, useLocation } from "react-router";
 import { Row, Col, Button } from "react-bootstrap";
 
-import { SplitPanelButton, TableColumnSelector } from "@common";
+import { SplitPanelButton, TableColumnSelector } from "@802tools/common";
 import { SessionSelectorNav } from "./SessionSelectorNav";
 import { SessionAttendanceSubmenu } from "./submenu";
 import { ImportRegistration } from "./ImportRegistration";

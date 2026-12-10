@@ -1,5 +1,5 @@
 import { Form, Row, Col } from "react-bootstrap";
-import { isMultiple, MULTIPLE } from "@common";
+import { isMultiple, MULTIPLE } from "@802tools/common";
 
 import {
 	SessionAttendanceSummary,

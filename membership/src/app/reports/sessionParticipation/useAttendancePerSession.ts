@@ -6,7 +6,7 @@ import {
 	selectSessionParticipationWithMembershipAndSummary,
 } from "@/store/sessionParticipation";
 import { selectSessionEntities } from "@/store/sessions";
-import { displayDateRange } from "@common";
+import { displayDateRange } from "@802tools/common";
 import { SessionParticipationReportContext } from "./layout";
 
 export const statusOrder = [

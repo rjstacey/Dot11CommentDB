@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { DateTime } from "luxon";
 
-import { Select, SelectItemRendererProps } from "@common";
+import { Select, SelectItemRendererProps } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {
