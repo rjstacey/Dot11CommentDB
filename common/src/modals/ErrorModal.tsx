@@ -35,6 +35,8 @@ function MultipleErrorForm({ errors }: { errors: ErrorMsg[] }) {
 					variant="light"
 					className="bi-arrow-left-circle fs-2"
 					onClick={prev}
+					aria-label="Previous error"
+					title="Previous error"
 				/>
 				<div className="d-flex flex-column gap-2">
 					{dismissOneButton}
@@ -44,6 +46,8 @@ function MultipleErrorForm({ errors }: { errors: ErrorMsg[] }) {
 					variant="light"
 					className="bi-arrow-right-circle fs-2"
 					onClick={next}
+					aria-label="Next error"
+					title="Next error"
 				/>
 			</div>
 		) : (
