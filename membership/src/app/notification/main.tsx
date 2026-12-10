@@ -134,7 +134,6 @@ function NotificationMain() {
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
-						headerHeight={50}
 						estimatedRowHeight={50}
 						selectors={membersSelectors}
 						actions={membersActions}

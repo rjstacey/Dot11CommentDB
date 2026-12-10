@@ -63,7 +63,6 @@ export function ResultsMain() {
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
-						headerHeight={52}
 						estimatedRowHeight={32}
 						selectors={resultsSelectors}
 						actions={resultsActions}

@@ -50,7 +50,6 @@ export function BallotParticipationMain() {
 				<Panel>
 					<AppTable
 						columns={columns}
-						headerHeight={56}
 						estimatedRowHeight={50}
 						selectors={ballotParticipationSelectors}
 						actions={ballotParticipationActions}

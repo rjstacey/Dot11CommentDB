@@ -41,7 +41,6 @@ export function CommentsList() {
 		<AppTable
 			defaultTablesConfig={defaultTablesConfig}
 			columns={columns}
-			headerHeight={76}
 			estimatedRowHeight={72}
 			rowGetter={rowGetter}
 			selectors={commentsSelectors}

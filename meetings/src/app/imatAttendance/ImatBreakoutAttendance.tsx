@@ -53,7 +53,6 @@ export function ImatBreakoutAttendance() {
 				fitWidth
 				fixed
 				columns={columns}
-				headerHeight={36}
 				estimatedRowHeight={36}
 				selectors={imatBreakoutAttendanceSelectors}
 				actions={imatBreakoutAttendanceActions}

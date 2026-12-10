@@ -31,7 +31,6 @@ export function BallotsMain() {
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
-						headerHeight={52}
 						estimatedRowHeight={52}
 						selectors={ballotsSelectors}
 						actions={ballotsActions}

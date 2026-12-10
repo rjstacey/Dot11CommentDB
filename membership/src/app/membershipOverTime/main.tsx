@@ -46,7 +46,6 @@ export function MembershipOverTimeMain() {
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
-						headerHeight={32}
 						estimatedRowHeight={32}
 						measureRowHeight
 						selectors={membershipOverTimeSelectors}

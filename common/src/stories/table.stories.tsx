@@ -287,7 +287,6 @@ export const SplitTable = ({ expandable, numberOfRows }: ExtraArgs) => {
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={columns}
-						headerHeight={60}
 						estimatedRowHeight={56}
 						selectors={dataSelectors}
 						actions={dataActions}
@@ -335,7 +334,6 @@ export const NoDefaultTable = ({ fixed, expandable, numberOfRows }: ExtraArgs) =
 				<AppTable
 					fixed={fixed}
 					columns={columns}
-					headerHeight={56}
 					estimatedRowHeight={56}
 					selectors={dataSelectors}
 					actions={dataActions}
@@ -388,7 +386,6 @@ export const FixedCenteredTable = ({ expandable, numberOfRows }: ExtraArgs) => {
 					fixed
 					columns={columns}
 					//defaultTablesConfig={{'fixed': {}}}
-					headerHeight={56}
 					estimatedRowHeight={56}
 					selectors={dataSelectors}
 					actions={dataActions}

@@ -41,7 +41,6 @@ export function SessionAttendanceTable() {
 				<Panel>
 					<AppTable
 						columns={tableColumns}
-						headerHeight={50}
 						estimatedRowHeight={50}
 						defaultTablesConfig={defaultTablesConfig}
 						selectors={sessionAttendeesSelectors}

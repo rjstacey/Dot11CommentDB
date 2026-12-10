@@ -11,7 +11,6 @@ export function ImatMeetingsMain() {
 			<AppTable
 				fixed
 				columns={tableColumns}
-				headerHeight={44}
 				estimatedRowHeight={44}
 				selectors={imatMeetingsSelectors}
 				actions={imatMeetingsActions}

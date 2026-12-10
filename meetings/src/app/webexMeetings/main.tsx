@@ -46,7 +46,6 @@ export function WebexMeetingsMain() {
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
-						headerHeight={52}
 						estimatedRowHeight={44}
 						rowGetter={webexMeetingsRowGetter}
 						selectors={webexMeetingsSelectors}

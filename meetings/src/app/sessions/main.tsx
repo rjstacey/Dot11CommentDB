@@ -10,7 +10,6 @@ export function SessionsMain() {
 				<AppTable
 					defaultTablesConfig={defaultTablesConfig}
 					columns={tableColumns}
-					headerHeight={52}
 					estimatedRowHeight={48}
 					selectors={sessionsSelectors}
 					actions={sessionsActions}

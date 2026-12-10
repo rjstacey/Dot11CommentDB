@@ -19,7 +19,6 @@ export function VotersMain() {
 						fitWidth
 						fixed
 						columns={tableColumns}
-						headerHeight={36}
 						estimatedRowHeight={36}
 						selectors={votersSelectors}
 						actions={votersActions}

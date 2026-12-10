@@ -9,7 +9,6 @@
 | Prop | Type | Description |
 | --- | --- | --- |
 | `columns` | `ColumnProperties<S, T1, T2, Id>[]` | Column definitions. Required. |
-| `headerHeight` | `number` | Header height declared by the component API. Currently not consumed by the implementation. |
 | `estimatedRowHeight` | `number` | Base row height plus `gutterSize`, used for collapsed or unmeasured rows. Required. |
 | `selectors` | `AppTableDataSelectors<S, T1, T2, Id>` | Selectors for entity state, sorted/filtered IDs, selection, expansion, loading, fields, and table configuration. Required. |
 | `actions` | `AppTableDataActions<T1, Id>` | Redux actions for selection, table configuration, and column changes. Required. |

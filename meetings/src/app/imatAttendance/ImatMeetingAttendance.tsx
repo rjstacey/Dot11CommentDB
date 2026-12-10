@@ -60,7 +60,6 @@ export function ImatMeetingAttendance() {
 				fitWidth
 				fixed
 				columns={columns}
-				headerHeight={36}
 				estimatedRowHeight={36}
 				selectors={imatMeetingAttendanceSelectors}
 				actions={imatMeetingAttendanceActions}

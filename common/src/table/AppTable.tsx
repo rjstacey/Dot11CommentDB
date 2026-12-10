@@ -71,7 +71,6 @@ export type AppTableProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> 
 	fixed?: boolean;
 	columns: ColumnProperties<S, T1, T2, Id>[];
 	rowGetter?: RowGetter<T2, Id>;
-	headerHeight: number;
 	estimatedRowHeight: number;
 	measureRowHeight?: boolean;
 	defaultTablesConfig?: TablesConfig;

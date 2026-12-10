@@ -12,7 +12,6 @@ export function EpollsMain() {
 				<Panel>
 					<AppTable
 						columns={tableColumns}
-						headerHeight={28}
 						estimatedRowHeight={64}
 						selectors={epollsSelectors}
 						actions={epollsActions}

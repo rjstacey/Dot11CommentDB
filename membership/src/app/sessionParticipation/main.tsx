@@ -52,7 +52,6 @@ export function SessionParticipationTable() {
 				<Panel>
 					<AppTable
 						columns={columns}
-						headerHeight={56}
 						estimatedRowHeight={50}
 						selectors={sessionParticipationSelectors}
 						actions={sessionParticipationActions}

@@ -77,7 +77,6 @@ export function MeetingsMain() {
 						<AppTable
 							defaultTablesConfig={defaultTablesConfig}
 							columns={tableColumns}
-							headerHeight={46}
 							estimatedRowHeight={32}
 							measureRowHeight
 							selectors={meetingsSelectors}

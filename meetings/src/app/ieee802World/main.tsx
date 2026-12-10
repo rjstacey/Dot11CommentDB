@@ -212,7 +212,6 @@ export function Ieee802WorldMain() {
 				<AppTable
 					defaultTablesConfig={defaultTablesConfig}
 					columns={tableColumns}
-					headerHeight={46}
 					estimatedRowHeight={36}
 					selectors={ieee802WorldSelectors}
 					actions={ieee802WorldActions}
