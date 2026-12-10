@@ -202,7 +202,6 @@ function tableColumnsWithControl(
 }
 
 type ExtraArgs = {
-	fixed: boolean;
 	expandable: boolean;
 	numberOfRows: number;
 };
@@ -299,8 +298,7 @@ export const SplitTable = ({ expandable, numberOfRows }: ExtraArgs) => {
 		</div>
 	);
 };
-
-export const NoDefaultTable = ({ fixed, expandable, numberOfRows }: ExtraArgs) => {
+export const NoDefaultTable = ({ expandable, numberOfRows }: ExtraArgs) => {
 	const dispatch = useAppDispatch();
 	const columns = React.useMemo(
 		() => tableColumnsWithControl(expandable, dispatch),
@@ -332,7 +330,6 @@ export const NoDefaultTable = ({ fixed, expandable, numberOfRows }: ExtraArgs) =
 			/>
 			<div style={{ flex: 1, width: "100%" }}>
 				<AppTable
-					fixed={fixed}
 					columns={columns}
 					estimatedRowHeight={56}
 					selectors={dataSelectors}
@@ -382,10 +379,7 @@ export const FixedCenteredTable = ({ expandable, numberOfRows }: ExtraArgs) => {
 				}}
 			>
 				<AppTable
-					fitWidth
-					fixed
 					columns={columns}
-					//defaultTablesConfig={{'fixed': {}}}
 					estimatedRowHeight={56}
 					selectors={dataSelectors}
 					actions={dataActions}

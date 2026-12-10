@@ -67,8 +67,6 @@ export type RowGetterProps<T extends {} = any, Id extends EntityId = any> = {
 export type RowGetter<T extends {} = any, Id extends EntityId = any> = (props: RowGetterProps<T, Id>) => any;
 
 export type AppTableProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> = {
-	fitWidth?: boolean;
-	fixed?: boolean;
 	columns: ColumnProperties<S, T1, T2, Id>[];
 	rowGetter?: RowGetter<T2, Id>;
 	estimatedRowHeight: number;

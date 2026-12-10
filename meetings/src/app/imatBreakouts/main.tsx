@@ -64,7 +64,6 @@ export function ImatBreakoutsMain() {
 		>
 			<Panel>
 				<AppTable
-					fixed
 					columns={tableColumns}
 					estimatedRowHeight={48}
 					rowGetter={breakoutsRowGetter}

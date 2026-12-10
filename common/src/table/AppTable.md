@@ -16,8 +16,6 @@
 | `measureRowHeight` | `boolean` | Measure expanded row content and maintain an observed height. Defaults to `false`. |
 | `gutterSize` | `number` | Vertical space reserved below each row. Defaults to `5`. |
 | `defaultTablesConfig` | `TablesConfig` | Initial table configuration keyed by table view name. |
-| `fixed` | `boolean` | Optional legacy prop. Table layout uses `tableConfig.fixed` from the Redux UI state instead. |
-| `fitWidth` | `boolean` | Optional legacy prop. It is not consumed by the current implementation. |
 
 ## Columns
 

@@ -16,8 +16,6 @@ export function VotersMain() {
 			<SplitPanel selectors={votersSelectors} actions={votersActions}>
 				<Panel>
 					<AppTable
-						fitWidth
-						fixed
 						columns={tableColumns}
 						estimatedRowHeight={36}
 						selectors={votersSelectors}

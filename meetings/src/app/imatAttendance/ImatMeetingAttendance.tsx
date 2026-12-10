@@ -57,8 +57,6 @@ export function ImatMeetingAttendance() {
 	return (
 		<div className="table-container centered-rows">
 			<AppTable
-				fitWidth
-				fixed
 				columns={columns}
 				estimatedRowHeight={36}
 				selectors={imatMeetingAttendanceSelectors}
