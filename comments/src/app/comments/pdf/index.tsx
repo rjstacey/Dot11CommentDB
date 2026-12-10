@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { PDFViewer, ToolbarItem, type Viewer, type Layout } from "@embedpdf/viewer-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import type { Viewer, Layout } from "@embedpdf/viewer-react";
 import type { OpenDocumentResult } from "@embedpdf/react/runtime";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentsBallot } from "@/store/comments";
@@ -59,6 +59,27 @@ const config = {
 	layout
 };
 
+const LazyPDFViewer = lazy(async () => {
+	const { PDFViewer, ToolbarItem } = await import("@embedpdf/viewer-react");
+
+	return {
+		default: ({ onReady }: { onReady: (viewer: Viewer) => void }) => (
+			<PDFViewer
+				className="w-100 flex-grow-1"
+				theme="light"
+				onReady={onReady}
+				readOnly
+				warnBeforeLeaving={false}
+				{...config}
+			>
+				<ToolbarItem id="custom-buttons">
+					<CustomButtons />
+				</ToolbarItem>
+			</PDFViewer>
+		),
+	};
+});
+
 export function CommentsPdf() {
 	const dispatch = useAppDispatch();
 	const [viewer, setViewer] = useState<Viewer | null>(null);
@@ -110,19 +131,8 @@ export function CommentsPdf() {
 	}, [viewer, ballot, state]);
 
 	return (
-		<>
-			<PDFViewer
-				className="w-100 flex-grow-1"
-				theme="light"
-				onReady={setViewer}
-				readOnly
-				warnBeforeLeaving={false}
-				{...config}
-			>
-				<ToolbarItem id="custom-buttons">
-					<CustomButtons />
-				</ToolbarItem>
-			</PDFViewer>
-		</>
+		<Suspense fallback={<div className="w-100 flex-grow-1" />}>
+			<LazyPDFViewer onReady={setViewer} />
+		</Suspense>
 	);
 }
