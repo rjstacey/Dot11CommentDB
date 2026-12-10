@@ -10,9 +10,9 @@ import type {
 	CategoryType,
 	Comment,
 	CommentResolution,
-} from "@schemas/comments.js";
-import type { Member, UpdateRosterOptions } from "@schemas/members.js";
-import type { Result } from "@schemas/results.js";
+} from "@802tools/schemas/comments.js";
+import type { Member, UpdateRosterOptions } from "@802tools/schemas/members.js";
+import type { Result } from "@802tools/schemas/results.js";
 import type { UserContext } from "./users.js";
 
 const myProjectCommentsHeader = [

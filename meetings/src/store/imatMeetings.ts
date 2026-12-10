@@ -12,7 +12,7 @@ import {
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";
 import { selectCurrentSession, selectSessionEntities } from "./sessions";
-import { ImatMeeting, imatMeetingsSchema } from "@schemas/imat";
+import { ImatMeeting, imatMeetingsSchema } from "@802tools/schemas/imat";
 
 export type { ImatMeeting };
 

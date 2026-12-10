@@ -3,7 +3,7 @@ import {
 	membershipEventCreatesSchema,
 	membershipEventUpdatesSchema,
 	membershipEventIdsSchema,
-} from "@schemas/membershipOverTime.js";
+} from "@802tools/schemas/membershipOverTime.js";
 import {
 	getMembershipOverTime,
 	updateMembershipOverTimeEvents,

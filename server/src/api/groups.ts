@@ -8,7 +8,7 @@ import {
 	groupUpdatesSchema,
 	groupIdsSchema,
 	groupsQuerySchema,
-} from "@schemas/groups.js";
+} from "@802tools/schemas/groups.js";
 import {
 	getGroups,
 	addGroups,

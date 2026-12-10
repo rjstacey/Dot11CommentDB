@@ -1,12 +1,12 @@
 import db from "../utils/database.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import {
 	AffiliationMap,
 	AffiliationMapCreate,
 	AffiliationMapUpdate,
-} from "@schemas/affiliationMap.js";
+} from "@802tools/schemas/affiliationMap.js";
 
 type AffiliationMapQuery = { id?: number | number[] };
 

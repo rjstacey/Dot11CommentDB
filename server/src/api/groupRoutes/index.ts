@@ -4,7 +4,7 @@
  */
 import { NextFunction, Response, Request, Router } from "express";
 
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import { getGroups } from "@/services/groups.js";
 import { NotFoundError } from "@/utils/index.js";
 

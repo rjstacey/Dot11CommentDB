@@ -10,13 +10,13 @@ import { parseMyProjectResults } from "./myProjectSpreadsheets.js";
 import { genResultsSpreadsheet } from "./resultsSpreadsheet.js";
 import { getBallotSeries, getBallotId } from "./ballots.js";
 import { getMember } from "./members.js";
-import type { Group } from "@schemas/groups.js";
-import type { Result, ResultUpdate } from "@schemas/results.js";
+import type { Group } from "@802tools/schemas/groups.js";
+import type { Result, ResultUpdate } from "@802tools/schemas/results.js";
 import {
 	type Ballot,
 	type ResultsSummary,
 	BallotType,
-} from "@schemas/ballots.js";
+} from "@802tools/schemas/ballots.js";
 
 export type ResultDB = {
 	id: string;

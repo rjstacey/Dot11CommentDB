@@ -17,11 +17,11 @@ import { webexMeetingImatLocation } from "./meetings.js";
 import { getGroupHierarchy } from "./groups.js";
 import { getCredit } from "./sessions.js";
 
-import type { MeetingCreate } from "@schemas/meetings.js";
-import type { WebexMeeting } from "@schemas/webex.js";
-import type { Session } from "@schemas/sessions.js";
-import type { ContactInfo } from "@schemas/members.js";
-import type { Group } from "@schemas/groups.js";
+import type { MeetingCreate } from "@802tools/schemas/meetings.js";
+import type { WebexMeeting } from "@802tools/schemas/webex.js";
+import type { Session } from "@802tools/schemas/sessions.js";
+import type { ContactInfo } from "@802tools/schemas/members.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import type {
 	Breakout,
 	BreakoutCreate,
@@ -34,7 +34,7 @@ import type {
 	ImatAttendanceSummary,
 	GetImatBreakoutsResponse,
 	ImatDailyAttendanceSummary,
-} from "@schemas/imat.js";
+} from "@802tools/schemas/imat.js";
 
 type PageBreakout = {
 	id: number;

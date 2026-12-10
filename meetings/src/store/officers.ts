@@ -9,7 +9,7 @@ import type { EntityId } from "@reduxjs/toolkit";
 import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import { OfficerId, Officer, officersSchema } from "@schemas/officers";
+import { OfficerId, Officer, officersSchema } from "@802tools/schemas/officers";
 
 export type { OfficerId, Officer };
 

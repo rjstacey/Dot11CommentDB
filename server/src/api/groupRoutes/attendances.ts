@@ -3,7 +3,7 @@
  *
  */
 import { Request, Response, NextFunction, Router } from "express";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { ForbiddenError, BadRequestError } from "@/utils/index.js";
 import {
 	sessionAttendanceSummaryCreatesSchema,
@@ -11,7 +11,7 @@ import {
 	sessionAttendanceSummaryIdsSchema,
 	sessionAttendanceSummaryQuerySchema,
 	sessionAttendeesExportQuerySchema,
-} from "@schemas/attendances.js";
+} from "@802tools/schemas/attendances.js";
 import {
 	getAttendances,
 	addAttendances,

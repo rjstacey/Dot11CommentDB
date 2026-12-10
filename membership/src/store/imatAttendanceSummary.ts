@@ -22,7 +22,7 @@ import {
 import {
 	imatAttendanceSummariesSchema,
 	type ImatAttendanceSummary,
-} from "@schemas/imat";
+} from "@802tools/schemas/imat";
 export type { ImatAttendanceSummary };
 
 export const fields: Fields = {

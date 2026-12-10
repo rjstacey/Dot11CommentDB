@@ -1,11 +1,11 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import type {
 	EmailTemplate,
 	EmailTemplateQuery,
 	EmailTemplateCreate,
 	EmailTemplateUpdate,
-} from "@schemas/emailTemplates.js";
+} from "@802tools/schemas/emailTemplates.js";
 
 import db from "../utils/database.js";
 

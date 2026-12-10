@@ -3,11 +3,11 @@ import {
 	commentChangeSchema,
 	Comment,
 	CommentResolutionChange,
-} from "@schemas/comments.js";
+} from "@802tools/schemas/comments.js";
 import { defaultResolution } from "./resolutions.js";
-import { resolutionChangeSchema } from "@schemas/resolutions.js";
-import type { Resolution } from "@schemas/resolutions.js";
-import type { CommentHistoryEntry } from "@schemas/commentHistory.js";
+import { resolutionChangeSchema } from "@802tools/schemas/resolutions.js";
+import type { Resolution } from "@802tools/schemas/resolutions.js";
+import type { CommentHistoryEntry } from "@802tools/schemas/commentHistory.js";
 import { RowDataPacket } from "mysql2";
 import { NotFoundError } from "@/utils/error.js";
 

@@ -13,8 +13,8 @@ import {
 	PollResult,
 	PollChoice,
 	PollVotersType,
-} from "@schemas/poll.js";
-import type { Member } from "@schemas/members.js";
+} from "@802tools/schemas/poll.js";
+import type { Member } from "@802tools/schemas/members.js";
 
 export async function init() {}
 

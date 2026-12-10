@@ -7,7 +7,7 @@ import {
 	OAuthAccountChange,
 	OAuthAccountsQuery,
 	OAuthParams,
-} from "@schemas/oauthAccounts.js";
+} from "@802tools/schemas/oauthAccounts.js";
 
 type AuthState = {
 	accountId: number;

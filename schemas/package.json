@@ -1,12 +1,27 @@
 {
 	"name": "@802tools/schemas",
 	"version": "1.0.0",
-	"description": "Schemas for REST API",
-	"main": "index.js",
+	"description": "Shared Zod schemas and REST API types",
+	"private": true,
 	"type": "module",
+	"exports": {
+		"./*.js": {
+			"types": "./*.ts",
+			"default": "./*.ts"
+		},
+		"./*": {
+			"types": "./*.ts",
+			"default": "./*.ts"
+		}
+	},
 	"scripts": {
+		"build": "tsc -p ./tsconfig.json",
+		"check": "tsc -p ./tsconfig.json",
 		"test": "echo \"Error: no test specified\" && exit 1"
 	},
 	"author": "",
-	"license": "ISC"
+	"license": "ISC",
+	"dependencies": {
+		"zod": "^4.6.7"
+	}
 }

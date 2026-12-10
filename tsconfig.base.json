@@ -13,11 +13,7 @@
 		"allowSyntheticDefaultImports": true,
 		"noFallthroughCasesInSwitch": true,
 		"noEmit": true,
-		"jsx": "react-jsx",
-
-		"paths": {
-			"@schemas/*": ["./schemas/*"]
-		}
+		"jsx": "react-jsx"
 	},
 	"include": ["./schemas", "./common/src"],
 	"exclude": ["./common/src/stories", "./common/**/*.test.*"]

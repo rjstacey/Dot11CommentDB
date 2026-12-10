@@ -4,13 +4,13 @@ import db from "../utils/database.js";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
 import type { UserContext } from "./users.js";
 import { getGroupAndSubgroupIds } from "./groups.js";
-import { Group } from "@schemas/groups.js";
+import { Group } from "@802tools/schemas/groups.js";
 import {
 	Officer,
 	OfficerQuery,
 	OfficerCreate,
 	OfficerUpdate,
-} from "@schemas/officers.js";
+} from "@802tools/schemas/officers.js";
 
 export function getOfficers(constraints?: OfficerQuery): Promise<Officer[]> {
 	let sql = `

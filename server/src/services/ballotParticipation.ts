@@ -5,7 +5,7 @@ import type {
 	BallotSeries,
 	BallotSeriesParticipationSummary,
 	RecentBallotSeriesParticipation,
-} from "@schemas/ballotParticipation.js";
+} from "@802tools/schemas/ballotParticipation.js";
 
 /**
  * Get recent ballot series

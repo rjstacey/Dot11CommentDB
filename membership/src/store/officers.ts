@@ -12,7 +12,7 @@ import {
 	Officer,
 	OfficerCreate,
 	OfficerUpdate,
-} from "@schemas/officers";
+} from "@802tools/schemas/officers";
 export type { OfficerId, Officer, OfficerCreate, OfficerUpdate };
 
 export const officerPositions = [

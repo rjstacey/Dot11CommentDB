@@ -2,7 +2,7 @@ import { createAction } from "@reduxjs/toolkit";
 import { createAppTableDataSlice, shallowEqual } from "@802tools/common";
 
 import { dataSet, fields, type WebexMeeting } from "./webexMeetingsSelectors";
-import { WebexMeetingsQuery } from "@schemas/webex";
+import { WebexMeetingsQuery } from "@802tools/schemas/webex";
 
 const initialState: {
 	groupName: string | null;

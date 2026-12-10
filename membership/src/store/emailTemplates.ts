@@ -12,7 +12,7 @@ import {
 	EmailTemplate,
 	EmailTemplateCreate,
 	EmailTemplateUpdate,
-} from "@schemas/emailTemplates";
+} from "@802tools/schemas/emailTemplates";
 
 export type { EmailTemplate, EmailTemplateCreate, EmailTemplateUpdate };
 

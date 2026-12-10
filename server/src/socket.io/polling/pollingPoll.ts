@@ -1,5 +1,5 @@
 import { Socket } from "socket.io";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { NotFoundError } from "../../utils/index.js";
 import {
 	getPollEvents,
@@ -32,7 +32,7 @@ import {
 	pollsQuerySchema,
 	pollResultReqSchema,
 	PollVotersType,
-} from "@schemas/poll.js";
+} from "@802tools/schemas/poll.js";
 
 import {
 	validCallback,
@@ -41,7 +41,7 @@ import {
 	forbiddenEvent,
 } from "./pollingBasic.js";
 import { GroupContext } from "./pollingGroup.js";
-import { Member, MemberStatus } from "@schemas/members.js";
+import { Member, MemberStatus } from "@802tools/schemas/members.js";
 
 function maybeSetActivePoll(gc: GroupContext, poll: Poll) {
 	if (gc.activePoll) {

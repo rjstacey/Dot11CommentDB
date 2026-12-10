@@ -3,7 +3,7 @@
  */
 import { Request, Response, NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	webexAccountCreateSchema,
 	webexAccountChangeSchema,
@@ -11,7 +11,7 @@ import {
 	webexMeetingChangesSchema,
 	webexMeetingCreatesSchema,
 	webexMeetingsQuerySchema,
-} from "@schemas/webex.js";
+} from "@802tools/schemas/webex.js";
 import {
 	getWebexAccounts,
 	updateWebexAccount,

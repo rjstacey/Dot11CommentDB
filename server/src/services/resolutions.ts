@@ -6,13 +6,13 @@ import { selectComments } from "./comments.js";
 import type { UserContext } from "./users.js";
 import type { RowDataPacket } from "mysql2";
 import { ForbiddenError, NotFoundError } from "../utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { getGroups } from "./groups.js";
 import type {
 	ResolutionCreate,
 	ResolutionChange,
 	ResolutionUpdate,
-} from "@schemas/resolutions.js";
+} from "@802tools/schemas/resolutions.js";
 
 export const defaultResolution: Required<ResolutionChange> = {
 	ResolutionID: 0,

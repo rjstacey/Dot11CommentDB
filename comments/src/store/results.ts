@@ -22,7 +22,7 @@ import {
 	ResultUpdate,
 	ResultChange,
 	getResultsResponseSchema
-} from "@schemas/results";
+} from "@802tools/schemas/results";
 
 export type { Result, ResultUpdate, ResultChange };
 export { AccessLevel };

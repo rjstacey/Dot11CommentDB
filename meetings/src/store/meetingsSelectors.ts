@@ -34,7 +34,7 @@ import {
 	MeetingUpdate,
 	MeetingChangeWebexParams,
 	MeetingsQuery,
-} from "@schemas/meetings";
+} from "@802tools/schemas/meetings";
 
 export type {
 	Meeting,

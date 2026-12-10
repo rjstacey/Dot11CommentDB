@@ -8,7 +8,7 @@ import type {
 	Body,
 	Message,
 	Email,
-} from "@schemas/email";
+} from "@802tools/schemas/email";
 export type { Destination, Content, Body, Message, Email };
 
 export const sendEmails =

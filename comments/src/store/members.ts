@@ -7,7 +7,7 @@ import {
 import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import { UserMember, userMembersSchema } from "@schemas/members";
+import { UserMember, userMembersSchema } from "@802tools/schemas/members";
 
 export type { UserMember };
 

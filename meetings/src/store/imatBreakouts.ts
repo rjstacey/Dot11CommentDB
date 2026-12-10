@@ -19,7 +19,7 @@ import {
 	ImatCommittee,
 	breakoutsSchema,
 	getImatBreakoutsResponseSchema,
-} from "@schemas/imat";
+} from "@802tools/schemas/imat";
 
 export type { Breakout, ImatTimeslot, ImatCommittee };
 

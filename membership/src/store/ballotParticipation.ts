@@ -15,14 +15,14 @@ import {
 	getAppTableDataSelectors,
 	Fields,
 } from "@802tools/common";
-import { BallotType, type Ballot } from "@schemas/ballots";
+import { BallotType, type Ballot } from "@802tools/schemas/ballots";
 import {
 	type BallotSeries,
 	type BallotSeriesParticipationSummary,
 	type RecentBallotSeriesParticipation,
 	getBallotParticipationResponseSchema,
-} from "@schemas/ballotParticipation";
-import { VoterUpdate } from "@schemas/voters";
+} from "@802tools/schemas/ballotParticipation";
+import { VoterUpdate } from "@802tools/schemas/voters";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";

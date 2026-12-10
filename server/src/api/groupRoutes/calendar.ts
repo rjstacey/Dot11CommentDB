@@ -31,7 +31,7 @@
 import { Request, Response, NextFunction, Router } from "express";
 
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	getCalendarAccounts,
 	addCalendarAccount,
@@ -42,7 +42,7 @@ import {
 import {
 	calendarAccountChangeSchema,
 	calendarAccountCreateSchema,
-} from "@schemas/calendar.js";
+} from "@802tools/schemas/calendar.js";
 
 function accountIdOrThrow(req: Request): number {
 	const accountId = Number(req.params.accountId);

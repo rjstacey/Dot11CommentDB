@@ -15,7 +15,7 @@ import {
 	AffiliationMapCreate,
 	AffiliationMapUpdate,
 	affiliationMapsSchema,
-} from "@schemas/affiliationMap";
+} from "@802tools/schemas/affiliationMap";
 export type { AffiliationMap, AffiliationMapCreate, AffiliationMapUpdate };
 
 export const fields: Fields = {

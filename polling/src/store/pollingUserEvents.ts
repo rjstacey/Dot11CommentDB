@@ -5,7 +5,7 @@ import {
 	pollAddedIndSchema,
 	pollUpdatedIndSchema,
 	pollDeletedIndSchema,
-} from "@schemas/poll";
+} from "@802tools/schemas/poll";
 import { store } from ".";
 import {
 	setPolls,

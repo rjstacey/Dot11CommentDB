@@ -8,7 +8,7 @@ import {
 	commentHistoryGetResponseSchema,
 	CommentHistoryGetResponse,
 	CommentHistoryEntry,
-} from "@schemas/commentHistory";
+} from "@802tools/schemas/commentHistory";
 
 export type { CommentHistoryEntry };
 

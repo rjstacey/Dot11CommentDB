@@ -5,12 +5,12 @@
 
 import { Request, Response, NextFunction, Router } from "express";
 import { ForbiddenError } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	ballotCreatesSchema,
 	ballotUpdatesSchema,
 	ballotIdsSchema,
-} from "@schemas/ballots.js";
+} from "@802tools/schemas/ballots.js";
 import {
 	getBallots,
 	updateBallots,

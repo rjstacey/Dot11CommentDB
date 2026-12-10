@@ -20,7 +20,7 @@ import {
 } from "./membersSpreadsheets.js";
 
 import { NotFoundError, csvStringify, isPlainObject } from "../utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 
 import {
 	UserType,
@@ -35,8 +35,8 @@ import {
 	UserMember,
 	memberStatusValues,
 	MembersExportQuery,
-} from "@schemas/members.js";
-import { Group } from "@schemas/groups.js";
+} from "@802tools/schemas/members.js";
+import { Group } from "@802tools/schemas/groups.js";
 
 type UserTypeDB = Omit<UserType, "ContactInfo" | "ContactEmails"> & {
 	ContactInfo: string; // JSON

@@ -9,14 +9,14 @@ import { fetcher } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";
-import { groupsSchema, groupTypesOrdered } from "@schemas/groups";
+import { groupsSchema, groupTypesOrdered } from "@802tools/schemas/groups";
 import type {
 	GroupType,
 	Group,
 	GroupCreate,
 	GroupUpdate,
-} from "@schemas/groups";
-import { AccessLevel } from "@schemas/access";
+} from "@802tools/schemas/groups";
+import { AccessLevel } from "@802tools/schemas/access";
 export type { GroupType, Group, GroupCreate, GroupUpdate };
 export { AccessLevel };
 

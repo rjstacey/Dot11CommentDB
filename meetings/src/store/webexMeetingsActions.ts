@@ -9,7 +9,7 @@ import {
 	WebexMeeting,
 	WebexMeetingChange,
 } from "./webexMeetingsSelectors";
-import { webexMeetingsSchema, WebexMeetingsQuery } from "@schemas/webex";
+import { webexMeetingsSchema, WebexMeetingsQuery } from "@802tools/schemas/webex";
 
 export const webexMeetingsActions = slice.actions;
 

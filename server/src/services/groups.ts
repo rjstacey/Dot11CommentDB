@@ -4,7 +4,7 @@ import db from "../utils/database.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { ForbiddenError, NotFoundError } from "../utils/index.js";
 import type { UserContext } from "./users.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { getBallots } from "./ballots.js";
 import { getSessions } from "./sessions.js";
 import type {
@@ -12,7 +12,7 @@ import type {
 	GroupsQuery,
 	GroupCreate,
 	GroupUpdate,
-} from "@schemas/groups.js";
+} from "@802tools/schemas/groups.js";
 
 const selectGroupsSql = `
 	SELECT

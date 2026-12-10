@@ -1,4 +1,4 @@
-import type { User } from "@schemas/user.js";
+import type { User } from "@802tools/schemas/user.js";
 const USER_STORAGE_ITEM = "User";
 
 export function setUserLocalStorage(user: User) {

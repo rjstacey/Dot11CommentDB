@@ -6,7 +6,7 @@
  *		Returns an array of epoll objects.
  */
 import { Request, Response, NextFunction, Router } from "express";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { ForbiddenError } from "@/utils/index.js";
 import { getEpolls } from "@/services/epoll.js";
 

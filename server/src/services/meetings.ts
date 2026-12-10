@@ -12,10 +12,10 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { getIeeeClientOrThrow, type UserContext } from "./users.js";
 
 import { getSession } from "./sessions.js";
-import type { Session } from "@schemas/sessions.js";
+import type { Session } from "@802tools/schemas/sessions.js";
 
 import { getGroupAndSubgroupIds, getWorkingGroup } from "./groups.js";
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 
 import { getOAuthAccounts } from "./oauthAccounts.js";
 import {
@@ -29,14 +29,14 @@ import {
 	WebexMeeting,
 	WebexMeetingCreate,
 	WebexMeetingChange,
-} from "@schemas/webex.js";
+} from "@802tools/schemas/webex.js";
 
 import {
 	deleteImatBreakouts,
 	addImatBreakoutFromMeeting,
 	updateImatBreakoutFromMeeting,
 } from "./imat.js";
-import type { Breakout } from "@schemas/imat.js";
+import type { Breakout } from "@802tools/schemas/imat.js";
 
 import {
 	addCalendarEvent,
@@ -53,7 +53,7 @@ import type {
 	MeetingChange,
 	MeetingsGetResponse,
 	MeetingsUpdateResponse,
-} from "@schemas/meetings.js";
+} from "@802tools/schemas/meetings.js";
 
 const meetingsView = "meetingsView";
 const createMeetingsViewSQL = `

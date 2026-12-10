@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv, type UserConfig } from "vite";
 import react from "@vitejs/plugin-react";
 //import { analyzer } from "vite-bundle-analyzer";
-import path from "node:path";
 //import { ProxyAgent } from "proxy-agent";
 import type { Agent } from "node:https";
 import { HttpsProxyAgent } from "https-proxy-agent";
@@ -38,7 +37,6 @@ export default defineConfig(({ command, mode }) => {
 		resolve: {
 			alias: {
 				"@": "/src",
-				"@schemas": path.resolve(__dirname, "../schemas"),
 			},
 		},
 		server: {

@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { csvParse } from "../utils/index.js";
-import type { SessionRegistration } from "@schemas/registration.js";
+import type { SessionRegistration } from "@802tools/schemas/registration.js";
 
 export async function parseRegistrationSpreadsheet(
 	filename: string,

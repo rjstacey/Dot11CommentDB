@@ -31,7 +31,7 @@ import {
 	PollVotedInd,
 	pollResultResSchema,
 	pollActionResSchema,
-} from "@schemas/poll";
+} from "@802tools/schemas/poll";
 import { AppThunk, RootState, setError } from ".";
 import { handleError, pollingSocketEmit } from "./pollingSocket";
 

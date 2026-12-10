@@ -8,7 +8,7 @@ import type {
 	StatusChangeEntry,
 	ContactEmail,
 	ContactInfo,
-} from "@schemas/members.js";
+} from "@802tools/schemas/members.js";
 
 /*
  * Valid status mappings

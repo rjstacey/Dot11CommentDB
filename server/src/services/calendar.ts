@@ -18,14 +18,14 @@ import {
 import type {
 	OAuthAccount,
 	OAuthAccountCreate,
-} from "@schemas/oauthAccounts.js";
+} from "@802tools/schemas/oauthAccounts.js";
 import type {
 	CalendarAccount,
 	CalendarAccountCreate,
 	CalendarAccountChange,
 	CalendarAccountsQuery,
 	GoogleCalendar,
-} from "@schemas/calendar.js";
+} from "@802tools/schemas/calendar.js";
 import { NotFoundError } from "../utils/index.js";
 
 type CalendarAccountLocal = Omit<

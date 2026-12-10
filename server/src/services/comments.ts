@@ -9,7 +9,7 @@ import { parseMyProjectComments } from "./myProjectSpreadsheets.js";
 import { parsePublicReviewComments } from "./publicReviewSpreadsheets.js";
 import { getBallotWithNewResultsSummary } from "./ballots.js";
 import { selectUser, getIeeeClientOrThrow, type UserContext } from "./users.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { getGroups } from "./groups.js";
 import type {
 	Comment,
@@ -18,13 +18,13 @@ import type {
 	CommentUpdate,
 	CommentCreate,
 	UploadCommentsResponse,
-} from "@schemas/comments.js";
+} from "@802tools/schemas/comments.js";
 import {
 	type Ballot,
 	BallotType,
 	type CommentsSummary,
-} from "@schemas/ballots.js";
-import type { Group } from "@schemas/groups.js";
+} from "@802tools/schemas/ballots.js";
+import type { Group } from "@802tools/schemas/groups.js";
 
 const commentResolutionsView = "commentResolutions";
 

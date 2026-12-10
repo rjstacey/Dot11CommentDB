@@ -16,7 +16,7 @@ import {
 	VoterChange,
 	votersResponseSchema,
 	votersSchema,
-} from "@schemas/voters";
+} from "@802tools/schemas/voters";
 
 export type { Voter, VoterCreate, VoterChange };
 

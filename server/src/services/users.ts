@@ -1,6 +1,6 @@
 import { IeeeClient } from "../utils/ieeeClient.js";
 import db from "../utils/database.js";
-import type { User } from "@schemas/user.js";
+import type { User } from "@802tools/schemas/user.js";
 import { RowDataPacket } from "mysql2";
 import { AuthError } from "@/utils/index.js";
 

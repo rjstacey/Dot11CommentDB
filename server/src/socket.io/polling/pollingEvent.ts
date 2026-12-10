@@ -14,9 +14,9 @@ import {
 	EventUpdatedInd,
 	EventDeletedInd,
 	EventAddedInd,
-} from "@schemas/poll.js";
-import { AccessLevel } from "@schemas/access.js";
-import { Member } from "@schemas/members.js";
+} from "@802tools/schemas/poll.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
+import { Member } from "@802tools/schemas/members.js";
 import { NotFoundError } from "../../utils/index.js";
 import {
 	addPollEvent,

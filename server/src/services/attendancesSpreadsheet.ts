@@ -2,8 +2,8 @@ import ExcelJS from "exceljs";
 import type { Response } from "express";
 import type { MemberAttendance } from "./attendances.js";
 import { UserContext } from "./users.js";
-import { Group } from "@schemas/groups.js";
-import { Session } from "@schemas/sessions.js";
+import { Group } from "@802tools/schemas/groups.js";
+import { Session } from "@802tools/schemas/sessions.js";
 
 type Col = {
 	label: string;

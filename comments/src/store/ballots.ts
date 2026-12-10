@@ -26,7 +26,7 @@ import {
 	BallotChange,
 	BallotCreate,
 	BallotType
-} from "@schemas/ballots";
+} from "@802tools/schemas/ballots";
 
 export type { Ballot, BallotUpdate, BallotChange, BallotCreate };
 export { AccessLevel, BallotType };

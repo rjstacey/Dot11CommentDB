@@ -11,7 +11,7 @@ import { fetcher } from "@802tools/common";
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";
 
-import { sessionsSchema, Session, SessionType } from "@schemas/sessions";
+import { sessionsSchema, Session, SessionType } from "@802tools/schemas/sessions";
 export type { Session };
 
 export type SessionAdd = Omit<Session, "id" | "Attendees">;

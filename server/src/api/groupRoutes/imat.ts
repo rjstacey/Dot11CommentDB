@@ -19,7 +19,7 @@ import {
 	breakoutCreatesSchema,
 	breakoutIdsSchema,
 	breakoutUpdatesSchema,
-} from "@schemas/imat.js";
+} from "@802tools/schemas/imat.js";
 import { BadRequestError } from "@/utils/error.js";
 
 function imatMeetingIdOrThrow(req: Request): number {

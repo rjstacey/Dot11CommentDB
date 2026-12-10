@@ -14,8 +14,8 @@ import type {
 	VoterQuery,
 	VoterCreate,
 	VoterUpdate,
-} from "@schemas/voters.js";
-import { Ballot } from "@schemas/ballots.js";
+} from "@802tools/schemas/voters.js";
+import { Ballot } from "@802tools/schemas/ballots.js";
 import { getBallotId } from "./ballots.js";
 
 type VoterFromSpreadsheet = {

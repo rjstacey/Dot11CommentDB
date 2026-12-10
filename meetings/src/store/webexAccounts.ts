@@ -14,7 +14,7 @@ import {
 	WebexAccountCreate,
 	webexAccountSchema,
 	webexAccountsSchema,
-} from "@schemas/webex";
+} from "@802tools/schemas/webex";
 
 export type { WebexAccount, WebexAccountCreate };
 

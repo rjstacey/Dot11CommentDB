@@ -7,7 +7,7 @@ import { load as cheerioLoad } from "cheerio";
 import { parseSpreadsheet } from "../utils/index.js";
 
 import { getIeeeClientOrThrow, type UserContext } from "./users.js";
-import type { Epoll } from "@schemas/epolls.js";
+import type { Epoll } from "@802tools/schemas/epolls.js";
 
 const UNEXPECTED_PAGE_STRING = "Unexpected page returned by mentor.ieee.org";
 

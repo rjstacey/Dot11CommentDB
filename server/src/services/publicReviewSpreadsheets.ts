@@ -2,7 +2,7 @@
  * Handle public review comment spreadsheet
  */
 import { parseSpreadsheet } from "../utils/index.js";
-import type { Comment } from "@schemas/comments.js";
+import type { Comment } from "@802tools/schemas/comments.js";
 
 const publicReviewCommentsHeader = [
 	"Comment #",

@@ -4,13 +4,13 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { NotFoundError, csvStringify } from "../utils/index.js";
 
 import { getSessions } from "./sessions.js";
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import {
 	getImatMeetingAttendanceSummaryForSession,
 	getImatMeetingDailyAttendance,
 } from "./imat.js";
 import type { UserContext } from "./users.js";
-import type { Member, MemberStatus } from "@schemas/members.js";
+import type { Member, MemberStatus } from "@802tools/schemas/members.js";
 import { getMembers, getMembersSnapshot } from "./members.js";
 import { genAttendanceSpreadsheet } from "./attendancesSpreadsheet.js";
 import type {
@@ -19,9 +19,9 @@ import type {
 	SessionAttendanceSummaryUpdate,
 	SessionAttendanceSummaryChange,
 	SessionAttendanceSummaryQuery,
-} from "@schemas/attendances.js";
+} from "@802tools/schemas/attendances.js";
 import { parseRegistrationSpreadsheet } from "./registrationSpreadsheet.js";
-import { ImatAttendanceSummary } from "@schemas/imat.js";
+import { ImatAttendanceSummary } from "@802tools/schemas/imat.js";
 
 const createViewMemberAttendanceSummary = `
 	DROP VIEW IF EXISTS memberAttendanceSummary;

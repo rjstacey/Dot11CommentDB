@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { IeeeClient } from "@/utils/index.js";
-import type { User } from "@schemas/user.js";
+import type { User } from "@802tools/schemas/user.js";
 import { selectUser, getUser, setUser, delUser } from "@/services/users.js";
 import { verifyToken, generateToken } from "./jwt.js";
 

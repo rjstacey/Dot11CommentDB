@@ -13,7 +13,7 @@ import type {
 	SessionChanges,
 	Credit,
 	SessionUpdate,
-} from "@schemas/sessions.js";
+} from "@802tools/schemas/sessions.js";
 
 function getSessionsSQL(groupId?: string | string[]) {
 	let attendanceSql =

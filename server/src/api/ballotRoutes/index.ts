@@ -14,8 +14,8 @@ import results from "./results.js";
 import comments from "./comments.js";
 import resolutions from "./resolutions.js";
 import commentHistory from "./commentHistory.js";
-import type { Ballot } from "@schemas/ballots.js";
-import type { Group } from "@schemas/groups.js";
+import type { Ballot } from "@802tools/schemas/ballots.js";
+import type { Group } from "@802tools/schemas/groups.js";
 
 const router = Router();
 

@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import type { User } from "@schemas/user.js";
+import type { User } from "@802tools/schemas/user.js";
 export type { User };
 
 const initialState: User = {

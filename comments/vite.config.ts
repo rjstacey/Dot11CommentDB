@@ -3,7 +3,6 @@ import { defineConfig, loadEnv, type UserConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from "vite-plugin-pwa";
-import path from "node:path";
 import { ProxyAgent } from "proxy-agent";
 import { sharedVendorPlugin } from "../vendor/shared-plugin.js";
 
@@ -74,7 +73,6 @@ export default defineConfig(({ command, mode }) => {
 		resolve: {
 			alias: {
 				"@": "/src",
-				"@schemas": path.resolve(__dirname, "../schemas"),
 			},
 		},
 		server: {

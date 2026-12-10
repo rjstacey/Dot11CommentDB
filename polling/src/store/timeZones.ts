@@ -4,7 +4,7 @@ import type { RootState, AppThunk } from ".";
 
 import { fetcher } from "@802tools/common";
 import { setError } from ".";
-import { timeZonesSchema } from "@schemas/timeZones";
+import { timeZonesSchema } from "@802tools/schemas/timeZones";
 
 interface TimeZonesState {
 	loading: boolean;

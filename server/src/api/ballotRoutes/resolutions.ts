@@ -3,14 +3,14 @@
  */
 import { Request, Response, NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
-import { commentResolutionQuerySchema } from "@schemas/comments.js";
-import { resolutionsUploadParamsSchema } from "@schemas/uploadResolutions.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
+import { commentResolutionQuerySchema } from "@802tools/schemas/comments.js";
+import { resolutionsUploadParamsSchema } from "@802tools/schemas/uploadResolutions.js";
 import {
 	resolutionCreatesSchema,
 	resolutionIdsSchema,
 	resolutionUpdatesSchema,
-} from "@schemas/resolutions.js";
+} from "@802tools/schemas/resolutions.js";
 import {
 	addResolutions,
 	updateResolutions,

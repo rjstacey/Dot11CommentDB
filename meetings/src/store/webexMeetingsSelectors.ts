@@ -15,7 +15,7 @@ import {
 	WebexMeetingCreate,
 	WebexEntryExitTone,
 	WebexMeetingsQuery,
-} from "@schemas/webex";
+} from "@802tools/schemas/webex";
 import { MeetingChangeWebexParams } from "./meetingsSelectors";
 
 export type {

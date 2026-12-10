@@ -15,7 +15,7 @@ import {
 	MembershipEventCreate,
 	MembershipEventUpdate,
 	membershipEventsSchema,
-} from "@schemas/membershipOverTime";
+} from "@802tools/schemas/membershipOverTime";
 export type { MembershipEvent, MembershipEventCreate, MembershipEventUpdate };
 
 export const fields: Fields = {

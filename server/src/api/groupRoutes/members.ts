@@ -5,14 +5,14 @@
  */
 import { Request, Response, NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	memberCreatesSchema,
 	memberUpdatesSchema,
 	memberIdsSchema,
 	UpdateRosterOptions,
 	membersExportQuerySchema,
-} from "@schemas/members.js";
+} from "@802tools/schemas/members.js";
 import {
 	getMembers,
 	getUserMembers,

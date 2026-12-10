@@ -12,8 +12,8 @@ import {
 	PollChoice,
 	PollResult,
 	PollVotersType,
-} from "@schemas/poll";
-import type { MemberStatus } from "@schemas/members";
+} from "@802tools/schemas/poll";
+import type { MemberStatus } from "@802tools/schemas/members";
 import { RootState, AppThunk, selectUser } from ".";
 import { handleError, pollingSocketEmit } from "./pollingSocket";
 

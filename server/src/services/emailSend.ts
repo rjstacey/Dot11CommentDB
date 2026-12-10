@@ -8,7 +8,7 @@ import {
 } from "@aws-sdk/client-ses";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { HttpsProxyAgent } from "https-proxy-agent";
-import type { Email } from "@schemas/email.js";
+import type { Email } from "@802tools/schemas/email.js";
 
 let requestHandler: NodeHttpHandler | undefined;
 if (process.env.https_proxy) {

@@ -7,9 +7,9 @@ import {
 	NotFoundError,
 	BadRequestError,
 } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { selectWorkingGroup } from "@/services/groups.js";
-import { resultUpdatesSchema } from "@schemas/results.js";
+import { resultUpdatesSchema } from "@802tools/schemas/results.js";
 import {
 	getResults,
 	updateResults,

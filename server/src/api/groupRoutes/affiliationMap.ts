@@ -3,7 +3,7 @@ import {
 	affiliationMapCreatesSchema,
 	affiliationMapUpdatesSchema,
 	affiliationMapIdsSchema,
-} from "@schemas/affiliationMap.js";
+} from "@802tools/schemas/affiliationMap.js";
 import {
 	getAffiliationMaps,
 	updateAffiliationMaps,

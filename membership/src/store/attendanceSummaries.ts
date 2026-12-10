@@ -23,7 +23,7 @@ import {
 	SessionAttendanceSummaryUpdate,
 	sessionAttendanceSummariesSchema,
 	SessionAttendeesExportQuery,
-} from "@schemas/attendances";
+} from "@802tools/schemas/attendances";
 
 export type {
 	SessionAttendanceSummary,

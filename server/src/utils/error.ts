@@ -1,4 +1,4 @@
-import type { ErrorObject } from "@schemas/error.js";
+import type { ErrorObject } from "@802tools/schemas/error.js";
 
 /** Bad request; return 400 to client. */
 export class BadRequestError extends Error {

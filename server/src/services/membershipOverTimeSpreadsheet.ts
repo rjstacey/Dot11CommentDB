@@ -4,7 +4,7 @@ import { validateSpreadsheetHeader } from "../utils/index.js";
 import {
 	MembershipEvent,
 	MembershipEventCreate,
-} from "@schemas/membershipOverTime.js";
+} from "@802tools/schemas/membershipOverTime.js";
 import type { UserContext } from "./users.js";
 
 const header = ["Date", "Voters"] as const;

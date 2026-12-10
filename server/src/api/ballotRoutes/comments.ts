@@ -7,7 +7,7 @@ import {
 	BadRequestError,
 	ForbiddenError
 } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	commentUpdatesSchema,
 	commentsUploadParamsSchema,
@@ -15,7 +15,7 @@ import {
 	commentResolutionQuerySchema,
 	commentsExportParamsSchema,
 	commentIdsSchema
-} from "@schemas/comments.js";
+} from "@802tools/schemas/comments.js";
 import {
 	getComments,
 	updateComments,

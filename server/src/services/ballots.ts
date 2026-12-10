@@ -6,14 +6,14 @@ import { isPlainObject, NotFoundError } from "../utils/index.js";
 import { getResults } from "./results.js";
 import { getWorkingGroup } from "./groups.js";
 import type { UserContext } from "./users.js";
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import type {
 	Ballot,
 	BallotQuery,
 	BallotCreate,
 	BallotUpdate
-} from "@schemas/ballots.js";
-import { BallotType } from "@schemas/ballots.js";
+} from "@802tools/schemas/ballots.js";
+import { BallotType } from "@802tools/schemas/ballots.js";
 
 export { BallotType };
 

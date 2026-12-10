@@ -28,7 +28,7 @@ import {
 	AdHocStatus,
 	commentStatusOrder,
 	getCommentStatus
-} from "@schemas/comments";
+} from "@802tools/schemas/comments";
 import type {
 	Resolution,
 	ResnStatusType,
@@ -36,12 +36,12 @@ import type {
 	ResolutionUpdate,
 	ResolutionCreate,
 	ResolutionChange
-} from "@schemas/resolutions";
+} from "@802tools/schemas/resolutions";
 import {
 	uploadResolutionsResponseSchema,
 	UploadResolutionsResponse,
 	ResolutionsUploadParams
-} from "@schemas/uploadResolutions";
+} from "@802tools/schemas/uploadResolutions";
 
 export type {
 	Comment,

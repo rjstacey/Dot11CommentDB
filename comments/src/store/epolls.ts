@@ -12,7 +12,7 @@ import {
 
 import type { RootState, AppThunk } from ".";
 import { selectBallotIds, selectBallotEntities } from "./ballots";
-import { Epoll, epollsSchema } from "@schemas/epolls";
+import { Epoll, epollsSchema } from "@802tools/schemas/epolls";
 
 export type { Epoll };
 

@@ -7,7 +7,7 @@ import type { UserContext } from "./users.js";
 import type {
 	OAuthAccount,
 	OAuthAccountCreate,
-} from "@schemas/oauthAccounts.js";
+} from "@802tools/schemas/oauthAccounts.js";
 import type {
 	WebexMeeting,
 	WebexMeetingCreate,
@@ -22,7 +22,7 @@ import type {
 	WebexMeetingsQuery,
 	WebexMeetingTemplate,
 	WebexPerson,
-} from "@schemas/webex.js";
+} from "@802tools/schemas/webex.js";
 import {
 	genOAuthState,
 	parseOAuthState,

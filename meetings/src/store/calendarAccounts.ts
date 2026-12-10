@@ -13,7 +13,7 @@ import {
 	CalendarAccountCreate,
 	calendarAccountSchema,
 	calendarAccountsSchema,
-} from "@schemas/calendar";
+} from "@802tools/schemas/calendar";
 
 export type { CalendarAccount, CalendarAccountCreate };
 

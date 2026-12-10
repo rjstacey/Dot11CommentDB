@@ -4,14 +4,14 @@ import db from "../utils/database.js";
 import type { UserContext } from "./users.js";
 import { parseCommentsSpreadsheet } from "./commentsSpreadsheet.js";
 import { getComments, getCommentsSummary } from "./comments.js";
-import type { Comment, CommentResolution } from "@schemas/comments.js";
-import type { Resolution } from "@schemas/resolutions.js";
+import type { Comment, CommentResolution } from "@802tools/schemas/comments.js";
+import type { Resolution } from "@802tools/schemas/resolutions.js";
 import type {
 	UploadResolutionsResponse,
 	MatchAlgo,
 	MatchUpdate,
 	FieldToUpdate,
-} from "@schemas/uploadResolutions.js";
+} from "@802tools/schemas/uploadResolutions.js";
 
 const matchClause = (dbValue: string | null, sValue: string | null) => {
 	if (dbValue === sValue) return true;

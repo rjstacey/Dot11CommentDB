@@ -17,7 +17,7 @@ import {
 import {
 	sessionRegistrationsSchema,
 	SessionRegistration,
-} from "@schemas/registration";
+} from "@802tools/schemas/registration";
 import { selectSessionByNumber, selectSessionEntities } from "./sessions";
 import { IeeeMember, selectIeeeMemberEntities } from "./ieeeMembers";
 import { MemberCreate, selectMemberEntities } from "./members";

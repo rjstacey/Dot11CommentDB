@@ -7,7 +7,7 @@ import {
 	groupJoinResSchema,
 	PollingError,
 	PollingOK,
-} from "@schemas/poll";
+} from "@802tools/schemas/poll";
 import { AppThunk, RootState, setError } from ".";
 import { selectUser } from ".";
 import { selectGroup, selectSelectedGroupId, AccessLevel } from "./groups";

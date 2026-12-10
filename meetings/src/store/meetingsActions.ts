@@ -17,7 +17,7 @@ import {
 	meetingsGetResponse,
 	meetingsUpdateResponse,
 	MeetingsUpdateResponse,
-} from "@schemas/meetings";
+} from "@802tools/schemas/meetings";
 
 export const meetingsActions = slice.actions;
 

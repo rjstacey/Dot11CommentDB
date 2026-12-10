@@ -7,7 +7,7 @@ import {
 	sessionUpdateSchema,
 	sessionIdsSchema,
 	sessionsQuerySchema,
-} from "@schemas/sessions.js";
+} from "@802tools/schemas/sessions.js";
 import {
 	getSessions,
 	updateSession,

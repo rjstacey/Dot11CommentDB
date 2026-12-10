@@ -26,7 +26,7 @@ import {
 	SessionChanges,
 	sessionSchema,
 	sessionsSchema,
-} from "@schemas/sessions";
+} from "@802tools/schemas/sessions";
 
 export type { Session, Room, Timeslot, SessionCreate, SessionChanges };
 export { AccessLevel };

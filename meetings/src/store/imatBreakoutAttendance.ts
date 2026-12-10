@@ -18,7 +18,7 @@ import {
 import {
 	imatBreakoutAttendancesSchema,
 	ImatBreakoutAttendance,
-} from "@schemas/imat";
+} from "@802tools/schemas/imat";
 
 export type { ImatBreakoutAttendance };
 

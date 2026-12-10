@@ -2,12 +2,12 @@ import db from "../utils/database.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import type { Response } from "express";
 
-import type { Group } from "@schemas/groups.js";
+import type { Group } from "@802tools/schemas/groups.js";
 import {
 	MembershipEvent,
 	MembershipEventCreate,
 	MembershipEventUpdate,
-} from "@schemas/membershipOverTime.js";
+} from "@802tools/schemas/membershipOverTime.js";
 import { UserContext } from "./users.js";
 
 import {

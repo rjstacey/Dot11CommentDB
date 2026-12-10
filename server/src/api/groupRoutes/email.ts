@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction, Router } from "express";
 import { ForbiddenError } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	getTemplates,
 	addTemplates,
@@ -8,12 +8,12 @@ import {
 	deleteTemplates,
 } from "@/services/emailTemplates.js";
 import { sendEmail, sendEmails } from "@/services/emailSend.js";
-import { emailSchema, emailsSchema } from "@schemas/email.js";
+import { emailSchema, emailsSchema } from "@802tools/schemas/email.js";
 import {
 	emailTemplateCreatesSchema,
 	emailTemplateIdsSchema,
 	emailTemplateUpdatesSchema,
-} from "@schemas/emailTemplates.js";
+} from "@802tools/schemas/emailTemplates.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {

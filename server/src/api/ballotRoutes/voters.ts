@@ -7,14 +7,14 @@ import {
 	ForbiddenError,
 	NotFoundError,
 } from "@/utils/index.js";
-import { AccessLevel } from "@schemas/access.js";
+import { AccessLevel } from "@802tools/schemas/access.js";
 import { selectWorkingGroup } from "@/services/groups.js";
 import {
 	voterCreatesSchema,
 	voterUpdatesSchema,
 	voterIdsSchema,
 	voterMemberSnapshotParamsSchema,
-} from "@schemas/voters.js";
+} from "@802tools/schemas/voters.js";
 import {
 	getVoters,
 	addVoters,

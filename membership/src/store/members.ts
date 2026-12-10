@@ -24,7 +24,7 @@ import {
 	memberSchema,
 	MemberStatus,
 	MembersExportQuery,
-} from "@schemas/members";
+} from "@802tools/schemas/members";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";
