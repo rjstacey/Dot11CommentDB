@@ -1,12 +1,14 @@
 {
 	"name": "@802tools/common",
 	"version": "1.0.0",
-	"description": "Components for 802tools",
-	"main": "src/index.ts",
+	"description": "Shared source modules for 802tools applications",
+	"private": true,
 	"type": "module",
+	"exports": "./src/index.ts",
 	"scripts": {
 		"start": "storybook dev -p 6006",
-		"build": "npm run clean && tsc -p ./tsconfig.json && npm run copy-files",
+		"build": "tsc -p ./tsconfig.json",
+		"check": "tsc -p ./tsconfig.json",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build"
 	},

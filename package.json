@@ -4,6 +4,7 @@
 	"description": "802tools server and verious apps",
 	"main": "index.js",
 	"workspaces": [
+		"common",
 		"vendor",
 		"server",
 		"auth",
