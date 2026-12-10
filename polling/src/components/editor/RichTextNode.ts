@@ -133,7 +133,12 @@ export class RichTextNode extends TextNode {
 	}
 
 	static importJSON(serializedNode: SerializedTextNode): RichTextNode {
-		return TextNode.importJSON(serializedNode);
+		const node = $createRichTextNode(serializedNode.text);
+		node.setFormat(serializedNode.format);
+		node.setDetail(serializedNode.detail);
+		node.setMode(serializedNode.mode);
+		node.setStyle(serializedNode.style);
+		return node;
 	}
 
 	exportJSON(): SerializedTextNode {

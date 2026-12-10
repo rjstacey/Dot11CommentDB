@@ -37,7 +37,11 @@ export class RichParagraphNode extends ParagraphNode {
 	static importJSON(
 		serializedNode: SerializedParagraphNode
 	): RichParagraphNode {
-		return ParagraphNode.importJSON(serializedNode);
+		const node = new RichParagraphNode();
+		node.setFormat(serializedNode.format);
+		node.setIndent(serializedNode.indent);
+		node.setDirection(serializedNode.direction);
+		return node;
 	}
 
 	exportJSON(): SerializedParagraphNode {
