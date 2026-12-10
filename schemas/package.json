@@ -5,6 +5,10 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		".": {
+			"types": "./index.ts",
+			"default": "./index.ts"
+		},
 		"./*.js": {
 			"types": "./*.ts",
 			"default": "./*.ts"
@@ -15,7 +19,7 @@
 		}
 	},
 	"scripts": {
-		"build": "tsc -p ./tsconfig.json",
+		"build": "npm run check",
 		"check": "tsc -p ./tsconfig.json",
 		"test": "echo \"Error: no test specified\" && exit 1"
 	},
