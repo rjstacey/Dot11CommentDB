@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { Row, Col, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { useAppSelector } from "@/store/hooks";
 import { refresh } from "../comments/loader";
 import { selectIsOnline } from "@/store/offline";

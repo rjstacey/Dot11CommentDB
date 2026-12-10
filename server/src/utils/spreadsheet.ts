@@ -60,32 +60,34 @@ function getCellAsText (cellValue: ExcelJS.CellValue): string {
 	}
 
 	// Formula object
-	if ((cellValue as any).formula !== undefined) {
-		const formulaObj = cellValue as {
-			formula: string;
-			result?: ExcelJS.CellValue;
-		};
+	if (typeof cellValue === "object" && cellValue !== null && "formula" in cellValue) {
+		const formulaObj = cellValue as ExcelJS.CellFormulaValue;
+		return formulaObj.result !== undefined
+			? getCellAsText(formulaObj.result)
+			: "";
+	}
+	if (typeof cellValue === "object" && cellValue !== null && "sharedFormula" in cellValue) {
+		const formulaObj = cellValue as ExcelJS.CellSharedFormulaValue;
 		return formulaObj.result !== undefined
 			? getCellAsText(formulaObj.result)
 			: "";
 	}
 
 	// Hyperlink object
-	if ((cellValue as any).hyperlink !== undefined) {
-		const linkObj = cellValue as { text?: string; hyperlink: string };
+	if (typeof cellValue === "object" && cellValue !== null && "hyperlink" in cellValue) {
+		const linkObj = cellValue as ExcelJS.CellHyperlinkValue;
 		return linkObj.text || linkObj.hyperlink;
 	}
 
 	// Rich text
-	if ((cellValue as any).richText !== undefined) {
-		const richTextArr = (cellValue as { richText: ExcelJS.RichText[] })
-			.richText;
+	if (typeof cellValue === "object" && cellValue !== null && "richText" in cellValue) {
+		const richTextArr = (cellValue as ExcelJS.CellRichTextValue).richText;
 		return richTextArr.map(rt => rt.text).join("");
 	}
 
 	// Error object
-	if ((cellValue as any).error !== undefined) {
-		return `#ERROR: ${(cellValue as { error: string }).error}`;
+	if (typeof cellValue === "object" && cellValue !== null && "error" in cellValue) {
+		return `#ERROR: ${(cellValue as ExcelJS.CellErrorValue).error}`;
 	}
 
 	// Fallback

@@ -74,7 +74,7 @@ export function CommentsPdf() {
 	}, [viewer]);
 
 	useEffect(() => {
-		let ballotId = ballot?.id ?? null;
+		const ballotId = ballot?.id ?? null;
 		let newState = state;
 
 		if (state.ballotId !== ballotId) {

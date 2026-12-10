@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { Button, ButtonGroup, Dropdown, DropdownButton, Spinner, SplitButton } from "react-bootstrap";
+import { Button, Spinner } from "react-bootstrap";
 
 import CommentsImport from "./CommentsImport";
 import CommentsExport from "./CommentsExport";
@@ -8,7 +7,7 @@ import CommentsCopy from "./CommentsCopy";
 import { useAppSelector } from "@/store/hooks";
 import { selectCommentsState, selectCommentsAccess, AccessLevel } from "@/store/comments";
 import { selectIsOnline } from "@/store/offline";
-import { useCommentsLayout, type Layout, layoutOptions } from "@/hooks/commentsLayout";
+import { useCommentsLayout } from "@/hooks/commentsLayout";
 
 import ProjectBallotSelector from "@/components/ProjectBallotSelector";
 import { CommentsListColumnSelector } from "../list";

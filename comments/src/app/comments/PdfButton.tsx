@@ -7,8 +7,8 @@ export function PdfButton() {
 	const isPdfVisible = panels.includes("pdf");
 
 	const togglePdf = () => {
-		let newPanels = panels.slice();
-		let i = newPanels.findIndex((panel) => panel === "pdf" || panel === "detail");
+		const newPanels = panels.slice();
+		const i = newPanels.findIndex((panel) => panel === "pdf" || panel === "detail");
 		if (i >= 0) newPanels[i] = newPanels[i] === "pdf" ? "detail" : "pdf";
 		toLayout(newPanels);
 	};

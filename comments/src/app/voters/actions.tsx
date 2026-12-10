@@ -1,4 +1,4 @@
-import { Row, Col, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { TableColumnSelector, SplitPanelButton } from "@common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
