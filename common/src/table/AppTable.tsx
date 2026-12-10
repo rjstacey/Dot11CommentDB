@@ -263,16 +263,12 @@ export function AppTable<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	const onRowClick = useRowClick(selected, ids, setSelected);
 
 	const fixed = tableConfig.fixed;
-	const { columns, totalWidth } = useMemo(() => {
+	const columns = useMemo(() => {
 		const columns: Array<ColumnProperties<S, T1, T2, Id> & ChangeableColumnProperties> =
 			props.columns
 				.map((col) => ({ ...col, ...tableConfig.columns[col.key] }))
 				.filter((col) => col.shown);
-		const totalWidth = columns.reduce(
-			(totalWidth, col) => (totalWidth = totalWidth + col.width),
-			0,
-		);
-		return { columns, totalWidth };
+		return columns;
 	}, [props.columns, tableConfig.columns]);
 
 	// Package the context data
