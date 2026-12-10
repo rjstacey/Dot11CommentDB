@@ -38,7 +38,7 @@ function TableRow<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	columns: ColumnProperties<S, T1, T2, Id>[];
 	getField: GetEntityField<T2>;
 	estimatedRowHeight: number;
-	onRowHeightChange: (rowIndex: number, height: number) => void;
+	onRowHeightChange: (rowId: Id, height: number) => void;
 	onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
 }) {
 	const rowRef = useRef<HTMLDivElement>(null);
@@ -47,7 +47,7 @@ function TableRow<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 		const height = isExpanded
 			? rowRef.current!.getBoundingClientRect().height
 			: estimatedRowHeight;
-		if (style.height !== height) onRowHeightChange(rowIndex, height);
+		if (style.height !== height) onRowHeightChange(rowId, height);
 	}, [
 		rowIndex,
 		isExpanded,
@@ -129,7 +129,7 @@ export type AppTableRowData<S, T1 extends {}, T2 extends T1, Id extends EntityId
 	getField: GetEntityField<T2>;
 	estimatedRowHeight: number;
 	measureRowHeight: boolean;
-	onRowHeightChange: (index: number, height: number) => void;
+	onRowHeightChange: (rowId: Id, height: number) => void;
 	onRowClick: ({
 		event,
 		rowIndex,

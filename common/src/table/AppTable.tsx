@@ -210,14 +210,19 @@ export function AppTable<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	const headerRef = useRef<HTMLDivElement>(null);
 	const bodyRef = useListRef(null);
 
-	const [rowHeights, setRowHeights] = useState<number[]>([]);
+	const { getField } = selectors;
+	const { selected, expanded, loading } = useAppTableSelector(selectors.selectState);
+	const ids = useAppTableSelector(selectors.selectSortedFilteredIds);
+	const entities = useAppTableSelector(selectors.selectEntities);
+
+	const [rowHeights, setRowHeights] = useState<Map<Id, number>>(new Map());
 
 	const onRowHeightChange = useCallback(
-		(index: number, height: number) => {
+		(rowId: Id, height: number) => {
 			setRowHeights((heights) => {
-				if (heights[index] === height) return heights;
-				const newHeights = heights.slice();
-				newHeights[index] = height;
+				if (heights.get(rowId) === height) return heights;
+				const newHeights = new Map(heights);
+				newHeights.set(rowId, height);
 				return newHeights;
 			});
 		},
@@ -225,9 +230,14 @@ export function AppTable<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	);
 
 	const getRowHeight = useCallback(
-		(index: number) =>
-			(rowHeights[index] || estimatedRowHeight) + gutterSize,
-		[estimatedRowHeight, gutterSize, rowHeights],
+		(index: number) => {
+			const rowId = ids[index];
+			const height = rowId === undefined
+				? estimatedRowHeight
+				: rowHeights.get(rowId) || estimatedRowHeight;
+			return height + gutterSize;
+		},
+		[estimatedRowHeight, gutterSize, ids, rowHeights],
 	);
 
 	const dispatch = useAppTableDispatch();
@@ -238,11 +248,6 @@ export function AppTable<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 		selectors,
 		actions,
 	);
-
-	const { getField } = selectors;
-	const { selected, expanded, loading } = useAppTableSelector(selectors.selectState);
-	const ids = useAppTableSelector(selectors.selectSortedFilteredIds);
-	const entities = useAppTableSelector(selectors.selectEntities);
 
 	const adjustColumnWidth = useCallback(
 		(key: string, delta: number) => dispatch(actions.adjustTableColumnWidth({ key, delta })),
