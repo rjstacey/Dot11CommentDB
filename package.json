@@ -1,6 +1,6 @@
 {
 	"name": "802tools",
-	"version": "2.0.76",
+	"version": "2.0.77",
 	"description": "802tools server and verious apps",
 	"main": "index.js",
 	"workspaces": [
