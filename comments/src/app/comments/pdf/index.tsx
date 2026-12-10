@@ -4,7 +4,7 @@ import type { OpenDocumentResult } from "@embedpdf/react/runtime";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentsBallot } from "@/store/comments";
 import { openDraft } from "@/store/ballots";
-import { useCommentAnnotations } from "./CommentAnnotations";
+import { useCommentAnnotations } from "./useCommentAnnotations";
 import { PdfButton } from "../PdfButton";
 import { FullscreenButton } from "../FullscreenButton";
 
@@ -17,7 +17,7 @@ function CustomButtons() {
 	);
 }
 
-type BufferName =
+type NamedBuffer =
 	| {
 			buffer: ArrayBuffer;
 			name: string;
@@ -29,10 +29,10 @@ type BufferName =
 
 type State = {
 	ballotId: number | null;
-	bufferP: Promise<BufferName | null> | null;
+	bufferP: Promise<NamedBuffer | null> | null;
 	documentP: Promise<OpenDocumentResult | null> | null;
 	documentId: string | null;
-} & BufferName;
+} & NamedBuffer;
 
 const stateNull: State = { ballotId: null, bufferP: null, buffer: null, name: null, documentP: null, documentId: null };
 
