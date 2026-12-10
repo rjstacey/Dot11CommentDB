@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type UserConfig } from "vite";
+import { createLogger, defineConfig, loadEnv, type UserConfig } from "vite";
 import { VENDOR_SPECIFIERS, vendorEntryName } from "./specifiers.js";
 import path from "node:path";
 
@@ -19,7 +19,26 @@ export default defineConfig(({ mode }) => {
 	input["react-dom"] = "./entries/react-dom.ts";
 	input["react-dom_client"] = "./entries/react-dom_client.ts";
 
+	const logger = createLogger();
+	const warn = logger.warn;
+	const warnOnce = logger.warnOnce;
+	const suppressUseClientWarning = (msg: string) =>
+		msg.includes("MODULE_LEVEL_DIRECTIVE") &&
+		msg.includes('"use client"') &&
+		(
+			msg.includes("react-bootstrap") ||
+			msg.includes("react-router") ||
+			msg.includes("react-window")
+		);
+	logger.warn = (msg, options) => {
+		if (!suppressUseClientWarning(msg)) warn(msg, options);
+	};
+	logger.warnOnce = (msg, options) => {
+		if (!suppressUseClientWarning(msg)) warnOnce(msg, options);
+	};
+
 	return {
+		customLogger: logger,
 		base: "/vendor/",
 		publicDir: path.resolve(
 			__dirname,
