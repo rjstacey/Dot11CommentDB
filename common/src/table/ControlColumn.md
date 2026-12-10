@@ -1,46 +1,55 @@
-# ControlHeaderCell and ControlCell components
+# Control column components
 
-Components to render a header cell (ControlHeaderCell) and data cell (ControlCell) for the control column of a data table.
+The control-column components render row selection and optional row expansion controls. They are intended for use as the `headerRenderer` and `cellRenderer` of a table column.
 
-ControlHeaderCell provides a selector and expander to select/expand all the rows and, optional, can render a custom selector component in a dropdown.
+The module exports four generic components:
 
-ControlCell provides a selector and expander for table row in which it is rendered.
+* `SelectHeaderCell`: renders a header checkbox.
+* `SelectExpandHeaderCell`: renders the header checkbox and an expand/collapse-all button.
+* `SelectCell`: renders a checkbox for one row.
+* `SelectExpandCell`: renders the row checkbox and an expand/collapse button.
 
-## ControlHeaderCell component props
+## Shared props
 
-| Prop               | Type                  | Description
-| -------------------| -------------------   | -----------
-| anchorEl           | element               | An element (position: relative) to anchor a dropdown (if needed)
-| customSelectorEl   | element               | If present, provides a custom selector element that renders in a dropdown
-| selectors          | AppTableDataSelectors | Data slice selectors
-| actions            | AppTableDataActions   | Data slice actions
+The header components receive the standard `HeaderCellRendererProps` fields:
 
-## ControlHeaderCell data slice selectors and actions
+* `anchorEl`: Required by the header component. The custom-selector menu is portalled into this element.
+* `label`: Optional header label. The control header does not display it directly.
+* `dataKey`: The control column's data key.
+* `column`: The control column definition.
+* `selectors`: `AppTableDataSelectors` for the table data slice.
+* `actions`: `AppTableDataActions` for the table data slice.
 
-The selector `selectSortedFilteredIds(state)` is used to obtain an array of sorted and filtered row identifiers, i.e., identifiers for the rows the are currently shown in the table.
+The cell components receive the standard `CellRendererProps` fields:
 
-The selector `selectSelected(state)` is used to obtain an array of row identifiers for the selected rows.
+* `rowId`: Entity identifier for the rendered row.
+* `rowIndex`: Index in the sorted and filtered row list.
+* `rowData`: Entity data for the rendered row.
+* `prevRowId`: Previous entity identifier, if one exists.
+* `dataKey`: The control column's data key.
+* `selectors`: `AppTableDataSelectors` for the table data slice.
+* `actions`: `AppTableDataActions` for the table data slice.
 
-The selector `selectExpanded(state)` is used to obtain an array of row identifiers for the expanded rows.
+## Header behavior
 
-The action `setSelected(ids)` is used to set the selected array.
+`ControlHeaderCell` reads:
 
-The action `setExpanded(ids)` is used to set the expanded array.
+* `selectors.selectSelected` to determine selected rows.
+* `selectors.selectExpanded` to determine expanded rows.
+* `selectors.selectSortedFilteredIds` to obtain the IDs of rows currently displayed in the table.
 
-## ControlCell component props
+The checkbox is checked when every displayed row is selected. It becomes indeterminate when some, but not all, displayed rows are selected.
 
-| Prop               | Type                  | Description
-| -------------------| --------------------- | -----------
-| rowId              | number or string      | The row indentifier.
-| selectors          | AppTableDataSelectors | Data slice selectors
-| actions            | AppTableDataActions   | Data slice actions
+Selecting or clearing the header checkbox dispatches `actions.setSelected` with either the displayed IDs or an empty array.
 
-## ControlCell data slice selectors and actions
+When the expand-all variant is used, the button dispatches `actions.setExpanded` with either the displayed IDs or an empty array. Its caret indicates whether every displayed row is expanded.
 
-The selector `selectSelected(state)` is used to obtain an array of row identifiers for the selected rows. A row is selected if `rowId` appears in the array.
+The optional `customSelectorElement` prop renders a dropdown toggle beside the header checkbox. The dropdown menu is displayed through `createPortal` in `anchorEl`.
 
-The selector `selectExpanded(state)` is used to obtain an array of row identifiers for the expanded rows. A row is selected if `rowId` appears in the array.
+## Cell behavior
 
-The action `toggleSelected(ids)` is used to toggle the inclusion/exclusion of ids in the selected array.
+`ControlCell` reads `selectors.selectSelected` and `selectors.selectExpanded` for the table slice.
 
-The action `toggleExpanded(ids)` is used to toggle the inclusion/exclusion of ids in the expanded array.
+The checkbox dispatches `actions.setSelected` with the current selected IDs plus or minus `rowId`. The expand/collapse variant dispatches `actions.setExpanded` with the current expanded IDs plus or minus `rowId`.
+
+Both controls stop click propagation so selecting or expanding a control cell does not also trigger table-row selection handling.

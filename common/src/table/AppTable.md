@@ -1,85 +1,137 @@
 # AppTable
 
-A flexible data table viewing component built around react-window. It handles large datasets by only rendering the rows in (or nearby) the view port.
-
-AppTable supports row selection; a row that appears in the `selected` list will be highlighted. Rows can be selected with a click or touch.
-Shift-click selects a range. Ctrl-click selects multiple entries.
-The current selection can be changed using the up and down keyboard arrow keys. Ctrl-A will select all rows.
-
-AppTable supports variable height rows. A row that appears in the `expanded` list will be rendered such that all data is visible. A row not in the
-in the list is rendered with `estimatedRowHeight` height.
+`AppTable` renders an entity-based data table using `react-window`. It virtualizes rows and reads data, selection, sorting, filtering, expansion, loading state, and table configuration through Redux selector and action objects supplied by the caller.
 
 ## Component props
 
-| Prop               | Type   | Description
-| -------------------| ------ | -----------
-| dataSet            | string | The redux store slice where the table data resides
-| columns            | array  | An array of objects describing the columns
-| rowKey             | number or string | The row data object property that identifies the row
-| headerHeight       | number | Header row height
-| estimatedRowHeight | number | Estimated height of each data row. This is the actual height unless the row identifier appears in the `expanded` array.
-| rowGetter          | func   | Callback function to retrieve row data (optional)
+`AppTable` is generic over the application state `S`, row entity `T1`, derived row entity `T2`, and entity identifier `Id`.
 
-The `columns` array contains objects, one for each column, that have the following shape:
+| Prop | Type | Description |
+| --- | --- | --- |
+| `columns` | `ColumnProperties<S, T1, T2, Id>[]` | Column definitions. Required. |
+| `headerHeight` | `number` | Header height declared by the component API. Currently not consumed by the implementation. |
+| `estimatedRowHeight` | `number` | Base row height plus `gutterSize`, used for collapsed or unmeasured rows. Required. |
+| `selectors` | `AppTableDataSelectors<S, T1, T2, Id>` | Selectors for entity state, sorted/filtered IDs, selection, expansion, loading, fields, and table configuration. Required. |
+| `actions` | `AppTableDataActions<T1, Id>` | Redux actions for selection, table configuration, and column changes. Required. |
+| `rowGetter` | `RowGetter<T2, Id>` | Optional function that derives row data from entity state. |
+| `measureRowHeight` | `boolean` | Measure expanded row content and maintain an observed height. Defaults to `false`. |
+| `gutterSize` | `number` | Vertical space reserved below each row. Defaults to `5`. |
+| `defaultTablesConfig` | `TablesConfig` | Initial table configuration keyed by table view name. |
+| `fixed` | `boolean` | Optional legacy prop. Table layout uses `tableConfig.fixed` from the Redux UI state instead. |
+| `fitWidth` | `boolean` | Optional legacy prop. It is not consumed by the current implementation. |
 
-* `key`: A string that uniquely identifies the column. If a `cellRenderer` is not provided, then `key` also idenfies the data to render from the table data row object.
-* `width`: Flex basis for the column width.
-* `flexGrow`: Flex grow for the column width.
-* `flexShrink`: Flex shrink for the column width.
-* `label`: Column label if `headerRenderer` is not supplied.
-* `headerRenderer`: A function to render the header cell (optional).
-* `cellRenderer`: A function to render the data cell (optional).
-* `...colProps`: additional props passed to the `headerRenderer` and `cellRenderer` functions
+## Columns
 
-The `headerRenderer` function receives the following props:
+Each column has the following shape:
 
-* `anchorRef`: A ref for a element (position: relative) that anchors dropdowns.
-* `rowKey`: The table row identifier.
-* `dataKey`: the table data row object key that identifies the cell data.
-* `column`: the object corresponding to the column from the columns array.
-* `...colProps`: additional props from the column object.
+| Property | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | Unique data key and Redux table-column key. |
+| `label` | `ReactNode` | Default header label. |
+| `width` | `number` | Default column width. |
+| `flexGrow` | `number` | Flex grow value when the table is not fixed. |
+| `flexShrink` | `number` | Flex shrink value when the table is not fixed. |
+| `dropdownWidth` | `number` | Width used by the header filter/sort dropdown. |
+| `dataRenderer` | `(value: any) => any` | Formats a default cell value. |
+| `headerRenderer` | `(props: HeaderCellRendererProps) => ReactNode` | Optional custom header renderer. |
+| `cellRenderer` | `(props: CellRendererProps) => ReactNode` | Optional custom cell renderer. |
 
-If `headerRenderer` is not supplied, then the header cell is rendered from `label`.
+### Header renderer props
 
-The `cellRenderer` function receives the following props:
+```ts
+{
+	label?: React.ReactNode;
+	dataKey: string;
+	column: ColumnProperties & ChangeableColumnProperties;
+	anchorEl: HTMLElement | null;
+	selectors: AppTableDataSelectors;
+	actions: AppTableDataActions;
+}
+```
 
-* `rowIndex`: The table data array row index.
-* `rowKey`: The table data row identifier.
-* `dataKey`: The column key. Expected to also be the table data row object key for the cell data. 
-* `rowData`: The table data row object, i.e., data[rowIndex].
-* `...colProps`: Additional props from the column object.
+The default header renderer displays `label` and, when sorting or filtering is configured for the column, provides sort/filter controls.
 
-If `cellRenderer` is not supplied, then the cell is rendered from `rowData[dataKey]`.
+### Cell renderer props
 
-The `rowGetter` function receives the following props:
+```ts
+{
+	dataKey: string;
+	rowIndex: number;
+	rowId: Id;
+	rowData: T2;
+	prevRowId: Id | undefined;
+}
+```
 
-* `rowIndex`: The table data array row index.
-* `data`: The table data array.
+When `cellRenderer` is omitted, the table obtains the cell value with `getField(rowData, dataKey)`, then applies `dataRenderer` if supplied.
 
-## Component store
+## Row data
 
-AppTable is connected to the redux store slice identified by `dataSet`. The store slice has the following shape:
+By default, row data comes from `entities[rowId]`, where `rowId` is read from the sorted and filtered ID list.
 
-* `loading`: A boolean that indicates weather or not table data is being loaded.
-* `ui`: a subslice of the dataset for UI configuration that contains the `tableView` and `tablesConfig` data.
+A custom `rowGetter` receives:
 
-The selector `getSortedFilteredData(state, dataSet)` from 'store/dataSelectors' is used to obtain the table data array.
+```ts
+{
+	rowIndex: number;
+	rowId: Id;
+	entities: Record<Id, T2>;
+	ids: Id[];
+}
+```
 
-The selector `getSelected(state, dataSet)` from 'store/selected' is used to obtain an array of row identifiers for the selected rows.
-A row that is present in this array is highlighted.
-The action `setSelected(dataSet, ids)` from 'store/selected' is used to set the set of selected rows.
-A row is selected when the user clicks or touches the row.
+It should return the data object rendered for that row.
 
-The selector `getExpanded(state, dataSet)` from 'store/expanded' is used to obtain an array of row identifiers for the expanded rows.
+## Selection and expansion
 
-The `ui` subslice of the data set contains the `tableView` and `tablesColumns` entries that identify the selected table configuration and the table
-configuration itself, respectively. `tableView` is a string that defaults to 'default' for data sets where there is only one
-table view.
+A selected row is highlighted. Selection behavior is:
 
-`tablesConfig[tableView]` is the configuration data for the current table view and has the following shape:
+* Click selects only the clicked row.
+* Ctrl-click or Meta-click toggles a row in the selection.
+* Shift-click extends selection between the last selected ID and the clicked ID.
+* Home and End move selection to the first or last row.
+* Arrow Up and Arrow Down move selection to the previous or next row and scroll it into view.
+* Ctrl-A or Meta-A selects every row.
 
-* `fixed`: A boolean that indicates whether the column widths are fixed or scaled so that the table exactly fits the container element.
-* `columns`: An object with a configuration object for each column indexed by the column `key`. AppTable cares about the column configuration
-attribute `width` and will use it (if present) to override the default `width` supplied in the `columns` prop. AppTable will update the `width`
-attribute for each column when it unmounts.
+The table dispatches `actions.setSelected(ids)` when selection changes.
+
+A row listed in `expanded` is rendered with content-based height when `measureRowHeight` is enabled or when the row is explicitly expanded. Without expansion or measurement, row height is `estimatedRowHeight + gutterSize`.
+
+## Redux state
+
+`createAppTableDataSlice` supplies the table data slice. `AppTableDataState` includes:
+
+* An entity adapter state containing `ids` and `entities`.
+* `loading` and `valid` load state.
+* Selected, expanded, filter, and sort state.
+* UI state containing `ui.tableConfig` and `ui.panelsConfig`.
+
+The caller provides `selectors` and `actions` rather than a dataset name. The component reads selectors including:
+
+* `selectState`
+* `selectSortedFilteredIds`
+* `selectEntities`
+* `selectTableConfig`
+* `getField`
+
+It dispatches table actions such as `setSelected`, `setTableConfig`, `adjustTableColumnWidth`, `setTableColumnShown`, and `toggleTableFixed`.
+
+## Table configuration
+
+`ui.tableConfig` has the following shape:
+
+```ts
+{
+	fixed: boolean;
+	columns: {
+		[columnKey: string]: {
+			width: number;
+			shown: boolean;
+			unselectable?: boolean;
+		};
+	};
+}
+```
+
+`fixed` determines whether columns use fixed widths or flex sizing. A table's configuration is initialized from `defaultTablesConfig`, its column definitions, and the current Redux table configuration. Changes to visible columns and widths are persisted through the supplied actions.
 

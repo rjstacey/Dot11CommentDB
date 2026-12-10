@@ -1,48 +1,81 @@
-# AppTableHeaderCell
+# Header cell
 
-A component that renderes a header cell and provides a dropdown with sort and filter operations for a particular field in a data table.
+`AppTableHeaderCell` renders a table header label and, when sorting or filtering is available for the field, a dropdown containing sort and filter controls.
 
-The component does not necessary map 1:1 to the actual table columns. A Table column might render multiple data fields with an AppTableHeaderCell component for each field.
-
-In the table header, TableColumnHeader renders the field label along with icons. If the table is sorted by the field data (sort direction is not `None`), then an ascending or descending sort icon is displayed. The sort icon is also alphabetical or numerical based is sort type. If the table is filtered based on the field data, then the filter icon is displayed. If the table is either sortable or filterable (or both) on the field, then a down-caret is displayed to show that the these functions are availble and the user can open the dropdown by clicking/touching the field label. 
+It is the default header renderer used by `AppTable`. A custom `headerRenderer` can still use the same selector/action props and provide a specialized header UI.
 
 ## Component props
 
-| Prop               | Type                  | Description
-| -------------------| --------------------  | -----------
-| label              | string                | The column label
-| dataKey            | string                | The column key
-| column             | ColumnProperties      | Column properties (entry in the columns array)
-| anchorEl           | element               | An element (position: relative) to anchor the dropdowns
-| selectors          | AppTableDataSelectors | Data slice selectors
-| actions            | AppTableDataActions   | Data slice actions
+The component uses `HeaderCellRendererProps`:
 
-## Component data slice selectors and actions
+| Prop | Type | Description |
+| --- | --- | --- |
+| `label` | `ReactNode` | Label displayed in the header. |
+| `dataKey` | `string` | Field key used for sorting and filtering. |
+| `column` | `ColumnProperties & ChangeableColumnProperties` | Column definition and current width/visibility configuration. |
+| `anchorEl` | `HTMLElement \| null` | Relative-position element used as the dropdown portal anchor. |
+| `selectors` | `AppTableDataSelectors` | Table data selectors. |
+| `actions` | `AppTableDataActions` | Table data actions. |
 
-AppTableHeaderCell is connected to the redux store slice identified by `dataSet` and expects the store slice to provide the following:
+`AppTableHeaderCell` also accepts optional `className`, `style`, and `customFilterElement` props.
 
-The selector `selectSorts(state)` is used to get the sort data for the table. The action `setSortDirection({dataKey, direction})` is used to set the sort direction for a column.
-
-The selector `selectFilter(state, dataKey)` is used to get the filter data for the table column. The actions `setFilter()`, `addFilter()`, `removeFilter()` modify the filters for the table column.
+The dropdown is rendered only when `anchorEl` is available and sort or filter configuration exists for `dataKey`.
 
 ## Sorting
 
-A field is sortable if the data slice has a sort entry for `dataKey`.
+A field is sortable when `selectors.selectSort(state, dataKey)` exists.
 
-If the field is sortable, then sort options are present in the dropdown. The user can select to sort in asceding or descending order. Or not sort by this field (both ascending and descending unselected).
+The dropdown renders ascending and descending buttons using `direction` and `type` from the sort configuration. Clicking the active direction clears the field's sort; clicking the other direction sets it.
 
-The table may be sorted on multiple fields. If so, the table data is sorted by applying the field sorts in the order in which they are selected. The sort subslice in the store keeps track of the order in which columns are selected for sorting.
+The action is:
+
+```ts
+actions.setSortDirection({ dataKey, direction })
+```
+
+`direction` is `NONE`, `ASC`, or `DESC`. Sorting can be applied to multiple fields. A field is removed from sort priority when set to `NONE`; otherwise it is moved to the front of the priority list.
+
+Sort types include string, numeric, clause, and date comparisons.
 
 ## Filtering
 
-A field is filterable if the data slice has a filter entry for `dataKey`.
+A field is filterable when `selectors.selectFilter(state, dataKey)` exists.
 
-If the field is filterable, then filter options are present in the dropdown. These consist of a list of options and a search box to help select one or more exact match options.
+The dropdown provides:
 
-The search box can also generate a 'contains' search option, i.e., a match option that selects rows that contain the search string (case insensitive) in the field.
+* A `Selected` button that replaces the filter with the values of currently selected rows.
+* A `Clear` button that clears the column filter comparisons.
+* A custom filter element supplied by `customFilterElement`.
+* Date controls for fields with the `DATE` field type.
+* A virtualized list of exact and generated filter options.
 
-The search box can also generate a 'regex' search option. To do this the user enters a slash ('/'). Another slash will appear and the regex is entered between the slashes. Regex options (i, g, etc.) can be placed after the second slash.
+### Exact, blank, and comparison filters
 
-While the search is being typed, the options window will show the seach prefixed by 'Contains:' or 'Regex:' as well as exact match options that match the search term. Hitting enter will create and entry for the 'contains' or 'regex' search. Alternatively, the user can select from one of the exact match options.
+Filter options are derived from field `options` when supplied, or from unique values in the entity rows otherwise. Exact value choices use equality comparisons.
 
-If the table is sortable on the field, then the exact match options are sorted so that they appear in the same order as they are shown in the table. The 'contains' and 'regex' filters always appear ahead of the exact match options.
+Fields containing `null` or empty-string values provide:
+
+* `Blank`
+* `Not (Blank)`
+
+Numeric search supports `>`, `<`, `>=`, and `<=`. Date fields expose after/before controls in `DateFilter`.
+
+### Contains and regex search
+
+The search box accepts contains text. Pressing Enter with a contains or regex item adds it to the filter.
+
+To create a regular-expression filter, enter a value in `/pattern/flags` form. Invalid expressions are ignored.
+
+Contains and regex items appear above exact-match options. While searching, exact-match choices are filtered to matching labels. If the field is sorted, exact-match choices follow the configured sort order.
+
+Pressing `/` in an empty search field inserts `//` and positions the cursor between the slashes.
+
+## Filter actions
+
+Filtering uses the supplied data-slice actions:
+
+* `setFilter({ dataKey, comps })` replaces the field filter.
+* `addFilter({ dataKey, value, operation })` adds a filter comparison.
+* `removeFilter({ dataKey, value, operation })` removes a filter comparison.
+
+Filter comparisons are combined within a column with OR semantics. Separate column filters are combined by filtering the row set in turn.
