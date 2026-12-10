@@ -1,4 +1,4 @@
-import { useState, Fragment } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { Modal, Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -8,15 +8,23 @@ function MultipleErrorForm({ errors }: { errors: ErrorMsg[] }) {
 	const dispatch = useDispatch();
 	const [index, setIndex] = useState<number>(0);
 
+	useEffect(() => {
+		if (errors.length === 0) {
+			setIndex(0);
+		} else {
+			setIndex((current) => Math.min(current, errors.length - 1));
+		}
+	}, [errors.length]);
+
 	if (errors.length === 0) return null;
 
-	const n = index > errors.length - 1 ? errors.length - 1 : index;
+	const n = Math.min(index, errors.length - 1);
 
 	function next() {
-		if (n < errors.length) setIndex(n + 1);
+		setIndex((current) => Math.min(current + 1, errors.length - 1));
 	}
 	function prev() {
-		if (index > 0) setIndex(n - 1);
+		setIndex((current) => Math.max(current - 1, 0));
 	}
 	const error = errors[n];
 
