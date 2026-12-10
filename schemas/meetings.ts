@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { errorSchema, errorsSchema } from "./error.js";
+import { errorsSchema } from "./error.js";
 import {
 	webexMeetingCreateSchema,
 	webexMeetingChangeSchema,

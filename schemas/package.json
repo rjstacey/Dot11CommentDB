@@ -20,7 +20,7 @@
 	},
 	"scripts": {
 		"build": "npm run check",
-		"check": "tsc -p ./tsconfig.json",
+		"check": "tsc -p ./tsconfig.json && eslint",
 		"test": "echo \"Error: no test specified\" && exit 1"
 	},
 	"author": "",

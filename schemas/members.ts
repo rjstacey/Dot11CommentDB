@@ -18,7 +18,7 @@ export const memberStatusSchema = z.enum(memberStatusValues);
 export type MemberStatus = z.infer<typeof memberStatusSchema>;
 
 // Historically we allowed additional values
-const statusExtendedSchema = z.enum([
+export const statusExtendedSchema = z.enum([
 	...memberStatusSchema.options,
 	"Nearly Voter",
 	"",

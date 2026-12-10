@@ -16,7 +16,7 @@ export const timeslotSchema = z.object({
 });
 export type Timeslot = z.infer<typeof timeslotSchema>;
 
-const creditSchema = z.enum(["Normal", "Extra", "Zero", "Other"]);
+export const creditSchema = z.enum(["Normal", "Extra", "Zero", "Other"]);
 export type Credit = z.infer<typeof creditSchema>;
 
 export const defaultCreditsSchema = z.string().array().array();

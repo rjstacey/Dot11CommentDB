@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { groupIdSchema } from "./groups.js";
-import { memberStatusSchema } from "./members.js";
 
 export const sessionAttendanceSummarySchema = z.object({
 	id: z.number(),
