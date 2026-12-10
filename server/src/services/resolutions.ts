@@ -36,8 +36,8 @@ async function addResolution(user: UserContext, resolution: ResolutionCreate) {
 	if (typeof ResolutionID !== "number") {
 		/* Find smallest unused ResolutionID */
 		const sql = `
-			SELECT MIN(r.ResolutionID)-1 AS ResolutionID 
-			FROM resolutions r 
+			SELECT MIN(r.ResolutionID)-1 AS ResolutionID
+			FROM resolutions r
 			WHERE comment_id=${db.escape(resolution.comment_id)};
 		`;
 		const result =

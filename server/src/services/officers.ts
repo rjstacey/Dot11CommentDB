@@ -14,7 +14,7 @@ import {
 
 export function getOfficers(constraints?: OfficerQuery): Promise<Officer[]> {
 	let sql = `
-		SELECT 
+		SELECT
 			BIN_TO_UUID(officers.id) AS \`id\`,
 			BIN_TO_UUID(officers.group_id) AS \`group_id\`,
 			officers.sapin,

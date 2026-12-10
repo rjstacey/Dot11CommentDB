@@ -1197,13 +1197,13 @@ export async function deleteMeetings(
 	>;
 
 	let sql = `
-		SELECT  
+		SELECT
 			webexAccountId,
-			webexMeetingId, 
-			calendarAccountId, 
+			webexMeetingId,
+			calendarAccountId,
 			calendarEventId,
-			imatMeetingId, 
-			imatBreakoutId 
+			imatMeetingId,
+			imatBreakoutId
 		FROM meetings WHERE id IN (${db.escape(ids)})
 	`;
 	const entries =

@@ -62,9 +62,9 @@ const createTriggerCommentsUpdateSQL = `
 			.join("\n\t\t")}
 		SET @id = (SELECT id FROM resolutionsLog WHERE comment_id=NEW.id AND resolution_id IS NULL AND Action=@action AND UserID=NEW.LastModifiedBy AND Timestamp > DATE_SUB(NEW.LastModifiedTime, ${updateIntervalSQL}) ORDER BY Timestamp DESC LIMIT 1);
 		IF @id IS NULL THEN
-  			INSERT INTO resolutionsLog (comment_id, Action, Changes, UserID, Timestamp) VALUES (OLD.id, @action, @changes, NEW.LastModifiedBy, NEW.LastModifiedTime);
+					INSERT INTO resolutionsLog (comment_id, Action, Changes, UserID, Timestamp) VALUES (OLD.id, @action, @changes, NEW.LastModifiedBy, NEW.LastModifiedTime);
 		ELSE
-  			UPDATE resolutionsLog SET Changes=JSON_MERGE_PATCH(Changes, @changes), Timestamp=NEW.LastModifiedTime WHERE id=@id;
+					UPDATE resolutionsLog SET Changes=JSON_MERGE_PATCH(Changes, @changes), Timestamp=NEW.LastModifiedTime WHERE id=@id;
 		END IF;
 	END;
 `;
@@ -160,7 +160,7 @@ const getCommentsHistorySql = `
 		DATE_FORMAT(l.Timestamp, "%Y-%m-%dT%TZ") AS Timestamp,
 		m.Name AS UserName
 	FROM resolutionsLog l
-		LEFT JOIN members m ON l.UserID=m.SAPIN 
+		LEFT JOIN members m ON l.UserID=m.SAPIN
 	WHERE l.comment_id=?
 	ORDER BY Timestamp;
 `;

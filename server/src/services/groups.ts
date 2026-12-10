@@ -15,7 +15,7 @@ import type {
 } from "@schemas/groups.js";
 
 const selectGroupsSql = `
-	SELECT 
+	SELECT
 		BIN_TO_UUID(org.id) AS id,
 		BIN_TO_UUID(org.parent_id) AS parent_id,
 		org.\`name\`,

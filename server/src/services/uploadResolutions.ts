@@ -380,8 +380,8 @@ async function updateComments(
 			delete c.id;
 			c.LastModifiedBy = userId;
 			return `
-				UPDATE comments 
-				SET ${db.escape(c)}, LastModifiedTime=UTC_TIMESTAMP() 
+				UPDATE comments
+				SET ${db.escape(c)}, LastModifiedTime=UTC_TIMESTAMP()
 				WHERE id=UUID_TO_BIN(${db.escape(id)})
 			`;
 		})
@@ -391,8 +391,8 @@ async function updateComments(
 				delete r.id;
 				r.LastModifiedBy = userId;
 				return `
-					UPDATE resolutions 
-					SET ${db.escape(r)}, LastModifiedTime=UTC_TIMESTAMP() 
+					UPDATE resolutions
+					SET ${db.escape(r)}, LastModifiedTime=UTC_TIMESTAMP()
 					WHERE id=UUID_TO_BIN(${db.escape(id)})
 				`;
 			}),

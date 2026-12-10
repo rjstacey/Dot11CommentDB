@@ -22,9 +22,9 @@ export async function selectUser({
 	Email?: string;
 }): Promise<User | undefined> {
 	const sql = `
-		SELECT 
-			SAPIN, Name, Email, NULL as Token 
-		FROM users 
+		SELECT
+			SAPIN, Name, Email, NULL as Token
+		FROM users
 		WHERE ${SAPIN ? `SAPIN=${db.escape(SAPIN)}` : `Email=${db.escape(Email)}`}
 	`;
 	const [user] = await db.query<(RowDataPacket & User)[]>(sql);
