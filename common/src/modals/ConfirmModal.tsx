@@ -10,7 +10,7 @@ class ConfirmModal extends Component<
 	}
 > {
 	private static instance: ConfirmModal | undefined;
-	private static resolve: (value: unknown) => void;
+	private static resolve: (value: boolean) => void;
 
 	constructor(props: React.ComponentProps<typeof Modal>) {
 		super(props);
@@ -23,12 +23,12 @@ class ConfirmModal extends Component<
 		};
 	}
 
-	static show(message: string, hasCancel = true) {
+	static show(message: string, hasCancel = true): Promise<boolean> {
 		if (!ConfirmModal.instance)
 			return Promise.reject(new Error("ConfirmModal not mounted"));
 		ConfirmModal.instance.setState({ show: true, message, hasCancel });
 
-		return new Promise((res) => {
+		return new Promise<boolean>((res) => {
 			ConfirmModal.resolve = res;
 		});
 	}
