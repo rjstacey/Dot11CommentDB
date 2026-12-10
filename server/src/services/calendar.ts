@@ -1,6 +1,5 @@
 // Google Calendar: https://developers.google.com/calendar/api/v3/reference/calendars
-import { google, calendar_v3, Auth } from "googleapis";
-import { OAuth2Client } from "googleapis-common";
+import { auth, calendar, calendar_v3 } from "@googleapis/calendar";
 import qs from "node:querystring";
 import type { Request } from "express";
 import type { UserContext } from "./users.js";
@@ -28,13 +27,15 @@ import type {
 } from "@802tools/schemas/calendar.js";
 import { NotFoundError } from "../utils/index.js";
 
+type CalendarOAuth2Client = InstanceType<typeof auth.OAuth2>;
+
 type CalendarAccountLocal = Omit<
 	CalendarAccount,
 	"authUrl" | "userName" | "displayName"
 > & {
 	api: calendar_v3.Calendar;
-	auth: OAuth2Client;
-	authParams: Auth.Credentials | null;
+	auth: CalendarOAuth2Client;
+	authParams: OAuthAccount["authParams"];
 };
 
 type ActivatedCalendarAccountLocal = Omit<
@@ -70,31 +71,15 @@ export async function init() {
 	else console.warn("Calendar API: Missing GOOGLE_CLIENT_SECRET in .env");
 }
 
-function createCalendarApi(auth: OAuth2Client) {
-	google.options({
-		retryConfig: {
-			currentRetryAttempt: 0,
-			retry: 3,
-			retryDelay: 100,
-			httpMethodsToRetry: ["GET", "PATCH", "PUT", "POST", "DELETE"],
-			noResponseRetries: 2,
-			statusCodesToRetry: [
-				[100, 199],
-				[403, 403],
-				[429, 429],
-				[500, 599],
-			],
-		},
-	});
-	const calendar = google.calendar({
+function createCalendarApi(authClient: CalendarOAuth2Client) {
+	return calendar({
 		version: "v3",
-		auth,
+		auth: authClient,
 	});
-	return calendar;
 }
 
 function createAuth(id: number) {
-	const auth = new google.auth.OAuth2(
+	const oauthClient = new auth.OAuth2(
 		googleClientId,
 		googleClientSecret,
 		//calendarAuthRedirectUri
@@ -110,7 +95,7 @@ function createAuth(id: number) {
 		}
 		updateAuthParams(id, tokens);
 	});
-	return auth;
+	return oauthClient;
 }
 
 function createCalendarAccount(oauthAccount: OAuthAccount) {
@@ -149,10 +134,10 @@ async function getCalendarAccount(id: number) {
 
 async function activateCalendarAccount(
 	account: CalendarAccountLocal,
-	authParams: Auth.Credentials,
+	authParams: OAuthAccount["authParams"],
 ) {
 	account.authParams = authParams;
-	account.auth.setCredentials(authParams);
+	account.auth.setCredentials(authParams ?? {});
 	account.primaryCalendar = await getPrimaryCalendar(account.id);
 	let calendarList = await getCalendarList(account.id);
 	if (calendarList) {
