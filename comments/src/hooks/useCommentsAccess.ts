@@ -9,24 +9,18 @@ export function useCommentsAccess(comments: CommentResolution[]) {
 	const access = useAppSelector(selectCommentsRoleAccess);
 	const groupEntities = useAppSelector(selectGroupEntities);
 
-	const [commentsAccess, setCommentsAccess] = useState<number>(
-		AccessLevel.none,
-	);
-	const [resolutionsAccess, setResolutionsAccess] = useState<number>(
-		AccessLevel.none,
-	);
+	const [commentsAccess, setCommentsAccess] = useState<number>(AccessLevel.none);
+	const [resolutionsAccess, setResolutionsAccess] = useState<number>(AccessLevel.none);
+	console.log(access, commentsAccess, resolutionsAccess);
 
 	useEffect(() => {
 		/* User has read-write comments access if the user is an officer of the assigned ad-hoc */
 		let commentsAccess = access;
-		if (commentsAccess <= AccessLevel.ro) {
+		if (commentsAccess <= AccessLevel.ro && comments.length > 0) {
 			const rw = comments.every((c) => {
-				const group = c.AdHocGroupId
-					? groupEntities[c.AdHocGroupId]
-					: undefined;
+				const group = c.AdHocGroupId ? groupEntities[c.AdHocGroupId] : undefined;
 				if (group) {
-					const access =
-						group.permissionsRaw?.comments || AccessLevel.none;
+					const access = group.permissionsRaw?.comments || AccessLevel.none;
 					if (access >= AccessLevel.rw) return true;
 				}
 				return false;
@@ -40,9 +34,8 @@ export function useCommentsAccess(comments: CommentResolution[]) {
 		let resolutionsAccess = commentsAccess;
 		if (
 			resolutionsAccess <= AccessLevel.ro &&
-			comments.every(
-				(c) => c.AssigneeSAPIN === user.SAPIN && !c.ApprovedByMotion,
-			)
+			comments.length > 0 &&
+			comments.every((c) => c.AssigneeSAPIN === user.SAPIN && !c.ApprovedByMotion)
 		) {
 			resolutionsAccess = AccessLevel.rw;
 		}
