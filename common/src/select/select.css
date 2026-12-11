@@ -100,6 +100,14 @@
 	align-items: center;
 }
 
+.app-select .multi-item-clear {
+	border: 0;
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
 .app-select .multi-item-clear:after {
 	content: "×";
 	margin-left: 5px;
@@ -138,6 +146,14 @@
 	border-radius: 50%;
 	border-color: #0074d9 transparent;
 	animation: dual-ring-spin 0.7s ease-in-out infinite;
+}
+
+.app-select .clear {
+	border: 0;
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
 }
 
 .app-select .clear:after {

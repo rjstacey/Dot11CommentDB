@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import Dropdown from "./Dropdown";
@@ -16,8 +16,13 @@ const Content = (props: React.ComponentProps<"button">) => (
 const Loading = (props: React.ComponentProps<"div">) => (
 	<div className="loading" {...props} />
 );
-const Clear = (props: React.ComponentProps<"div">) => (
-	<div className="clear" {...props} />
+const Clear = (props: React.ComponentProps<"button">) => (
+	<button
+		type="button"
+		className="clear"
+		aria-label="Clear selection"
+		{...props}
+	/>
 );
 const Separator = (props: React.ComponentProps<"div">) => (
 	<div className="separator" {...props} />
@@ -120,7 +125,7 @@ type SelectRequiredProps<T> = {
 	onFocus?: React.FocusEventHandler;
 	onBlur?: React.FocusEventHandler;
 
-	onChange: (values: T[]) => void;
+	onChange?: (values: T[]) => void;
 
 	isInvalid?: boolean;
 };
@@ -185,6 +190,7 @@ type SelectDefaultProps<T> = {
 };
 
 export type SelectState<T> = {
+	listboxId: string;
 	isOpen: boolean;
 	search: string;
 	selectBounds: DOMRect | null;
@@ -197,6 +203,7 @@ export type SelectMethods<T> = {
 	close: () => void;
 	addItem: (item: T) => void;
 	addSearchItem: () => Promise<void>;
+	toggleItem: (item: T) => void;
 	removeItem: (item: T) => void;
 	setSearch: (search: string) => void;
 	getInputSize: () => number;
@@ -213,13 +220,20 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 	const [selectBounds, setSelectBounds] = useState<DOMRect | null>(null);
 	const [cursor, setCursor] = useState<number | null>(null);
 	const [searchResults, setSearchResults] = useState<T[]>(props.options);
+	const generatedId = useId();
+	const selectId = props.id || `select-${generatedId}`;
+	const listboxId = `${selectId}-listbox`;
+
+	useEffect(() => {
+		setIsOpen(props.keepOpen);
+	}, [props.keepOpen]);
 
 	const selectRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const dropdownRef = useRef<HTMLDivElement>(null);
 	const state: SelectState<T> = useMemo(
-		() => ({ isOpen, search, selectBounds, cursor, searchResults }),
-		[isOpen, search, selectBounds, cursor, searchResults],
+		() => ({ listboxId, isOpen, search, selectBounds, cursor, searchResults }),
+		[listboxId, isOpen, search, selectBounds, cursor, searchResults],
 	);
 
 	const updateSelectBounds = useCallback(() => {
@@ -231,15 +245,18 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		() => debounce(updateSelectBounds),
 		[updateSelectBounds],
 	);
+	const debouncedOnScrollRef = useRef<ReturnType<typeof debounce> | null>(null);
 
 	const close = useCallback(() => {
-		if (!isOpen) return;
+		if (!isOpen || props.keepOpen) return;
+		debouncedUpdateSelectBounds.cancel();
+		debouncedOnScrollRef.current?.cancel();
 		setIsOpen(false);
 		setSearchState(props.clearOnBlur ? "" : search);
 		setSearchResults(props.options);
 		setCursor(null);
 		props.onRequestClose?.();
-	}, [isOpen, props, search]);
+	}, [isOpen, props, search, debouncedUpdateSelectBounds]);
 
 	const onOutsideClick = useCallback((event: MouseEvent) => {
 		if (!isOpen) return;
@@ -259,10 +276,15 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 	}, [close, props.closeOnScroll, updateSelectBounds]);
 
 	const debouncedOnScroll = useMemo(() => debounce(onScroll), [onScroll]);
+	debouncedOnScrollRef.current = debouncedOnScroll;
 
 	useEffect(() => {
 		updateSelectBounds();
-	}, [updateSelectBounds]);
+		return () => {
+			debouncedUpdateSelectBounds.cancel();
+			debouncedOnScroll.cancel();
+		};
+	}, [updateSelectBounds, debouncedUpdateSelectBounds, debouncedOnScroll]);
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -375,6 +397,15 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		props.onChange(values);
 	}, [props]);
 
+	const toggleItem = useCallback((item: T) => {
+		if (props.multi) {
+			if (isSelected(item)) removeItem(item);
+			else addItem(item);
+		} else {
+			addItem(item);
+		}
+	}, [addItem, isSelected, props.multi, removeItem]);
+
 	let methods: SelectMethods<T>;
 	const addSearchItem = useCallback(async () => {
 		const item = await props.createOption({ props, state, methods });
@@ -394,6 +425,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		close,
 		addItem,
 		addSearchItem,
+		toggleItem,
 		removeItem,
 		setSearch: (nextSearch: string) => {
 			if (nextSearch && !isOpen) open();
@@ -406,7 +438,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		sort,
 		filter,
 		searchResults: searchResultsMethod,
-	}), [open, close, addItem, addSearchItem, removeItem, isOpen, getInputSize, isSelected, isDisabled, sort, filter, searchResultsMethod]);
+	}), [open, close, addItem, addSearchItem, toggleItem, removeItem, isOpen, getInputSize, isSelected, isDisabled, sort, filter, searchResultsMethod]);
 
 	const onClick: React.MouseEventHandler = (event) => {
 		if (event.detail === 0) return;
@@ -452,10 +484,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 
 		if (enter) {
 			const item = searchResults[cursor || 0];
-			if (item && !isDisabled(item)) {
-				if (!isSelected(item)) addItem(item);
-				else removeItem(item);
-			}
+			if (item && !isDisabled(item)) toggleItem(item);
 			event.preventDefault();
 		}
 
@@ -501,6 +530,8 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		const dropdownEl = (
 			<div
 				ref={dropdownRef}
+				id={listboxId}
+				role="listbox"
 				className={className}
 				style={style}
 				onMouseDown={(event) => event.stopPropagation()}
@@ -556,14 +587,17 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 			tabIndex={props.disabled || props.readOnly ? -1 : 0}
 			aria-label={props["aria-label"]}
 			aria-expanded={isOpen}
+			aria-haspopup="listbox"
+			aria-controls={isOpen ? listboxId : undefined}
+			aria-activedescendant={isOpen && cursor !== null ? `${listboxId}-option-${cursor}` : undefined}
 			aria-disabled={props.disabled}
-			role="listbox"
+			role="combobox"
 			onClick={onClick}
 			onKeyDown={onKeyDown}
 			onFocus={onFocus}
 			onBlur={onBlur}
 		>
-			<Content id={props.id} style={{ minWidth: `${props.placeholder.length}ch` }}>
+			<Content id={`${selectId}-trigger`} style={{ minWidth: `${props.placeholder.length}ch` }}>
 				{content}
 				{!props.readOnly && props.searchable && props.inputRenderer({
 					inputRef,
@@ -630,12 +664,15 @@ const selectDefaultProps = {
 } satisfies SelectDefaultProps<ItemType>;
 
 export type SelectProps<T extends ItemType> =
-	SelectRequiredProps<T> & Partial<SelectDefaultProps<T>>;
+	Omit<SelectRequiredProps<T>, "onChange"> &
+	Partial<SelectDefaultProps<T>> &
+	{ onChange?: (values: T[]) => void };
 
 export const Select = <T extends ItemType>(props: SelectProps<T>) => {
 	const internalProps = {
 		...selectDefaultProps,
 		...props,
+		onChange: props.onChange ?? selectDefaultProps.onChange,
 	} as SelectInternalProps<T>;
 	return <SelectInternal<T> {...internalProps} />;
 };

@@ -1,7 +1,12 @@
 import type { SelectItemRendererProps, ItemType } from ".";
 
-const Clear = (props: React.ComponentProps<"div">) => (
-	<div className="multi-item-clear" {...props} />
+const Clear = (props: React.ComponentProps<"button">) => (
+	<button
+		type="button"
+		className="multi-item-clear"
+		aria-label="Remove selected item"
+		{...props}
+	/>
 );
 
 const MultiSelectItem = ({

@@ -14,7 +14,7 @@ function ItemWrapper<T extends ItemType>({
 }: RowComponentProps<
 	{
 		options: T[];
-		setRowHeight: (index: number, height: number) => void;
+		setRowHeight: (item: T, height: number) => void;
 	} & SelectRendererProps<T>
 >) {
 	const ref = useRef<HTMLDivElement>(null);
@@ -22,7 +22,7 @@ function ItemWrapper<T extends ItemType>({
 		if (ref.current) {
 			const bounds = ref.current.getBoundingClientRect();
 			if (style.height !== bounds.height)
-				setRowHeight(index, bounds.height);
+				setRowHeight(item, bounds.height);
 		}
 	}, []);
 
@@ -38,16 +38,17 @@ function ItemWrapper<T extends ItemType>({
 	if (isSelected) className += " selected";
 	if (isDisabled) className += " disabled";
 
-	const addItem = isNew
+	const toggleItem = isNew
 		? () => methods.addSearchItem()
-		: () => methods.addItem(item);
+		: () => methods.toggleItem(item);
 
 	return (
 		<div style={style}>
 			<div
 				ref={ref}
+				id={`${state.listboxId}-option-${index}`}
 				className={className}
-				onClick={isDisabled ? undefined : addItem}
+				onClick={isDisabled ? undefined : toggleItem}
 				role="option"
 				aria-selected={isSelected}
 				aria-disabled={isDisabled}
@@ -77,27 +78,38 @@ function Dropdown<T extends ItemType>({
 	methods,
 }: SelectRendererProps<T>) {
 	const listRef = useListRef(null);
-	const [heights, setHeights] = useState<number[]>([]);
+	const [heights, setHeights] = useState<Map<string, number>>(new Map());
+
+	const getItemKey = useCallback((item: T) => {
+		const value = item[props.valueField];
+		const label = item[props.labelField];
+		return `${String(value)}\u0000${String(label)}`;
+	}, [props.labelField, props.valueField]);
 
 	const setRowHeight = useCallback(
-		(index: number, height: number) =>
-			setHeights((heights) => {
-				if (heights[index] !== height) {
-					const newHeights = heights.slice();
-					newHeights[index] = height;
-					return newHeights;
-				}
-				return heights;
-			}),
-		[setHeights],
-	);
-
-	const getRowHeight = useCallback(
-		(index: number) => heights[index] || props.estimatedItemHeight,
-		[props.estimatedItemHeight, heights],
+		(item: T, height: number) => {
+			const key = getItemKey(item);
+			setHeights((current) => {
+				if (current.get(key) === height) return current;
+				const next = new Map(current);
+				next.set(key, height);
+				return next;
+			});
+		},
+		[getItemKey],
 	);
 
 	const options = methods.searchResults();
+
+	const getRowHeight = useCallback(
+		(index: number) => {
+			const item = options[index];
+			return item
+				? heights.get(getItemKey(item)) || props.estimatedItemHeight
+				: props.estimatedItemHeight;
+		},
+		[getItemKey, heights, options, props.estimatedItemHeight],
+	);
 
 	useEffect(() => {
 		if (state.cursor !== null) {
