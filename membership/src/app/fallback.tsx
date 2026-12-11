@@ -12,18 +12,14 @@ function AccountDropdown() {
 export function AppFallback() {
 	const menuItems = Array.from({ length: 8 }).map((_, idx) => (
 		<Nav.Item key={idx}>
-			<Placeholder
-				as={Nav.Link}
-				style={{ width: 100, backgroundColor: "gray" }}
-				animation="wave"
-			/>
+			<Placeholder as={Nav.Link} style={{ width: 100, backgroundColor: "gray" }} animation="wave" />
 		</Nav.Item>
 	));
 
 	return (
 		<>
 			<Container as="header" fluid className="bg-body-tertiary">
-				<Menu>{menuItems}</Menu>
+				<Menu appName="Membership">{menuItems}</Menu>
 				<AccountDropdown />
 			</Container>
 			<Placeholder as="main" className="main" animation="glow" />

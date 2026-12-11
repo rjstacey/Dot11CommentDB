@@ -5,7 +5,7 @@ import { Breadcrumbs } from "./Breadcrumbs";
 
 import "./Menu.css";
 
-export function Menu({ children }: { children?: React.ReactNode }) {
+export function Menu({ appName, children }: { appName: string; children?: React.ReactNode }) {
 	const navRef = useRef<HTMLDivElement>(null);
 	const [dropdownOpen, setDropdownOpen] = useState(false);
 	const childItems = useMemo(
@@ -61,7 +61,7 @@ export function Menu({ children }: { children?: React.ReactNode }) {
 
 	return (
 		<Navbar className="menu-navbar">
-			<Breadcrumbs />
+			<Breadcrumbs appName={appName} />
 			<Nav variant="underline" ref={navRef} className="menu-main-nav">
 				{items}
 			</Nav>

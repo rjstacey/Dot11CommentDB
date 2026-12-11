@@ -6,7 +6,7 @@ function Header(props: React.ComponentProps<"header">) {
 	const menuItems = useMenuItems();
 	return (
 		<header {...props}>
-			<Menu>{menuItems}</Menu>
+			<Menu appName="Meetings">{menuItems}</Menu>
 			<AccountDropdown />
 		</header>
 	);

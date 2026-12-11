@@ -8,7 +8,7 @@ function Header(props: React.ComponentProps<"header">) {
 	const menuItems = useMenuItems();
 	return (
 		<header {...props}>
-			<Menu>{menuItems}</Menu>
+			<Menu appName="Comments">{menuItems}</Menu>
 			<div className="d-flex justify-content-end align-items-center gap-2 p-2">
 				<OnlineIndicator />
 				<LiveUpdateSwitch />
