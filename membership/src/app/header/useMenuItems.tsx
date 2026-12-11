@@ -12,15 +12,11 @@ export function useMenuItems() {
 				<NavLink
 					key={i}
 					to={item.to}
-					className={clsx(
-						"nav-link",
-						matchPath(item.to.pathname, window.location.pathname) &&
-							"active",
-					)}
+					className={clsx("nav-link", matchPath(item.to.pathname, window.location.pathname) && "active")}
 				>
 					{item.label}
 				</NavLink>
 			)),
-		[menu],
+		[menu]
 	);
 }
