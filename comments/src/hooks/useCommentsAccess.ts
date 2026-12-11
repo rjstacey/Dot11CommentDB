@@ -11,7 +11,6 @@ export function useCommentsAccess(comments: CommentResolution[]) {
 
 	const [commentsAccess, setCommentsAccess] = useState<number>(AccessLevel.none);
 	const [resolutionsAccess, setResolutionsAccess] = useState<number>(AccessLevel.none);
-	console.log(access, commentsAccess, resolutionsAccess);
 
 	useEffect(() => {
 		/* User has read-write comments access if the user is an officer of the assigned ad-hoc */

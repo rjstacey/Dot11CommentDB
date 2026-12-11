@@ -13,7 +13,7 @@ function ResnStatus({
 	className,
 	value,
 	onChange,
-	readOnly,
+	readOnly
 }: {
 	className?: string;
 	value: ResnStatusType | null | typeof MULTIPLE;
@@ -76,7 +76,7 @@ function ResnStatus({
 export function ResolutionRow({
 	resolution,
 	updateResolution = () => {},
-	readOnly,
+	readOnly
 }: {
 	resolution: Multiple<ResolutionEditable>;
 	updateResolution?: (changes: Partial<Resolution>) => void;
@@ -91,41 +91,27 @@ export function ResolutionRow({
 	if (readOnly) className += " readonly";
 
 	const onChangeResnStatus = useCallback(
-		(value: ResnStatusType | null) =>
-			updateResolution({ ResnStatus: value }),
-		[updateResolution],
+		(value: ResnStatusType | null) => updateResolution({ ResnStatus: value }),
+		[updateResolution]
 	);
 
 	const onChangeResolution = useCallback(
 		(value: string | null) => updateResolution({ Resolution: value }),
-		[updateResolution],
+		[updateResolution]
 	);
 
 	return (
 		<Row className="mt-3 mb-2">
 			<Col className="resolution-field">
-				<Form.Label as="span">Resolution:</Form.Label>
 				<div className={className}>
-					<ResnStatus
-						value={resolution.ResnStatus}
-						onChange={onChangeResnStatus}
-						readOnly={readOnly}
-					/>
+					<ResnStatus value={resolution.ResnStatus} onChange={onChangeResnStatus} readOnly={readOnly} />
 					<Editor
 						className="resolution-editor"
-						value={
-							isMultiple(resolution.Resolution)
-								? ""
-								: resolution.Resolution || ""
-						}
+						value={isMultiple(resolution.Resolution) ? "" : resolution.Resolution || ""}
 						onChange={onChangeResolution}
 						onChangeResnStatus={onChangeResnStatus}
 						submission={resolution.Submission}
-						placeholder={
-							isMultiple(resolution.Resolution)
-								? MULTIPLE_STR
-								: BLANK_STR
-						}
+						placeholder={isMultiple(resolution.Resolution) ? MULTIPLE_STR : BLANK_STR}
 						readOnly={readOnly}
 					/>
 				</div>

@@ -1,29 +1,21 @@
-import { Row, Col, Form, Accordion } from "react-bootstrap";
+import { Row, Col, Form, Button, Collapse } from "react-bootstrap";
 import { isMultiple, Multiple } from "@802tools/common";
 
 import Editor from "@/components/editor";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-	EditStatusType,
-	selectCommentsState,
-	setUiProperties,
-	type Resolution,
-} from "@/store/comments";
+import { EditStatusType, selectCommentsState, setUiProperties, type Resolution } from "@/store/comments";
 
 const BLANK_STR = "(Blank)";
 const MULTIPLE_STR = "(Multiple)";
 
 // Resolution fields that are editable by this module
-type ResolutionEditEditable = Pick<
-	Resolution,
-	"EditInDraft" | "EditNotes" | "EditStatus"
->;
+type ResolutionEditEditable = Pick<Resolution, "EditInDraft" | "EditNotes" | "EditStatus">;
 
 function EditingStatus({
 	resolution,
 	updateResolution,
-	readOnly,
+	readOnly
 }: {
 	resolution: Multiple<ResolutionEditEditable>;
 	updateResolution: (changes: Partial<Resolution>) => void;
@@ -54,12 +46,8 @@ function EditingStatus({
 		updateResolution(fields);
 	};
 
-	const editInDraft = isMultiple(resolution.EditInDraft)
-		? ""
-		: resolution.EditInDraft;
-	const placeholder = isMultiple(resolution.EditInDraft)
-		? MULTIPLE_STR
-		: undefined;
+	const editInDraft = isMultiple(resolution.EditInDraft) ? "" : resolution.EditInDraft;
+	const placeholder = isMultiple(resolution.EditInDraft) ? MULTIPLE_STR : undefined;
 
 	return (
 		<>
@@ -70,10 +58,7 @@ function EditingStatus({
 						name="EditStatus"
 						value="I"
 						ref={(ref) => {
-							if (ref)
-								ref.indeterminate = isMultiple(
-									resolution.EditStatus,
-								);
+							if (ref) ref.indeterminate = isMultiple(resolution.EditStatus);
 						}}
 						checked={resolution.EditStatus === "I"}
 						onChange={changeEditStatus}
@@ -106,10 +91,7 @@ function EditingStatus({
 						name="EditStatus"
 						value="N"
 						ref={(ref) => {
-							if (ref)
-								ref.indeterminate = isMultiple(
-									resolution.EditStatus,
-								);
+							if (ref) ref.indeterminate = isMultiple(resolution.EditStatus);
 						}}
 						checked={resolution.EditStatus === "N"}
 						onChange={changeEditStatus}
@@ -127,27 +109,19 @@ function EditingStatus({
 function EditingNotesInternal({
 	resolution,
 	updateResolution = () => {},
-	readOnly,
+	readOnly
 }: {
 	resolution: Multiple<ResolutionEditEditable>;
 	updateResolution?: (changes: Partial<Resolution>) => void;
 	readOnly?: boolean;
 }) {
 	return (
-		<div className="editing-container">
-			<EditingStatus
-				resolution={resolution}
-				updateResolution={updateResolution}
-				readOnly={readOnly}
-			/>
+		<div className="editing-container notes-field">
+			<EditingStatus resolution={resolution} updateResolution={updateResolution} readOnly={readOnly} />
 			<Editor
-				value={
-					isMultiple(resolution.EditNotes) ? "" : resolution.EditNotes
-				}
+				value={isMultiple(resolution.EditNotes) ? "" : resolution.EditNotes}
 				onChange={(value) => updateResolution({ EditNotes: value })}
-				placeholder={
-					isMultiple(resolution.EditNotes) ? MULTIPLE_STR : BLANK_STR
-				}
+				placeholder={isMultiple(resolution.EditNotes) ? MULTIPLE_STR : BLANK_STR}
 				readOnly={readOnly}
 			/>
 		</div>
@@ -156,11 +130,7 @@ function EditingNotesInternal({
 
 const editingNotesLabel = <Form.Label as="span">Editing Notes:</Form.Label>;
 
-export function EditingNotesRow(props: {
-	resolution: Multiple<ResolutionEditEditable>;
-	updateResolution?: (changes: Partial<Resolution>) => void;
-	readOnly?: boolean;
-}) {
+export function EditingNotesRow(props: React.ComponentProps<typeof EditingNotesInternal>) {
 	return (
 		<Row className="mb-2">
 			<Col xs={12}>{editingNotesLabel}</Col>
@@ -177,33 +147,29 @@ export function EditingNotesRowCollapsable(props: {
 	readOnly?: boolean;
 }) {
 	const dispatch = useAppDispatch();
-	const showEditingNotes: boolean | undefined =
-		useAppSelector(selectCommentsState).ui.showEditingNotes;
+	const showEditing: boolean | undefined = useAppSelector(selectCommentsState).ui.showEditing;
+	const toggleShowEditing = () => dispatch(setUiProperties({ showEditing: !showEditing }));
 	const key = "editing-notes";
 
 	return (
-		<Row className="mt-3 mb-2">
-			<Accordion
-				flush
-				className="notes-field"
-				activeKey={showEditingNotes ? key : undefined}
-				onSelect={(eventKey) =>
-					dispatch(
-						setUiProperties({
-							showEditingNotes: Boolean(eventKey),
-						}),
-					)
-				}
+		<div className="mb-2">
+			<Button
+				variant="link"
+				className="d-flex align-items-center justify-content-between w-100 p-0 mb-2 text-decoration-none"
+				onClick={toggleShowEditing}
+				aria-controls={key}
+				aria-expanded={Boolean(showEditing)}
 			>
-				<Accordion.Item eventKey={key}>
-					<Accordion.Header>
-						<Form.Label as="span">Editing Notes:</Form.Label>
-					</Accordion.Header>
-					<Accordion.Body>
-						<EditingNotesInternal {...props} />
-					</Accordion.Body>
-				</Accordion.Item>
-			</Accordion>
-		</Row>
+				<Form.Label as="h4" className="mb-0">
+					<i className={showEditing ? "bi-chevron-down" : "bi-chevron-right"} aria-hidden="true" />
+					{"Editing"}
+				</Form.Label>
+			</Button>
+			<Collapse in={Boolean(showEditing)}>
+				<div id={key}>
+					<EditingNotesInternal {...props} />
+				</div>
+			</Collapse>
+		</div>
 	);
 }

@@ -1,13 +1,8 @@
-import { Row, Col, Form, Accordion } from "react-bootstrap";
+import { Row, Col, Form, Button, Collapse } from "react-bootstrap";
 import { isMultiple } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-	setUiProperties,
-	selectCommentsState,
-	type Comment,
-	AdHocStatus,
-} from "@/store/comments";
+import { setUiProperties, selectCommentsState, type Comment, AdHocStatus } from "@/store/comments";
 
 import { AdHocSelect } from "./AdHocSelect";
 import { CommentGroupSelect } from "./CommentGroupSelect";
@@ -19,7 +14,7 @@ import type { MultipleComment } from "@/hooks/commentsEdit";
 export const CommentAdHoc = ({
 	comment,
 	updateComment = () => {},
-	readOnly,
+	readOnly
 }: {
 	comment: MultipleComment;
 	updateComment?: (changes: Partial<Comment>) => void;
@@ -34,23 +29,17 @@ export const CommentAdHoc = ({
 				id="ad-hoc"
 				style={{ flexBasis: 150 }}
 				value={
-					isMultiple(comment.AdHoc) ||
-					isMultiple(comment.AdHocGroupId)
+					isMultiple(comment.AdHoc) || isMultiple(comment.AdHocGroupId)
 						? { GroupId: null, Name: "" }
 						: { GroupId: comment.AdHocGroupId, Name: comment.AdHoc }
 				}
 				onChange={(value) =>
 					updateComment({
 						AdHocGroupId: value.GroupId,
-						AdHoc: value.Name,
+						AdHoc: value.Name
 					})
 				}
-				placeholder={
-					isMultiple(comment.AdHoc) ||
-					isMultiple(comment.AdHocGroupId)
-						? MULTIPLE_STR
-						: BLANK_STR
-				}
+				placeholder={isMultiple(comment.AdHoc) || isMultiple(comment.AdHocGroupId) ? MULTIPLE_STR : BLANK_STR}
 				readOnly={readOnly}
 			/>
 		</Col>
@@ -60,7 +49,7 @@ export const CommentAdHoc = ({
 export const CommentGroup = ({
 	comment,
 	updateComment = () => {},
-	readOnly,
+	readOnly
 }: {
 	comment: MultipleComment;
 	updateComment?: (changes: Partial<Comment>) => void;
@@ -74,15 +63,9 @@ export const CommentGroup = ({
 			<CommentGroupSelect
 				id="comment-group"
 				style={{ flexBasis: 300 }}
-				value={
-					isMultiple(comment.CommentGroup)
-						? ""
-						: comment.CommentGroup || ""
-				}
+				value={isMultiple(comment.CommentGroup) ? "" : comment.CommentGroup || ""}
 				onChange={(value) => updateComment({ CommentGroup: value })}
-				placeholder={
-					isMultiple(comment.CommentGroup) ? MULTIPLE_STR : BLANK_STR
-				}
+				placeholder={isMultiple(comment.CommentGroup) ? MULTIPLE_STR : BLANK_STR}
 				readOnly={readOnly}
 			/>
 		</Col>
@@ -92,7 +75,7 @@ export const CommentGroup = ({
 function CommentAdHocStatus({
 	comment,
 	updateComment = () => {},
-	readOnly,
+	readOnly
 }: {
 	comment: MultipleComment;
 	updateComment?: (changes: Partial<Comment>) => void;
@@ -115,16 +98,8 @@ function CommentAdHocStatus({
 						ref={(ref) => {
 							if (ref) ref.indeterminate = isIndeterminate;
 						}}
-						checked={
-							comment.AdHocStatus === AdHocStatus.MoreWorkRequired
-						}
-						onChange={(e) =>
-							changeAdHocStatus(
-								e.target.checked
-									? AdHocStatus.MoreWorkRequired
-									: null,
-							)
-						}
+						checked={comment.AdHocStatus === AdHocStatus.MoreWorkRequired}
+						onChange={(e) => changeAdHocStatus(e.target.checked ? AdHocStatus.MoreWorkRequired : null)}
 						label="More work required"
 						readOnly={readOnly}
 						className={readOnly ? "pe-none" : undefined}
@@ -141,17 +116,8 @@ function CommentAdHocStatus({
 						ref={(ref) => {
 							if (ref) ref.indeterminate = isIndeterminate;
 						}}
-						checked={
-							comment.AdHocStatus ===
-							AdHocStatus.SubmissionRequired
-						}
-						onChange={(e) =>
-							changeAdHocStatus(
-								e.target.checked
-									? AdHocStatus.SubmissionRequired
-									: null,
-							)
-						}
+						checked={comment.AdHocStatus === AdHocStatus.SubmissionRequired}
+						onChange={(e) => changeAdHocStatus(e.target.checked ? AdHocStatus.SubmissionRequired : null)}
 						label="Submission required"
 						readOnly={readOnly}
 						className={readOnly ? "pe-none" : undefined}
@@ -172,26 +138,20 @@ const commentNotesLabel = (
 function CommentNotesInternal({
 	comment,
 	updateComment = () => {},
-	readOnly,
+	readOnly
 }: {
 	comment: MultipleComment;
 	updateComment?: (changes: Partial<Comment>) => void;
 	readOnly?: boolean;
 }) {
 	return (
-		<div className="editing-container">
-			<CommentAdHocStatus
-				comment={comment}
-				updateComment={updateComment}
-				readOnly={readOnly}
-			/>
+		<div className="editing-container notes-field">
+			<CommentAdHocStatus comment={comment} updateComment={updateComment} readOnly={readOnly} />
 			<Editor
 				id={commentNotesId}
 				value={isMultiple(comment.Notes) ? "" : comment.Notes}
 				onChange={(value) => updateComment({ Notes: value })}
-				placeholder={
-					isMultiple(comment.Notes) ? MULTIPLE_STR : BLANK_STR
-				}
+				placeholder={isMultiple(comment.Notes) ? MULTIPLE_STR : BLANK_STR}
 				readOnly={readOnly}
 			/>
 		</div>
@@ -219,60 +179,70 @@ export function CommentNotesRowCollapsable(props: {
 	readOnly?: boolean;
 }) {
 	const dispatch = useAppDispatch();
-	const showNotes: boolean | undefined =
-		useAppSelector(selectCommentsState).ui.showNotes;
+	const showNotes: boolean | undefined = useAppSelector(selectCommentsState).ui.showNotes;
 	const key = "show-ad-hoc-notes";
 
 	return (
-		<Accordion
-			flush
-			className="notes-field mb-2"
-			defaultActiveKey={showNotes ? key : undefined}
-			activeKey={showNotes ? key : undefined}
-			onSelect={(eventKey) =>
-				dispatch(setUiProperties({ showNotes: Boolean(eventKey) }))
-			}
-		>
-			<Accordion.Item eventKey={key}>
-				<Accordion.Header>{commentNotesLabel}</Accordion.Header>
-				<Accordion.Body>
+		<div className="notes-field mb-2">
+			<Button
+				variant="link"
+				className="p-0 mb-2 text-decoration-none"
+				onClick={() => dispatch(setUiProperties({ showNotes: !showNotes }))}
+				aria-controls={key}
+				aria-expanded={Boolean(showNotes)}
+			>
+				{commentNotesLabel}
+			</Button>
+			<Collapse in={Boolean(showNotes)}>
+				<div id={key}>
 					<CommentNotesInternal {...props} />
-				</Accordion.Body>
-			</Accordion.Item>
-		</Accordion>
+				</div>
+			</Collapse>
+		</div>
 	);
 }
 
-export const CommentCategorization = ({
+export function CommentDiscussion({
 	comment,
 	updateComment = () => {},
-	readOnly,
+	readOnly
 }: {
 	comment: MultipleComment;
 	updateComment?: (changes: Partial<Comment>) => void;
 	readOnly?: boolean;
-}) => (
-	<>
-		<Row className="mb-2">
-			<Col xs="auto">
-				<CommentAdHoc
-					comment={comment}
-					updateComment={updateComment}
-					readOnly={readOnly}
-				/>
-			</Col>
-			<Col xs="auto">
-				<CommentGroup
-					comment={comment}
-					updateComment={updateComment}
-					readOnly={readOnly}
-				/>
-			</Col>
-		</Row>
-		<CommentNotesRowCollapsable
-			comment={comment}
-			updateComment={updateComment}
-			readOnly={readOnly}
-		/>
-	</>
-);
+}) {
+	const dispatch = useAppDispatch();
+	const showNotes: boolean | undefined = useAppSelector(selectCommentsState).ui.showNotes;
+	const toggleShowNotes = () => dispatch(setUiProperties({ showNotes: !showNotes }));
+	const key = "show-ad-hoc";
+
+	return (
+		<div className="mb-2">
+			<Button
+				variant="link"
+				className="d-flex align-items-center justify-content-between w-100 p-0 mb-2 text-decoration-none"
+				onClick={toggleShowNotes}
+				aria-controls={key}
+				aria-expanded={Boolean(showNotes)}
+			>
+				<Form.Label as="h4" className="mb-0">
+					<i className={showNotes ? "bi-chevron-down" : "bi-chevron-right"} aria-hidden="true" />
+					{"Discussion"}
+				</Form.Label>
+			</Button>
+			<Collapse in={Boolean(showNotes)}>
+				<div id={key}>
+					<Row className="mb-2">
+						<Col xs="auto">
+							<CommentAdHoc comment={comment} updateComment={updateComment} readOnly={readOnly} />
+						</Col>
+						<Col xs="auto">
+							<CommentGroup comment={comment} updateComment={updateComment} readOnly={readOnly} />
+						</Col>
+					</Row>
+					<CommentNotesInternal comment={comment} updateComment={updateComment} readOnly={readOnly} />
+				</div>
+			</Collapse>
+		</div>
+	);
+}

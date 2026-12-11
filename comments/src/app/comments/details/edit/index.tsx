@@ -15,7 +15,8 @@ import { ShowAccess } from "@/components/ShowAccess";
 import { FullscreenButton } from "../../FullscreenButton";
 import { PdfButton } from "../../PdfButton";
 import { ShowHistoryButton } from "../ShowHistoryButton";
-import CommentEdit from "./CommentEdit";
+import { CommentBasics } from "./CommentBasics";
+import { CommentDiscussion } from "./CommentDiscussion";
 import ResolutionEdit from "./ResolutionEdit";
 import { EditingNotesRowCollapsable } from "./EditingNotes";
 import { RoleSelect } from "./RoleSelect";
@@ -76,7 +77,7 @@ export function CommentEditDetail({
 		onChangeResolutions,
 		onAddResolutions,
 		onDeleteResolutions
-	} = useCommentsEdit(!editMode);
+	} = useCommentsEdit(readOnly);
 
 	const actionElements: React.ReactElement[] = [];
 	if (commentsAccess >= AccessLevel.admin) {
@@ -88,36 +89,22 @@ export function CommentEditDetail({
 				disabled={state.action !== "update" || !editMode}
 				onClick={onDeleteComments}
 			>
-				<i className="bi-trash me-1" />
-				{"Delete Comment"}
+				<span className="position-relative d-inline-block" aria-hidden="true">
+					<i className="bi-chat-left-dots" />
+					<i
+						className="bi-trash position-absolute"
+						style={{
+							fontSize: "0.8em",
+							right: "-0.6em",
+							bottom: "-0.4em",
+							backgroundColor: "var(--bs-btn-bg)"
+						}}
+					/>
+				</span>
 			</Button>
 		);
 	}
 	if (commentsAccess >= AccessLevel.rw) {
-		actionElements.push(
-			<Button
-				key="create-resolution"
-				variant="outline-primary"
-				title="Create alternate resolution"
-				disabled={state.action !== "update" || !editMode}
-				onClick={onAddResolutions}
-			>
-				<i className="bi-plus-lg me-1" />
-				{"Add Resn"}
-			</Button>
-		);
-		actionElements.push(
-			<Button
-				key="delete-resolutions"
-				variant="outline-primary"
-				title="Delete selected resolutions"
-				disabled={state.action !== "update" || !editMode}
-				onClick={onDeleteResolutions}
-			>
-				<i className="bi-trash me-1" />
-				{"Delete Resn"}
-			</Button>
-		);
 		actionElements.push(
 			<ShowHistoryButton key="show-history" showHistory={showHistory} setShowHistory={setShowHistory} />
 		);
@@ -130,9 +117,14 @@ export function CommentEditDetail({
 		content = (
 			<>
 				<CidAndStatusRow commentResolutions={state.commentResolutions} />
-				<CommentEdit
-					edited={state.commentsEdited}
-					onChange={onChangeComments}
+				<CommentBasics
+					comment={state.commentsEdited}
+					updateComment={onChangeComments}
+					readOnly={readOnly || commentsAccess < AccessLevel.rw}
+				/>
+				<CommentDiscussion
+					comment={state.commentsEdited}
+					updateComment={onChangeComments}
 					readOnly={readOnly || commentsAccess < AccessLevel.rw}
 				/>
 				<ResolutionEdit
@@ -140,6 +132,8 @@ export function CommentEditDetail({
 					updateResolution={onChangeResolutions}
 					readOnly={readOnly || resolutionsAccess < AccessLevel.rw}
 					commentsAccess={commentsAccess}
+					onAddResolutions={onAddResolutions}
+					onDeleteResolutions={onDeleteResolutions}
 				/>
 				<EditingNotesRowCollapsable
 					resolution={state.resolutionsEdited}
@@ -170,9 +164,31 @@ export function CommentEditDetail({
 							{"Edit"}
 						</ToggleButton>
 					)}
+					{commentsAccess >= AccessLevel.admin && (
+						<Button
+							key="delete-comments"
+							variant="outline-danger"
+							title="Delete selected comments"
+							disabled={state.action !== "update" || !editMode}
+							onClick={onDeleteComments}
+						>
+							<span className="position-relative d-inline-block" aria-hidden="true">
+								<i className="bi-chat-left-dots" />
+								<i
+									className="bi-trash position-absolute"
+									style={{
+										fontSize: "0.8em",
+										right: "-0.6em",
+										bottom: "-0.4em",
+										backgroundColor: "var(--bs-btn-bg)"
+									}}
+								/>
+							</span>
+						</Button>
+					)}
 				</div>
 				<div className="d-flex align-items-center gap-2">
-					{actionElements}
+					<ShowHistoryButton key="show-history" showHistory={showHistory} setShowHistory={setShowHistory} />
 					<PdfButton />
 					<FullscreenButton />
 				</div>
