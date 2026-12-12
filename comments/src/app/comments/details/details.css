@@ -1,3 +1,10 @@
+.main {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	overflow: hidden;
+}
+
 .notes-field,
 .resolution-field {
 	position: relative; /* position toolbar */

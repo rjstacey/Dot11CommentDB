@@ -182,7 +182,7 @@ function CommentHistoryDisplay() {
 	}, [comment_id]);
 
 	return (
-		<div className="comment-history">
+		<div className="comment-history overflow-auto">
 			{commentsHistory.length > 0 ? (
 				commentsHistory.map((props) => <ChangeEntry key={props.id} {...props} />)
 			) : (

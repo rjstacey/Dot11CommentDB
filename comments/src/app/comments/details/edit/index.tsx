@@ -193,8 +193,10 @@ export function CommentEditDetail({
 					<FullscreenButton />
 				</div>
 			</div>
-			<Container className="main">{content}</Container>
-			<ShowAccess access={[commentsAccess, resolutionsAccess]} />
+			<div className="main">
+				<Container className="flex-grow-1 overflow-auto">{content}</Container>
+				<ShowAccess access={[commentsAccess, resolutionsAccess]} />
+			</div>
 		</>
 	);
 }
