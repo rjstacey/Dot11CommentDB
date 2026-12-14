@@ -17,10 +17,9 @@ import { ResnStatusType } from "@/store/comments";
 
 const whitespaceOnlyRegex = /^[\s\u00A0]*$/;
 
-const resnStatusRegex =
-	/^\s*(accepted|accept)|(revised|revise)|(rejected|reject)\s*$/i;
+const resnStatusRegex = /^\s*(accepted|accept|revised|revise|rejected|reject)\s*$/i;
 
-function insertClipboardData (
+function insertClipboardData(
 	dataTransfer: DataTransfer,
 	selection: BaseSelection,
 	editor: LexicalEditor,
@@ -37,11 +36,8 @@ function insertClipboardData (
 			const parser = new DOMParser();
 			const dom = parser.parseFromString(htmlString, "text/html");
 			const nodes = $generateNodesFromDOM(editor, dom).filter(
-				node =>
-					!(
-						($isParagraphNode(node) || $isTextNode(node)) &&
-						whitespaceOnlyRegex.test(node.getTextContent())
-					)
+				(node) =>
+					!(($isParagraphNode(node) || $isTextNode(node)) && whitespaceOnlyRegex.test(node.getTextContent()))
 			); // Remove top-level text and paragraphs that contain only whitespace
 			if (onChangeResnStatus) {
 				// If the first paragraph looks like a resolution status, extract it and remove it from the pasted content
@@ -49,7 +45,13 @@ function insertClipboardData (
 				if (node && $isParagraphNode(node)) {
 					const m = resnStatusRegex.exec(node.getTextContent());
 					if (m) {
-						const status = m[1] ? "A" : m[2] ? "V" : "J";
+						const statusText = m[1].toLowerCase();
+						const status: ResnStatusType =
+							statusText === "accepted" || statusText === "accept"
+								? "A"
+								: statusText === "revised" || statusText === "revise"
+									? "V"
+									: "J";
 						onChangeResnStatus(status);
 						nodes.splice(0, 1); // Remove the status node so it doesn't get pasted into the editor
 					}
@@ -91,7 +93,7 @@ function insertClipboardData (
 	}
 }
 
-export function usePaste (onChangeResnStatus?: (value: ResnStatusType) => void) {
+export function usePaste(onChangeResnStatus?: (value: ResnStatusType) => void) {
 	const [editor] = useLexicalComposerContext();
 	useEffect(() => {
 		return editor.registerCommand(
@@ -100,17 +102,9 @@ export function usePaste (onChangeResnStatus?: (value: ResnStatusType) => void) 
 				event.preventDefault();
 				editor.update(() => {
 					const selection = $getSelection();
-					const clipboardData =
-						event instanceof ClipboardEvent
-							? event.clipboardData
-							: null;
+					const clipboardData = event instanceof ClipboardEvent ? event.clipboardData : null;
 					if (clipboardData != null && $isRangeSelection(selection)) {
-						insertClipboardData(
-							clipboardData,
-							selection,
-							editor,
-							onChangeResnStatus
-						);
+						insertClipboardData(clipboardData, selection, editor, onChangeResnStatus);
 					}
 				});
 				return true;

@@ -32,7 +32,7 @@ export function Editor({
 	className,
 	style,
 	id,
-	submission,
+	submission
 }: {
 	value: string | null;
 	onChange: (value: string | null) => void;
@@ -57,15 +57,11 @@ export function Editor({
 				$getRoot().clear().append(node).selectEnd();
 			});
 		},
-		[editor],
+		[editor]
 	);
 
 	return (
-		<div
-			id={id}
-			className={cx("editor", readOnly && "readonly", className)}
-			style={style}
-		>
+		<div id={id} className={cx("editor", readOnly && "readonly", className)} style={style}>
 			<Toolbar />
 			<div className="outerContainer">
 				<ContentEditable
@@ -75,7 +71,15 @@ export function Editor({
 				/>
 			</div>
 
-			{!readOnly && <i className="clear" onMouseDown={onClear} />}
+			{!readOnly && (
+				<button
+					type="button"
+					className="clear"
+					aria-label="Clear text"
+					title="Clear text"
+					onMouseDown={onClear}
+				/>
+			)}
 			<LinkEditor />
 			<AutoLink submission={submission} />
 		</div>

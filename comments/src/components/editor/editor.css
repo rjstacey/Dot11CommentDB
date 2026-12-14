@@ -40,6 +40,10 @@
 		cursor: pointer;
 		text-align: center;
 		margin: 0 5px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
 		&:after {
 			content: "×";
 		}

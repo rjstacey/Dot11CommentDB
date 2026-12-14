@@ -1,18 +1,7 @@
-import React, {
-	useState,
-	useEffect,
-	useRef,
-	useCallback,
-	type Dispatch,
-	type KeyboardEvent,
-} from "react";
+import React, { useState, useEffect, useRef, useCallback, type Dispatch, type KeyboardEvent } from "react";
 
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import {
-	$isAutoLinkNode,
-	$isLinkNode,
-	TOGGLE_LINK_COMMAND,
-} from "@lexical/link";
+import { $isAutoLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { $findMatchingParent, mergeRegister } from "@lexical/utils";
 import { $isAtNodeEnd } from "@lexical/selection";
 import {
@@ -28,14 +17,12 @@ import {
 	LexicalEditor,
 	RangeSelection,
 	ElementNode,
-	TextNode,
+	TextNode
 } from "lexical";
 
 import "./LinkEditor.css";
 
-export function getSelectedNode(
-	selection: RangeSelection,
-): TextNode | ElementNode {
+export function getSelectedNode(selection: RangeSelection): TextNode | ElementNode {
 	const anchor = selection.anchor;
 	const focus = selection.focus;
 	const anchorNode = selection.anchor.getNode();
@@ -50,13 +37,7 @@ export function getSelectedNode(
 		return $isAtNodeEnd(anchor) ? anchorNode : focusNode;
 	}
 }
-const SUPPORTED_URL_PROTOCOLS = new Set([
-	"http:",
-	"https:",
-	"mailto:",
-	"sms:",
-	"tel:",
-]);
+const SUPPORTED_URL_PROTOCOLS = new Set(["http:", "https:", "mailto:", "sms:", "tel:"]);
 
 export function sanitizeUrl(url: string): string {
 	try {
@@ -78,7 +59,7 @@ export function setFloatingElemPositionForLinkEditor(
 	floatingElem: HTMLElement,
 	anchorElem: HTMLElement,
 	verticalGap: number = VERTICAL_GAP,
-	horizontalOffset: number = HORIZONTAL_OFFSET,
+	horizontalOffset: number = HORIZONTAL_OFFSET
 ): void {
 	const scrollerElem = anchorElem.parentElement;
 
@@ -100,10 +81,7 @@ export function setFloatingElemPositionForLinkEditor(
 	}
 
 	if (left + floatingElemRect.width > editorScrollerRect.right) {
-		left =
-			editorScrollerRect.right -
-			floatingElemRect.width -
-			horizontalOffset;
+		left = editorScrollerRect.right - floatingElemRect.width - horizontalOffset;
 	}
 
 	top -= anchorElementRect.top;
@@ -119,7 +97,7 @@ function FloatingLinkEditor({
 	setIsLink,
 	anchorElem,
 	isLinkEditMode,
-	setIsLinkEditMode,
+	setIsLinkEditMode
 }: {
 	editor: LexicalEditor;
 	isLink: boolean;
@@ -132,17 +110,12 @@ function FloatingLinkEditor({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [linkUrl, setLinkUrl] = useState("");
 	const [editedLinkUrl, setEditedLinkUrl] = useState("https://");
-	const [lastSelection, setLastSelection] = useState<BaseSelection | null>(
-		null,
-	);
+	const [lastSelection, setLastSelection] = useState<BaseSelection | null>(null);
 
 	const updateLinkEditor = useCallback(() => {
 		const selection = $getSelection();
 		if ($isRangeSelection(selection)) {
-			const linkNode = $findMatchingParent(
-				getSelectedNode(selection),
-				$isLinkNode,
-			);
+			const linkNode = $findMatchingParent(getSelectedNode(selection), $isLinkNode);
 			setLinkUrl(linkNode ? linkNode.getURL() : "");
 		}
 		const editorElem = editorRef.current;
@@ -159,24 +132,15 @@ function FloatingLinkEditor({
 			rootElement.contains(nativeSelection.anchorNode) &&
 			editor.isEditable()
 		) {
-			const domRect: DOMRect | undefined =
-				nativeSelection.focusNode?.parentElement?.getBoundingClientRect();
+			const domRect: DOMRect | undefined = nativeSelection.focusNode?.parentElement?.getBoundingClientRect();
 			if (domRect) {
 				domRect.y += 40;
-				setFloatingElemPositionForLinkEditor(
-					domRect,
-					editorElem,
-					anchorElem,
-				);
+				setFloatingElemPositionForLinkEditor(domRect, editorElem, anchorElem);
 			}
 			setLastSelection(selection);
 		} else if (!activeElement || activeElement.className !== "link-input") {
 			if (rootElement !== null) {
-				setFloatingElemPositionForLinkEditor(
-					null,
-					editorElem,
-					anchorElem,
-				);
+				setFloatingElemPositionForLinkEditor(null, editorElem, anchorElem);
 			}
 			setLastSelection(null);
 			setIsLinkEditMode(false);
@@ -216,7 +180,7 @@ function FloatingLinkEditor({
 					updateLinkEditor();
 					return true;
 				},
-				COMMAND_PRIORITY_LOW,
+				COMMAND_PRIORITY_LOW
 			),
 			editor.registerCommand(
 				KEY_ESCAPE_COMMAND,
@@ -227,11 +191,11 @@ function FloatingLinkEditor({
 					}
 					return false;
 				},
-				COMMAND_PRIORITY_HIGH,
+				COMMAND_PRIORITY_HIGH
 			),
 			editor.registerEditableListener((isEditable) => {
 				setIsLink(isEditable && isLink);
-			}),
+			})
 		);
 	}, [editor, updateLinkEditor, setIsLink, isLink]);
 
@@ -243,14 +207,11 @@ function FloatingLinkEditor({
 
 	useEffect(() => {
 		if (isLinkEditMode && inputRef.current) {
-			console.log("focus");
 			inputRef.current.focus();
 		}
 	}, [isLinkEditMode, isLink]);
 
-	const monitorInputInteraction = (
-		event: KeyboardEvent<HTMLInputElement>,
-	) => {
+	const monitorInputInteraction = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === "Enter") {
 			event.preventDefault();
 			handleLinkSubmission();
@@ -263,10 +224,7 @@ function FloatingLinkEditor({
 	const handleLinkSubmission = () => {
 		if (lastSelection !== null) {
 			if (linkUrl !== "") {
-				editor.dispatchCommand(
-					TOGGLE_LINK_COMMAND,
-					sanitizeUrl(editedLinkUrl),
-				);
+				editor.dispatchCommand(TOGGLE_LINK_COMMAND, sanitizeUrl(editedLinkUrl));
 			}
 			setEditedLinkUrl("https://");
 			setIsLinkEditMode(false);
@@ -297,21 +255,13 @@ function FloatingLinkEditor({
 					>
 						<i className="bi-x-circle" />
 					</button>
-					<button
-						tabIndex={0}
-						onMouseDown={(event) => event.preventDefault()}
-						onClick={handleLinkSubmission}
-					>
+					<button tabIndex={0} onMouseDown={(event) => event.preventDefault()} onClick={handleLinkSubmission}>
 						<i className="bi-check-circle" />
 					</button>
 				</>
 			) : (
 				<>
-					<a
-						href={sanitizeUrl(linkUrl)}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
+					<a href={sanitizeUrl(linkUrl)} target="_blank" rel="noopener noreferrer">
 						{linkUrl}
 					</a>
 					<button
@@ -349,10 +299,7 @@ export function LinkEditor() {
 		function updateToolbar() {
 			const selection = $getSelection();
 			if ($isRangeSelection(selection)) {
-				const linkNode = $findMatchingParent(
-					getSelectedNode(selection),
-					$isLinkNode,
-				);
+				const linkNode = $findMatchingParent(getSelectedNode(selection), $isLinkNode);
 				// We don't want this menu to open for auto links.
 				setIsLink(linkNode !== null && !$isAutoLinkNode(linkNode));
 			}
@@ -370,17 +317,14 @@ export function LinkEditor() {
 					setActiveEditor(newEditor);
 					return false;
 				},
-				COMMAND_PRIORITY_CRITICAL,
+				COMMAND_PRIORITY_CRITICAL
 			),
 			editor.registerCommand(
 				CLICK_COMMAND,
 				(payload) => {
 					const selection = $getSelection();
 					if ($isRangeSelection(selection)) {
-						const linkNode = $findMatchingParent(
-							getSelectedNode(selection),
-							$isLinkNode,
-						);
+						const linkNode = $findMatchingParent(getSelectedNode(selection), $isLinkNode);
 						if (linkNode && (payload.metaKey || payload.ctrlKey)) {
 							window.open(linkNode.getURL(), "_blank");
 							return true;
@@ -388,8 +332,8 @@ export function LinkEditor() {
 					}
 					return false;
 				},
-				COMMAND_PRIORITY_LOW,
-			),
+				COMMAND_PRIORITY_LOW
+			)
 		);
 	}, [editor]);
 
