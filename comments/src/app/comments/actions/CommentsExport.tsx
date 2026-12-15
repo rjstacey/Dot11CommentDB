@@ -1,19 +1,12 @@
 import { useState } from "react";
-import {
-	DropdownButton,
-	Form,
-	Row,
-	Col,
-	Button,
-	Spinner,
-} from "react-bootstrap";
+import { DropdownButton, Form, Row, Col, Button, Spinner } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	exportCommentsSpreadsheet,
 	CommentsExportFormat,
 	CommentsExportStyle,
-	selectCommentsBallot_id,
+	selectCommentsBallot_id
 } from "@/store/comments";
 import { getBallotId, Ballot, selectBallot } from "@/store/ballots";
 
@@ -25,24 +18,24 @@ const spreadsheetFormatOptions: {
 	{
 		value: "modern",
 		label: "Modern spreadsheet",
-		description: "Modern format",
+		description: "Modern format"
 	},
 	{
 		value: "legacy",
 		label: "Legacy spreadsheet",
-		description: "Legacy format; compatible APS Comments Access Database.",
+		description: "Legacy format; compatible APS Comments Access Database."
 	},
 	{
 		value: "myproject",
 		label: "All resolved comments for MyProject upload",
 		description:
-			"Export appoved resolutions for MyProject upload. Modifies an existing MyProject comment spreadsheet.",
-	},
+			"Export appoved resolutions for MyProject upload. Modifies an existing MyProject comment spreadsheet."
+	}
 ];
 
 function SpreadsheetFormatSelect({
 	value,
-	setValue,
+	setValue
 }: {
 	value: CommentsExportFormat;
 	setValue: (value: CommentsExportFormat) => void;
@@ -75,19 +68,18 @@ const spreadsheetStyleOptions: {
 	{
 		value: "TabPerAdHoc",
 		label: "All comments plus one sheet per ad-hoc",
-		description:
-			"Export all comments plus a sheet for each ad-hoc. Optionally updates existing spreadsheet.",
+		description: "Export all comments plus a sheet for each ad-hoc. Optionally updates existing spreadsheet."
 	},
 	{
 		value: "TabPerCommentGroup",
 		label: "All comments plus one sheet per comment group",
-		description: "All comments plus one sheet per comment group",
-	},
+		description: "All comments plus one sheet per comment group"
+	}
 ];
 
 function SpreadsheetStyleSelect({
 	value,
-	setValue,
+	setValue
 }: {
 	value: CommentsExportStyle;
 	setValue: (value: CommentsExportStyle) => void;
@@ -110,13 +102,7 @@ function SpreadsheetStyleSelect({
 		</>
 	);
 }
-function CommentsExportDropdown({
-	ballot,
-	close,
-}: {
-	ballot: Ballot;
-	close: () => void;
-}) {
+function CommentsExportDropdown({ ballot, close }: { ballot: Ballot; close: () => void }) {
 	const dispatch = useAppDispatch();
 
 	const [format, setFormat] = useState<CommentsExportFormat>("modern");
@@ -126,42 +112,29 @@ function CommentsExportDropdown({
 	const [busy, setBusy] = useState(false);
 
 	let errorText: string | undefined;
-	if (format === "myproject" && !file)
-		errorText = "Select MyProject comment spreadsheet file";
+	if (format === "myproject" && !file) errorText = "Select MyProject comment spreadsheet file";
 
 	async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (errorText) return;
 
 		setBusy(true);
-		await dispatch(
-			exportCommentsSpreadsheet(
-				ballot.id,
-				format,
-				style,
-				file || undefined,
-				appendSheets,
-			),
-		);
-		setBusy(false);
-		close();
+		try {
+			await dispatch(exportCommentsSpreadsheet(ballot.id, format, style, file || undefined, appendSheets));
+			close();
+		} finally {
+			setBusy(false);
+		}
 	}
 
-	const title = (
-		<span>
-			Export comments for {getBallotId(ballot)} to Excel spreadsheet
-		</span>
-	);
+	const title = <span>Export comments for {getBallotId(ballot)} to Excel spreadsheet</span>;
 
 	return (
 		<Form style={{ width: 450 }} onSubmit={handleSubmit} className="p-3">
 			<Row className="mb-2">{title}</Row>
 			<Row className="mb-2">
 				<Col>
-					<SpreadsheetFormatSelect
-						value={format}
-						setValue={setFormat}
-					/>
+					<SpreadsheetFormatSelect value={format} setValue={setFormat} />
 				</Col>
 			</Row>
 			<Row className="mb-2">
@@ -180,16 +153,12 @@ function CommentsExportDropdown({
 						}
 						isInvalid={format === "myproject" ? !file : undefined}
 					/>
-					<Form.Control.Feedback type="invalid">
-						Select a spreadsheet file to update
-					</Form.Control.Feedback>
+					<Form.Control.Feedback type="invalid">Select a spreadsheet file to update</Form.Control.Feedback>
 					{format !== "myproject" && (
 						<Form.Text>
-							Optionally select a spreadsheet file to update,
-							e.g., a previous version with sheets for title and
-							revision history. If selected, the comments will
-							replace existing sheets or be appended as a new
-							sheets.
+							Optionally select a spreadsheet file to update, e.g., a previous version with sheets for
+							title and revision history. If selected, the comments will replace existing sheets or be
+							appended as a new sheets.
 						</Form.Text>
 					)}
 				</Col>
@@ -229,9 +198,7 @@ function CommentsExportDropdown({
 function CommentsExport({ disabled }: { disabled?: boolean }) {
 	const [show, setShow] = useState(false);
 	const ballot_id = useAppSelector(selectCommentsBallot_id);
-	const ballot = useAppSelector((state) =>
-		ballot_id ? selectBallot(state, ballot_id) : undefined,
-	);
+	const ballot = useAppSelector((state) => (ballot_id ? selectBallot(state, ballot_id) : undefined));
 	return (
 		<DropdownButton
 			variant="light"
@@ -240,10 +207,7 @@ function CommentsExport({ disabled }: { disabled?: boolean }) {
 			disabled={disabled}
 			title="Export to file"
 		>
-			<CommentsExportDropdown
-				ballot={ballot!}
-				close={() => setShow(false)}
-			/>
+			<CommentsExportDropdown ballot={ballot!} close={() => setShow(false)} />
 		</DropdownButton>
 	);
 }

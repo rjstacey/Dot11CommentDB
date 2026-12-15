@@ -4,11 +4,11 @@ import { Button } from "react-bootstrap";
 import { useAppSelector } from "@/store/hooks";
 import { selectCommentsState, CommentResolution } from "@/store/comments";
 
-function copyHtmlToClipboard(html: string) {
+async function copyHtmlToClipboard(html: string) {
 	try {
 		const type = "text/html";
 		const blob = new Blob([html], { type });
-		navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
+		await navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
 	} catch (err: unknown) {
 		if (err instanceof Error) alert(err.name + ": " + err.message);
 	}
@@ -25,17 +25,12 @@ function escape(text: string) {
 
 function p(d: string) {
 	const blocks = d.split("\n");
-	return blocks.length > 1
-		? blocks.map((d) => (d ? `<p>${d}</p>` : "")).join("")
-		: d;
+	return blocks.length > 1 ? blocks.map((d) => (d ? `<p>${d}</p>` : "")).join("") : d;
 }
 const td = (d: string) => `<td>${p(escape(d))}</td>`;
 const th = (d: string) => `<th>${d}</th>`;
 
-function setClipboard(
-	ids: EntityId[],
-	comments: Record<EntityId, CommentResolution>,
-) {
+function setClipboard(ids: EntityId[], comments: Record<EntityId, CommentResolution>) {
 	const header = `
 		<tr>
 			${th("CID")}
