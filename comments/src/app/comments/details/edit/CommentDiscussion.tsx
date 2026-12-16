@@ -153,6 +153,7 @@ function CommentNotesInternal({
 				onChange={(value) => updateComment({ Notes: value })}
 				placeholder={isMultiple(comment.Notes) ? MULTIPLE_STR : BLANK_STR}
 				readOnly={readOnly}
+				toolbarStyle={{ maxWidth: "calc(100% - 200px)" }}
 			/>
 		</div>
 	);
@@ -225,7 +226,7 @@ export function CommentDiscussion({
 				aria-controls={key}
 				aria-expanded={Boolean(showNotes)}
 			>
-				<Form.Label as="h4" className="mb-0">
+				<Form.Label as="h4" className="section-header mb-0">
 					<i className={showNotes ? "bi-chevron-down" : "bi-chevron-right"} aria-hidden="true" />
 					{"Discussion"}
 				</Form.Label>

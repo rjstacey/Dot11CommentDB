@@ -7,14 +7,9 @@ import {
 	RangeSelection,
 	COMMAND_PRIORITY_LOW,
 	FORMAT_TEXT_COMMAND,
-	type TextFormatType,
+	type TextFormatType
 } from "lexical";
-import {
-	$isLinkNode,
-	$isAutoLinkNode,
-	$createLinkNode,
-	TOGGLE_LINK_COMMAND,
-} from "@lexical/link";
+import { $isLinkNode, $isAutoLinkNode, $createLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { $isAtNodeEnd } from "@lexical/selection";
 import { $findMatchingParent, mergeRegister } from "@lexical/utils";
 
@@ -51,8 +46,8 @@ export function useTextFormatEdit() {
 				if (selection.hasFormat("bold")) formats.push("bold");
 				if (selection.hasFormat("italic")) formats.push("italic");
 				if (selection.hasFormat("underline")) formats.push("underline");
-				if (selection.hasFormat("strikethrough"))
-					formats.push("strikethrough");
+				if (selection.hasFormat("strikethrough")) formats.push("strikethrough");
+				if (selection.hasFormat("highlight")) formats.push("highlight");
 				if (selection.hasFormat("code")) formats.push("code");
 				setFormats(formats);
 
@@ -67,11 +62,7 @@ export function useTextFormatEdit() {
 			editor.registerUpdateListener(({ editorState }) => {
 				editorState.read(updateFormatState);
 			}),
-			editor.registerCommand(
-				SELECTION_CHANGE_COMMAND,
-				updateFormatState,
-				COMMAND_PRIORITY_LOW,
-			),
+			editor.registerCommand(SELECTION_CHANGE_COMMAND, updateFormatState, COMMAND_PRIORITY_LOW)
 		);
 	}, [editor]);
 
@@ -81,18 +72,12 @@ export function useTextFormatEdit() {
 			editor.update(() => {
 				const selection = $getSelection();
 				if (!$isRangeSelection(selection)) return;
-				const node = $findMatchingParent(
-					getSelectedNode(selection),
-					$isAutoLinkNode,
-				);
+				const node = $findMatchingParent(getSelectedNode(selection), $isAutoLinkNode);
 				node?.replace($createLinkNode(node.getURL()), true);
 			});
 		} else {
 			// Toggle link
-			editor.dispatchCommand(
-				TOGGLE_LINK_COMMAND,
-				isLink ? null : "https://",
-			);
+			editor.dispatchCommand(TOGGLE_LINK_COMMAND, isLink ? null : "https://");
 		}
 	}, [editor, isLink, isAutoLink]);
 
@@ -100,13 +85,13 @@ export function useTextFormatEdit() {
 		(format: TextFormatType) => {
 			editor.dispatchCommand(FORMAT_TEXT_COMMAND, format);
 		},
-		[editor],
+		[editor]
 	);
 
 	return {
 		isLink,
 		insertLink,
 		toggleFormat,
-		formats,
+		formats
 	};
 }

@@ -102,11 +102,12 @@ export function ResolutionRow({
 
 	return (
 		<Row className="mt-3 mb-2">
-			<Col className="resolution-field">
+			<Col>
 				<div className={className}>
 					<ResnStatus value={resolution.ResnStatus} onChange={onChangeResnStatus} readOnly={readOnly} />
 					<Editor
 						className="resolution-editor"
+						toolbarStyle={{ maxWidth: "calc(100% - 350px)" }}
 						value={isMultiple(resolution.Resolution) ? "" : resolution.Resolution || ""}
 						onChange={onChangeResolution}
 						onChangeResnStatus={onChangeResnStatus}

@@ -1,4 +1,4 @@
-import { DropdownButton, Button } from "react-bootstrap";
+import { Dropdown, Button } from "react-bootstrap";
 import { useTextFormatEdit, TextFormatType } from "../useTextFormatEdit";
 import React from "react";
 
@@ -12,24 +12,18 @@ const options: {
 	{
 		value: "underline",
 		label: "Underline (Ctrl-u)",
-		icon: "bi-type-underline",
+		icon: "bi-type-underline"
 	},
 	{
 		value: "strikethrough",
 		label: "Strikethrough (Ctrl-/)",
-		icon: "bi-type-strikethrough",
+		icon: "bi-type-strikethrough"
 	},
 	{ value: "highlight", label: "Highlight", icon: "bi-highlighter" },
-	{ value: "code", label: "Insert code", icon: "bi-code" },
+	{ value: "code", label: "Insert code", icon: "bi-code" }
 ];
 
-export function TextFormatGroup({
-	disabled,
-	size,
-}: {
-	disabled?: boolean;
-	size: "sm" | "md" | "lg";
-}) {
+export function TextFormatGroup({ disabled, size }: { disabled?: boolean; size: "sm" | "md" | "lg" }) {
 	const { formats, toggleFormat, insertLink, isLink } = useTextFormatEdit();
 
 	const buttons = options
@@ -39,6 +33,8 @@ export function TextFormatGroup({
 				disabled={disabled}
 				onClick={() => toggleFormat(o.value)}
 				title={o.label}
+				aria-label={o.label}
+				aria-pressed={formats.includes(o.value)}
 				active={formats.includes(o.value)}
 				className={o.icon}
 			/>
@@ -49,9 +45,10 @@ export function TextFormatGroup({
 				disabled={disabled}
 				onClick={insertLink}
 				title={(isLink ? "Remove" : "Insert") + " link"}
+				aria-label={(isLink ? "Remove" : "Insert") + " link"}
 				active={isLink}
 				className="bi-link"
-			/>,
+			/>
 		);
 
 	let moreButtons: React.ReactElement[] = [];
@@ -63,13 +60,14 @@ export function TextFormatGroup({
 		<div className="button-group">
 			{buttons}
 			{moreButtons.length > 0 && (
-				<DropdownButton
-					title={<i className="bi-three-dots-vertical" />}
-					align={size === "sm" ? "start" : "end"}
-					disabled={disabled}
-				>
-					<div className="button-group">{moreButtons}</div>
-				</DropdownButton>
+				<Dropdown align={size === "sm" ? "start" : "end"}>
+					<Dropdown.Toggle disabled={disabled} aria-label="More text formatting" title="More text formatting">
+						<i className="bi-three-dots-vertical" aria-hidden="true" />
+					</Dropdown.Toggle>
+					<Dropdown.Menu>
+						<div className="button-group">{moreButtons}</div>
+					</Dropdown.Menu>
+				</Dropdown>
 			)}
 		</div>
 	);

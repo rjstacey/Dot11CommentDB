@@ -119,6 +119,7 @@ function EditingNotesInternal({
 		<div className="editing-container notes-field">
 			<EditingStatus resolution={resolution} updateResolution={updateResolution} readOnly={readOnly} />
 			<Editor
+				toolbarStyle={{ maxWidth: "calc(100% - 320px)" }}
 				value={isMultiple(resolution.EditNotes) ? "" : resolution.EditNotes}
 				onChange={(value) => updateResolution({ EditNotes: value })}
 				placeholder={isMultiple(resolution.EditNotes) ? MULTIPLE_STR : BLANK_STR}
@@ -160,7 +161,7 @@ export function EditingNotesRowCollapsable(props: {
 				aria-controls={key}
 				aria-expanded={Boolean(showEditing)}
 			>
-				<Form.Label as="h4" className="mb-0">
+				<Form.Label as="h4" className="section-header mb-0">
 					<i className={showEditing ? "bi-chevron-down" : "bi-chevron-right"} aria-hidden="true" />
 					{"Editing"}
 				</Form.Label>

@@ -5,6 +5,11 @@
 	overflow: hidden;
 }
 
+.section-header {
+	font-variant: small-caps;
+	font-size: 1.25em;
+}
+
 .notes-field,
 .resolution-field {
 	position: relative; /* position toolbar */

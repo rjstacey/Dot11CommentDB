@@ -31,6 +31,8 @@ export function Editor({
 	readOnly,
 	className,
 	style,
+	toolbarClassName,
+	toolbarStyle,
 	id,
 	submission
 }: {
@@ -41,6 +43,8 @@ export function Editor({
 	id?: string;
 	className?: string;
 	style?: React.CSSProperties;
+	toolbarClassName?: string;
+	toolbarStyle?: React.CSSProperties;
 	placeholder?: string;
 	readOnly?: boolean;
 }) {
@@ -61,27 +65,29 @@ export function Editor({
 	);
 
 	return (
-		<div id={id} className={cx("editor", readOnly && "readonly", className)} style={style}>
-			<Toolbar />
-			<div className="outerContainer">
-				<ContentEditable
-					className={cx("innerContainer", "editor-style")}
-					aria-placeholder={placeholder || ""}
-					placeholder={<Placeholder>{placeholder}</Placeholder>}
-				/>
-			</div>
+		<div style={{ position: "relative" }}>
+			<div id={id} className={cx("editor", readOnly && "readonly", className)} style={style}>
+				<Toolbar className={toolbarClassName} style={toolbarStyle} />
+				<div className="outerContainer">
+					<ContentEditable
+						className={cx("innerContainer", "editor-style")}
+						aria-placeholder={placeholder || ""}
+						placeholder={<Placeholder>{placeholder}</Placeholder>}
+					/>
+				</div>
 
-			{!readOnly && (
-				<button
-					type="button"
-					className="clear"
-					aria-label="Clear text"
-					title="Clear text"
-					onMouseDown={onClear}
-				/>
-			)}
-			<LinkEditor />
-			<AutoLink submission={submission} />
+				{!readOnly && (
+					<button
+						type="button"
+						className="clear"
+						aria-label="Clear text"
+						title="Clear text"
+						onMouseDown={onClear}
+					/>
+				)}
+				<LinkEditor />
+				<AutoLink submission={submission} />
+			</div>
 		</div>
 	);
 }

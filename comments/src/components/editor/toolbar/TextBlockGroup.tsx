@@ -16,27 +16,16 @@ const options: BlockTypeOption[] = [
 	{ value: "ul", label: "Bullet List", icon: "bi-list-ul" },
 	{ value: "ol", label: "Numbered List", icon: "bi-list-ol" },
 	{ value: "quote", label: "Quote", icon: "bi-blockquote-left" },
-	{ value: "code", label: "Code", icon: "bi-code" },
+	{ value: "code", label: "Code", icon: "bi-code" }
 ];
 
-export function TextBlockGroup({
-	disabled,
-	size,
-}: {
-	disabled?: boolean;
-	size: "sm" | "md" | "lg";
-}) {
+export function TextBlockGroup({ disabled, size }: { disabled?: boolean; size: "sm" | "md" | "lg" }) {
 	const { value: blockType, onChange } = useTextBlockSelect();
 
 	const buttons = options.map((o) => (
 		<Button
 			key={o.value}
-			className={
-				o.icon +
-				(blockType !== "paragraph" && blockType === o.value
-					? " active"
-					: "")
-			}
+			className={o.icon + (blockType !== "paragraph" && blockType === o.value ? " active" : "")}
 			disabled={disabled}
 			onClick={() => onChange(o.value)}
 			aria-label={o.label}
@@ -55,11 +44,7 @@ export function TextBlockGroup({
 		<div className="button-group">
 			{buttons}
 			{moreButtons.length > 0 && (
-				<DropdownButton
-					title={<i className="bi-three-dots-vertical" />}
-					align="end"
-					disabled={disabled}
-				>
+				<DropdownButton title={<i className="bi-three-dots-vertical" />} align="end" disabled={disabled}>
 					<div className="button-group">{moreButtons}</div>
 				</DropdownButton>
 			)}

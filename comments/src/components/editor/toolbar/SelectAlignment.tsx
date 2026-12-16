@@ -15,17 +15,13 @@ const options: AlignmentOption[] = [
 	{ value: "justify", label: "Justify Align", icon: "bi-justify" },
 	{ value: null, label: "", icon: "", disabled: true },
 	{ value: "indent", label: "Indent", icon: "bi-text-indent-left" },
-	{ value: "outdent", label: "Outdent", icon: "bi-text-indent-right" },
+	{ value: "outdent", label: "Outdent", icon: "bi-text-indent-right" }
 ];
 
 export function SelectAlignment({ disabled }: { disabled?: boolean }) {
 	const { value, onChange } = useAlignmentSelect();
 	return (
-		<DropdownButton
-			title={<i className="bi-text-left" />}
-			align="end"
-			disabled={disabled}
-		>
+		<DropdownButton title={<i className="bi-text-left" />} align="end" disabled={disabled}>
 			<div className="button-group">
 				{options.map((o, i) =>
 					o.value ? (
@@ -38,7 +34,7 @@ export function SelectAlignment({ disabled }: { disabled?: boolean }) {
 						</Button>
 					) : (
 						<div className="vertical-divider" key={i} />
-					),
+					)
 				)}
 			</div>
 		</DropdownButton>

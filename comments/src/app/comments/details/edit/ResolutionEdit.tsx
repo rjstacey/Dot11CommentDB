@@ -106,19 +106,21 @@ export function ResolutionEdit({
 
 	return (
 		<div className="mb-2">
-			<Button
-				variant="link"
-				className="d-flex align-items-center justify-content-between w-100 mb-2 p-0 text-decoration-none"
-				onClick={toggleShowResolution}
-				aria-controls={key}
-				aria-expanded={Boolean(showResolution)}
-			>
-				<Form.Label as="h4" className="mb-0">
-					<i className={showResolution ? "bi-chevron-down" : "bi-chevron-right"} aria-hidden="true" />
-					{"Resolution"}
-				</Form.Label>
+			<div className="d-flex align-items-center justify-content-between w-100 mb-2">
+				<Button
+					variant="link"
+					className="d-flex align-items-center justify-content-between w-100 p-0 text-decoration-none"
+					onClick={toggleShowResolution}
+					aria-controls={key}
+					aria-expanded={Boolean(showResolution)}
+				>
+					<Form.Label as="h4" className="section-header mb-0">
+						<i className={showResolution ? "bi-chevron-down" : "bi-chevron-right"} aria-hidden="true" />
+						{"Resolution"}
+					</Form.Label>
+				</Button>
 				<div className="d-flex align-items-center gap-2">{actions}</div>
-			</Button>
+			</div>
 			<Collapse in={Boolean(showResolution)}>
 				<div id={key}>
 					<ResolutionAssigneeSubmissionRow
