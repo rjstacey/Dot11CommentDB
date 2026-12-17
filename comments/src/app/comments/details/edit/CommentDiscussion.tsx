@@ -89,7 +89,7 @@ function CommentAdHocStatus({
 
 	return (
 		<>
-			<Row>
+			<Row className="mb-2">
 				<Col xs="auto">
 					<Form.Check
 						id="more-work-required"
@@ -107,7 +107,7 @@ function CommentAdHocStatus({
 					/>
 				</Col>
 			</Row>
-			<Row>
+			<Row className="mb-2">
 				<Col xs="auto">
 					<Form.Check
 						id="submission-required"
@@ -145,7 +145,7 @@ function CommentNotesInternal({
 	readOnly?: boolean;
 }) {
 	return (
-		<div className="editing-container notes-field">
+		<>
 			<CommentAdHocStatus comment={comment} updateComment={updateComment} readOnly={readOnly} />
 			<Editor
 				id={commentNotesId}
@@ -155,7 +155,7 @@ function CommentNotesInternal({
 				readOnly={readOnly}
 				toolbarStyle={{ maxWidth: "calc(100% - 200px)" }}
 			/>
-		</div>
+		</>
 	);
 }
 

@@ -51,7 +51,7 @@ function EditingStatus({
 
 	return (
 		<>
-			<Row className="align-items-center">
+			<Row className="align-items-center mb-2">
 				<Col xs="auto">
 					<Form.Check
 						id="implementedindraft"
@@ -84,7 +84,7 @@ function EditingStatus({
 					/>
 				</Col>
 			</Row>
-			<Row>
+			<Row className="align-items-center mb-2">
 				<Col xs="auto">
 					<Form.Check
 						id="nochange"
@@ -116,7 +116,7 @@ function EditingNotesInternal({
 	readOnly?: boolean;
 }) {
 	return (
-		<div className="editing-container notes-field">
+		<>
 			<EditingStatus resolution={resolution} updateResolution={updateResolution} readOnly={readOnly} />
 			<Editor
 				toolbarStyle={{ maxWidth: "calc(100% - 320px)" }}
@@ -125,7 +125,7 @@ function EditingNotesInternal({
 				placeholder={isMultiple(resolution.EditNotes) ? MULTIPLE_STR : BLANK_STR}
 				readOnly={readOnly}
 			/>
-		</div>
+		</>
 	);
 }
 

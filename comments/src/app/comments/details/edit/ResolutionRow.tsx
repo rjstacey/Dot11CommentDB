@@ -101,7 +101,7 @@ export function ResolutionRow({
 	);
 
 	return (
-		<Row className="mt-3 mb-2">
+		<Row className="mb-2">
 			<Col>
 				<div className={className}>
 					<ResnStatus value={resolution.ResnStatus} onChange={onChangeResnStatus} readOnly={readOnly} />

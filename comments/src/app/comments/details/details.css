@@ -10,30 +10,6 @@
 	font-size: 1.25em;
 }
 
-.notes-field,
-.resolution-field {
-	position: relative; /* position toolbar */
-}
-
-/* For ad-hoc notes and editing notes accordions */
-.notes-field {
-	& .accordion-button {
-		--bs-accordion-btn-padding-y: 0;
-		--bs-accordion-btn-padding-x: 0;
-		--bs-accordion-active-bg: transparent;
-		--bs-accordion-btn-focus-box-shadow: none;
-
-		&:not(.collapsed) {
-			box-shadow: none;
-		}
-	}
-
-	& .accordion-body {
-		--bs-accordion-body-padding-y: 0;
-		--bs-accordion-body-padding-x: 0;
-	}
-}
-
 .resolution-edit-container {
 	& .resolution-status,
 	& .resolution-editor {

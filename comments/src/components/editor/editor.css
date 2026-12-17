@@ -8,14 +8,14 @@
 	border: var(--bs-border-width) solid var(--bs-border-color);
 	border-radius: var(--bs-border-radius);
 
-	&:focus-within {
+	&:not(.readonly):focus-within {
 		color: var(--bs-body-color);
 		background-color: var(--bs-body-bg);
 		outline: 0;
 		box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
 	}
 
-	&:hover:not(.readonly) {
+	&:not(.readonly):hover {
 		border-color: #0074d9;
 	}
 

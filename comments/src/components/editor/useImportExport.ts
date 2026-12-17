@@ -85,5 +85,13 @@ export function useImportExport(value: string | null, onChange: (value: string |
 
 	useEffect(() => {
 		editor.setEditable(!readOnly);
+		const root = editor.getRootElement();
+		if (!readOnly || !root) return;
+		if (root === root.ownerDocument.activeElement) root.blur();
+		const removeTabIndex = () => root.removeAttribute("tabindex");
+		const observer = new MutationObserver(removeTabIndex);
+		observer.observe(root, { attributes: true, attributeFilter: ["tabindex"] });
+		removeTabIndex();
+		return () => observer.disconnect();
 	}, [editor, readOnly]);
 }
