@@ -15,3 +15,15 @@
 		width: 100%;
 	}
 }
+
+.table-column-selector-dropdown {
+	.toggle-label {
+		display: inline-block;
+	}
+
+	@media (max-width: 639.98px) {
+		& .toggle-label {
+			display: none;
+		}
+	}
+}

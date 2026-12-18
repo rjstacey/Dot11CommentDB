@@ -30,6 +30,7 @@ function ResolutionActions({
 				key="create-resolution"
 				variant="outline-success"
 				title="Create alternate resolution"
+				aria-label="Create alternate resolution"
 				disabled={disabled}
 				onClick={(e) => {
 					e.stopPropagation();
@@ -52,6 +53,7 @@ function ResolutionActions({
 				key="delete-resolutions"
 				variant="outline-danger"
 				title="Delete selected resolutions"
+				aria-label="Delete selected resolutions"
 				disabled={disabled}
 				onClick={(e) => {
 					e.stopPropagation();

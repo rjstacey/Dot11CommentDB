@@ -39,7 +39,7 @@ export function CommentsActions() {
 					onClick={toggleSplit}
 				>
 					<i className="bi-book me-1" />
-					{"Detail"}
+					<span className="button-label-responsive">Detail</span>
 				</Button>
 			</div>
 
@@ -57,6 +57,7 @@ export function CommentsActions() {
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					disabled={!isOnline}
 					onClick={refresh}
 				/>

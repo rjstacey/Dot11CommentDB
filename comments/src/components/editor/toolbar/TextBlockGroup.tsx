@@ -1,4 +1,4 @@
-import { Button, DropdownButton } from "react-bootstrap";
+import { Button, Dropdown } from "react-bootstrap";
 import { useTextBlockSelect, TextBlockType } from "../useTextBlockEdit";
 import { SelectAlignment } from "./SelectAlignment";
 import React from "react";
@@ -29,6 +29,7 @@ export function TextBlockGroup({ disabled, size }: { disabled?: boolean; size: "
 			disabled={disabled}
 			onClick={() => onChange(o.value)}
 			aria-label={o.label}
+			aria-pressed={blockType === o.value}
 			title={o.label}
 		/>
 	));
@@ -44,9 +45,14 @@ export function TextBlockGroup({ disabled, size }: { disabled?: boolean; size: "
 		<div className="button-group">
 			{buttons}
 			{moreButtons.length > 0 && (
-				<DropdownButton title={<i className="bi-three-dots-vertical" />} align="end" disabled={disabled}>
-					<div className="button-group">{moreButtons}</div>
-				</DropdownButton>
+				<Dropdown align="end">
+					<Dropdown.Toggle disabled={disabled} aria-label="More text blocks" title="More text blocks">
+						<i className="bi-three-dots-vertical" aria-hidden="true" />
+					</Dropdown.Toggle>
+					<Dropdown.Menu>
+						<div className="button-group">{moreButtons}</div>
+					</Dropdown.Menu>
+				</Dropdown>
 			)}
 			<SelectAlignment key="alignment" disabled={disabled} />
 		</div>

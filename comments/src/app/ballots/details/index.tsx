@@ -17,25 +17,10 @@ const Placeholder = (props: React.ComponentProps<"span">) => (
 	</div>
 );
 
-export function BallotsDetail({
-	access,
-	readOnly,
-}: {
-	access: number;
-	readOnly?: boolean;
-}) {
+export function BallotsDetail({ access, readOnly }: { access: number; readOnly?: boolean }) {
 	const isOnline = useAppSelector(selectIsOnline);
-	const {
-		state,
-		onChange,
-		hasChanges,
-		submit,
-		cancel,
-		addDisabled,
-		onAdd,
-		deleteDisabled,
-		onDelete,
-	} = useBallotsEdit(readOnly || false);
+	const { state, onChange, hasChanges, submit, cancel, addDisabled, onAdd, deleteDisabled, onDelete } =
+		useBallotsEdit(readOnly || false);
 
 	const actionButtons = readOnly ? null : (
 		<>
@@ -43,20 +28,22 @@ export function BallotsDetail({
 				variant="outline-primary"
 				className="bi-plus-lg"
 				title="Add ballot"
+				aria-label="Add ballot"
 				disabled={addDisabled || !isOnline}
 				active={state.action === "add"}
 				onClick={onAdd}
 			>
-				{" Add"}
+				<span className="button-label-responsive">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
 				className="bi-trash"
 				title="Delete ballot"
+				aria-label="Delete ballot"
 				disabled={deleteDisabled || !isOnline}
 				onClick={onDelete}
 			>
-				{" Delete"}
+				<span className="button-label-responsive">{" Delete"}</span>
 			</Button>
 		</>
 	);
@@ -67,14 +54,7 @@ export function BallotsDetail({
 		content = <Placeholder>{state.message}</Placeholder>;
 	} else if (state.action === "add") {
 		title = "Add Ballot";
-		content = (
-			<BallotAddForm
-				edited={state.edited}
-				onChange={onChange}
-				submit={submit}
-				cancel={cancel}
-			/>
-		);
+		content = <BallotAddForm edited={state.edited} onChange={onChange} submit={submit} cancel={cancel} />;
 	} else {
 		if (hasChanges()) title = "Update Ballot";
 		let ballotActions: React.ReactNode;

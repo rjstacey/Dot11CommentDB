@@ -20,7 +20,7 @@ import {
 	FieldTypeValue,
 	getCompFunc,
 	useAppTableDispatch,
-	useAppTableSelector,
+	useAppTableSelector
 } from "../store/appTableData";
 
 import type { HeaderCellRendererProps } from "./AppTable";
@@ -35,20 +35,13 @@ const Item = ({
 	isSelected: boolean;
 	disabled?: boolean;
 } & React.HTMLAttributes<HTMLDivElement>) => (
-	<div
-		className={
-			"item" +
-			(isSelected ? " selected" : "") +
-			(disabled ? " disabled" : "")
-		}
-		{...props}
-	/>
+	<div className={"item" + (isSelected ? " selected" : "") + (disabled ? " disabled" : "")} {...props} />
 );
 
 function IconSort({
 	style,
 	type,
-	direction,
+	direction
 }: {
 	style?: React.CSSProperties;
 	type: FieldTypeValue;
@@ -67,20 +60,17 @@ function IconSort({
 function SortComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	dataKey,
 	selectors,
-	actions,
+	actions
 }: {
 	dataKey: string;
 	selectors: AppTableDataSelectors<S, T1, T2, Id>;
 	actions: AppTableDataActions<T1, Id>;
 }) {
-	const { direction, type } = useAppTableSelector((state: S) =>
-		selectors.selectSort(state, dataKey),
-	);
+	const { direction, type } = useAppTableSelector((state: S) => selectors.selectSort(state, dataKey));
 	const dispatch = useAppTableDispatch();
 	const setSort = useCallback(
-		(direction: SortDirectionValue) =>
-			dispatch(actions.setSortDirection({ dataKey, direction })),
-		[dispatch, actions, dataKey],
+		(direction: SortDirectionValue) => dispatch(actions.setSortDirection({ dataKey, direction })),
+		[dispatch, actions, dataKey]
 	);
 
 	return (
@@ -91,26 +81,20 @@ function SortComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 			<Col className="d-flex justify-content-end gap-2">
 				<Button
 					variant="outline-secondary"
-					onClick={(e) =>
-						setSort(
-							direction === SortDirection.ASC
-								? SortDirection.NONE
-								: SortDirection.ASC,
-						)
-					}
+					aria-label="Sort ascending"
+					title="Sort ascending"
+					aria-pressed={direction === SortDirection.ASC}
+					onClick={(e) => setSort(direction === SortDirection.ASC ? SortDirection.NONE : SortDirection.ASC)}
 					active={direction === SortDirection.ASC}
 				>
 					<IconSort type={type} direction={SortDirection.ASC} />
 				</Button>
 				<Button
 					variant="outline-secondary"
-					onClick={(e) =>
-						setSort(
-							direction === SortDirection.DESC
-								? SortDirection.NONE
-								: SortDirection.DESC,
-						)
-					}
+					aria-label="Sort descending"
+					title="Sort descending"
+					aria-pressed={direction === SortDirection.DESC}
+					onClick={(e) => setSort(direction === SortDirection.DESC ? SortDirection.NONE : SortDirection.DESC)}
 					active={direction === SortDirection.DESC}
 				>
 					<IconSort type={type} direction={SortDirection.DESC} />
@@ -127,7 +111,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	selectors,
 	actions,
 	dataRenderer,
-	customFilterElement,
+	customFilterElement
 }: {
 	dataKey: string;
 	selectors: AppTableDataSelectors<S, T1, T2, Id>;
@@ -140,14 +124,8 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 
 	const dispatch = useAppTableDispatch();
 
-	const selectSort = useCallback(
-		(state: S) => selectors.selectSort(state, dataKey),
-		[selectors, dataKey],
-	);
-	const selectFilter = useCallback(
-		(state: S) => selectors.selectFilter(state, dataKey),
-		[selectors, dataKey],
-	);
+	const selectSort = useCallback((state: S) => selectors.selectSort(state, dataKey), [selectors, dataKey]);
+	const selectFilter = useCallback((state: S) => selectors.selectFilter(state, dataKey), [selectors, dataKey]);
 	const sort = useAppTableSelector(selectSort);
 	const filter = useAppTableSelector(selectFilter);
 	const selected = useAppTableSelector(selectors.selectSelected);
@@ -157,7 +135,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 
 	const values = useMemo(
 		() => [...new Set(ids.map((id) => getField(entities[id]!, dataKey)))],
-		[dataKey, ids, entities, getField],
+		[dataKey, ids, entities, getField]
 	);
 
 	const options: Option[] = useMemo(() => {
@@ -167,7 +145,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 
 		return values.map<Option>((v) => ({
 			value: v,
-			label: dataRenderer?.(v) || v,
+			label: dataRenderer?.(v) || v
 		}));
 	}, [values, dataRenderer, filter]);
 
@@ -176,16 +154,14 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 			.filter((id) => entities[id])
 			.map((id) => ({
 				value: getField(entities[id]!, dataKey),
-				operation: CompOp.EQ,
+				operation: CompOp.EQ
 			}));
 		dispatch(actions.setFilter({ dataKey, comps }));
 	}, [dispatch, actions, dataKey, selected, entities, getField]);
 
 	const isFilterSelected = useMemo(() => {
 		if (!filter) return false;
-		const list = selected
-			.filter((id) => entities[id])
-			.map((id) => getField(entities[id]!, dataKey));
+		const list = selected.filter((id) => entities[id]).map((id) => getField(entities[id]!, dataKey));
 		return filter.comps.map((comp) => comp.value).join() === list.join();
 	}, [filter, dataKey, selected, entities, getField]);
 
@@ -197,21 +173,15 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 					(comp) =>
 						comp.operation !== CompOp.EQ &&
 						comp.operation !== CompOp.BLANK &&
-						comp.operation !== CompOp.NOTBLANK,
+						comp.operation !== CompOp.NOTBLANK
 				)
 				.map((comp) => {
 					let label = "Contains: ";
 					if (comp.operation === CompOp.REGEX) {
 						label = "Regex: ";
-					} else if (
-						filter.type === FieldType.DATE &&
-						comp.operation === CompOp.GT
-					) {
+					} else if (filter.type === FieldType.DATE && comp.operation === CompOp.GT) {
 						label = "After: ";
-					} else if (
-						filter.type === FieldType.DATE &&
-						comp.operation === CompOp.LT
-					) {
+					} else if (filter.type === FieldType.DATE && comp.operation === CompOp.LT) {
 						label = "Before: ";
 					} else if (filter.type === FieldType.NUMERIC) {
 						label =
@@ -220,7 +190,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 									[CompOp.GTEQ]: "≥ ",
 									[CompOp.LTEQ]: "≤ ",
 									[CompOp.GT]: "> ",
-									[CompOp.LT]: "< ",
+									[CompOp.LT]: "< "
 								} as Record<string, string>
 							)[comp.operation] || "";
 					}
@@ -228,7 +198,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 					return {
 						label,
 						value: comp.value,
-						operation: comp.operation,
+						operation: comp.operation
 					};
 				});
 		}
@@ -237,20 +207,19 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 			.filter((o) => o.value !== null && o.value !== "")
 			.map((o) => ({
 				...o,
-				operation: CompOp.EQ,
+				operation: CompOp.EQ
 			}));
-		const hasBlank =
-			options.findIndex((o) => o.value === null || o.value === "") >= 0;
+		const hasBlank = options.findIndex((o) => o.value === null || o.value === "") >= 0;
 		if (hasBlank) {
 			exactItems.unshift({
 				value: null,
 				label: "(Blank)",
-				operation: CompOp.BLANK,
+				operation: CompOp.BLANK
 			});
 			exactItems.unshift({
 				value: null,
 				label: "Not (Blank)",
-				operation: CompOp.NOTBLANK,
+				operation: CompOp.NOTBLANK
 			});
 		}
 
@@ -265,13 +234,10 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 					item = {
 						label: "Regex: " + regexp.toString(),
 						value: search,
-						operation: CompOp.REGEX,
+						operation: CompOp.REGEX
 					};
-				} catch (err) { }
-			} else if (
-				filter.type === FieldType.NUMERIC &&
-				(search[0] === ">" || search[0] === "<")
-			) {
+				} catch (err) {}
+			} else if (filter.type === FieldType.NUMERIC && (search[0] === ">" || search[0] === "<")) {
 				const m = /^(>=|<=|>|<)\s*(\d+)/.exec(search);
 				if (m) {
 					let operation: CompOpValue;
@@ -282,14 +248,14 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 					item = {
 						label: search,
 						value: m[2],
-						operation,
+						operation
 					};
 				}
 			} else {
 				item = {
 					label: "Contains: " + search,
 					value: search,
-					operation: CompOp.CONTAINS,
+					operation: CompOp.CONTAINS
 				};
 			}
 
@@ -307,20 +273,13 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	}, [options, search, filter, sort]);
 
 	useEffect(() => {
-		if (search === "//" && inputRef.current)
-			inputRef.current.setSelectionRange(1, 1);
+		if (search === "//" && inputRef.current) inputRef.current.setSelectionRange(1, 1);
 	}, [search]);
 
 	const isItemSelected = useCallback(
 		(item: FilterItem) =>
-			Boolean(
-				filter?.comps.find(
-					(comp) =>
-						comp.value === item.value &&
-						comp.operation === item.operation,
-				),
-			),
-		[filter],
+			Boolean(filter?.comps.find((comp) => comp.value === item.value && comp.operation === item.operation)),
+		[filter]
 	);
 
 	const toggleItemSelected = useCallback(
@@ -331,19 +290,19 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 					actions.removeFilter({
 						dataKey,
 						value: item.value,
-						operation: item.operation,
-					}),
+						operation: item.operation
+					})
 				);
 			else
 				dispatch(
 					actions.addFilter({
 						dataKey,
 						value: item.value,
-						operation: item.operation,
-					}),
+						operation: item.operation
+					})
 				);
 		},
-		[setSearch, isItemSelected, dispatch, actions, dataKey],
+		[setSearch, isItemSelected, dispatch, actions, dataKey]
 	);
 
 	const onInputKey = useCallback(
@@ -357,37 +316,23 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 				setSearch("//");
 			}
 		},
-		[setSearch, toggleItemSelected, items],
+		[setSearch, toggleItemSelected, items]
 	);
 
 	const itemHeight = 35;
 	const listHeight = Math.min(items.length * itemHeight, 200);
 
 	const RowComponent = useCallback(
-		({
-			index,
-			style,
-			items,
-		}: RowComponentProps<{ items: FilterItem[] }>) => {
+		({ index, style, items }: RowComponentProps<{ items: FilterItem[] }>) => {
 			const item = items[index];
 			const isSelected = isItemSelected(item);
 			return (
-				<Item
-					key={item.value}
-					style={style}
-					isSelected={isSelected}
-					onClick={() => toggleItemSelected(item)}
-				>
-					<Form.Check
-						id={"select-item-" + index}
-						checked={isSelected}
-						readOnly
-						label={item.label}
-					/>
+				<Item key={item.value} style={style} isSelected={isSelected} onClick={() => toggleItemSelected(item)}>
+					<Form.Check id={"select-item-" + index} checked={isSelected} readOnly label={item.label} />
 				</Item>
 			);
 		},
-		[isItemSelected, toggleItemSelected],
+		[isItemSelected, toggleItemSelected]
 	);
 
 	return (
@@ -407,9 +352,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 					</Button>
 					<Button
 						variant="outline-secondary"
-						onClick={() =>
-							dispatch(actions.setFilter({ dataKey, comps: [] }))
-						}
+						onClick={() => dispatch(actions.setFilter({ dataKey, comps: [] }))}
 						active={filter && filter.comps.length === 0}
 					>
 						Clear
@@ -417,13 +360,7 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 				</Col>
 			</Form.Group>
 			{customFilterElement}
-			{filter.type === "DATE" && (
-				<DateFilter
-					dataKey={dataKey}
-					selectors={selectors}
-					actions={actions}
-				/>
-			)}
+			{filter.type === "DATE" && <DateFilter dataKey={dataKey} selectors={selectors} actions={actions} />}
 			<Form.Group as={Row} controlId="filter-search">
 				<Col>
 					<Form.Label visuallyHidden>Filter search</Form.Label>
@@ -450,17 +387,16 @@ function FilterComponent<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	);
 }
 
-const Header = ({
-	className,
-	...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-	<div
-		className={"header-cell" + (className ? " " + className : "")}
-		{...props}
-	/>
+const Header = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+	<div className={"header-cell" + (className ? " " + className : "")} {...props} />
 );
 
-type AppTableHeaderCellProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> = HeaderCellRendererProps<S, T1, T2, Id> & {
+type AppTableHeaderCellProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> = HeaderCellRendererProps<
+	S,
+	T1,
+	T2,
+	Id
+> & {
 	className?: string;
 	style?: React.CSSProperties;
 	customFilterElement?: React.ReactNode;
@@ -475,17 +411,14 @@ function AppTableHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId
 	anchorEl,
 	selectors,
 	actions,
-	customFilterElement, // Custom filter element for dropdown
+	customFilterElement // Custom filter element for dropdown
 }: AppTableHeaderCellProps<S, T1, T2, Id>) {
 	const [show, setShow] = useState(false);
 	const sorts = useAppTableSelector(selectors.selectSorts);
 	const sort = sorts.settings[dataKey];
 	const isSorted = sorts.by.includes(dataKey);
 
-	const selectFilter = useCallback(
-		(state: any) => selectors.selectFilter(state, dataKey),
-		[selectors, dataKey],
-	);
+	const selectFilter = useCallback((state: any) => selectors.selectFilter(state, dataKey), [selectors, dataKey]);
 	const filter = useAppTableSelector(selectFilter);
 	const isFiltered = filter && filter.comps.length > 0;
 
@@ -500,33 +433,18 @@ function AppTableHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId
 		<Dropdown.Toggle variant="secondary-outline" className="header-cell">
 			<span className="label">{label || dataKey}</span>
 			<div className="filter-sort-icons">
-				{isFiltered && (
-					<i className="bi-funnel" style={{ opacity: 0.2 }} />
-				)}
+				{isFiltered && <i className="bi-funnel" style={{ opacity: 0.2 }} />}
 				{isSorted && (
-					<IconSort
-						style={{ opacity: 0.2, paddingRight: 4 }}
-						direction={sort.direction}
-						type={sort.type}
-					/>
+					<IconSort style={{ opacity: 0.2, paddingRight: 4 }} direction={sort.direction} type={sort.type} />
 				)}
 			</div>
 		</Dropdown.Toggle>
 	);
 
 	const dropdownMenu = (
-		<Dropdown.Menu
-			className="header-cell-dropdown-menu"
-			style={{ width: column.dropdownWidth || "unset" }}
-		>
+		<Dropdown.Menu className="header-cell-dropdown-menu" style={{ width: column.dropdownWidth || "unset" }}>
 			<Form className="p-3">
-				{sort && (
-					<SortComponent
-						selectors={selectors}
-						actions={actions}
-						dataKey={dataKey}
-					/>
-				)}
+				{sort && <SortComponent selectors={selectors} actions={actions} dataKey={dataKey} />}
 				{filter && (
 					<FilterComponent
 						selectors={selectors}
@@ -543,12 +461,7 @@ function AppTableHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId
 	if (!anchorEl) return null;
 
 	return (
-		<Dropdown
-			className={className}
-			style={style}
-			show={show}
-			onToggle={setShow}
-		>
+		<Dropdown className={className} style={style} show={show} onToggle={setShow}>
 			{dropdownToggle}
 			{show && createPortal(dropdownMenu, anchorEl)}
 		</Dropdown>

@@ -26,18 +26,20 @@ export function EpollsActions() {
 			<div className="d-flex justify-content-end gap-2">
 				<Button
 					variant="outline-secondary"
-					title="Load More"
+					title="Load more ePolls"
+					aria-label="Load more ePolls"
 					onClick={() => dispatch(loadMoreEpolls())}
 					disabled={loading || !isOnline}
 				>
 					<i className="bi-chevron-double-down me-1" />
-					{"Load More"}
+					<span className="button-label-responsive">Load More</span>
 				</Button>
 				<Button
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					name="refresh"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 					disabled={loading || !isOnline}
 				/>

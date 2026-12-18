@@ -1,34 +1,17 @@
-import {
-	useState,
-	useRef,
-	useLayoutEffect,
-	type FormEvent,
-	type ChangeEvent,
-} from "react";
-import { Row, Col, Form, DropdownButton } from "react-bootstrap";
+import { useState, useRef, useLayoutEffect, type FormEvent, type ChangeEvent } from "react";
+import { Row, Col, Form, Dropdown } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
-import {
-	votersFromSpreadsheet,
-	votersFromMembersSnapshot,
-} from "@/store/voters";
+import { votersFromSpreadsheet, votersFromMembersSnapshot } from "@/store/voters";
 import { BallotType, type Ballot } from "@/store/ballots";
 
 import { SubmitCancelRow } from "@/components/SubmitCancelRow";
 
-export function VotersImportForm({
-	ballot,
-	close,
-}: {
-	ballot: Ballot;
-	close: () => void;
-}) {
+export function VotersImportForm({ ballot, close }: { ballot: Ballot; close: () => void }) {
 	const dispatch = useAppDispatch();
 	const [busy, setBusy] = useState(false);
 	const [source, setSource] = useState<"members" | "upload">("members");
-	const [date, setDate] = useState<string>(
-		(ballot?.Start || new Date().toISOString()).slice(0, 10),
-	);
+	const [date, setDate] = useState<string>((ballot?.Start || new Date().toISOString()).slice(0, 10));
 	const [file, setFile] = useState<File | null>(null);
 	const formRef = useRef<HTMLFormElement>(null);
 	const [formValid, setFormValid] = useState(false);
@@ -42,23 +25,14 @@ export function VotersImportForm({
 		e.preventDefault();
 		setBusy(true);
 		await dispatch(
-			source === "members"
-				? votersFromMembersSnapshot(ballot.id, date)
-				: votersFromSpreadsheet(ballot.id, file!),
+			source === "members" ? votersFromMembersSnapshot(ballot.id, date) : votersFromSpreadsheet(ballot.id, file!)
 		);
 		setBusy(false);
 		close();
 	}
 
 	return (
-		<Form
-			ref={formRef}
-			noValidate
-			validated
-			style={{ width: 410 }}
-			onSubmit={onSubmit}
-			className="p-3"
-		>
+		<Form ref={formRef} noValidate validated style={{ width: 410 }} onSubmit={onSubmit} className="p-3">
 			<Row className="mb-3">
 				<Col>Create voter pool from...</Col>
 			</Row>
@@ -111,36 +85,31 @@ export function VotersImportForm({
 					</Form.Control.Feedback>
 				</Form.Group>
 			</Row>
-			<SubmitCancelRow
-				submitLabel="Create"
-				cancel={close}
-				disabled={!formValid}
-				busy={busy}
-			/>
+			<SubmitCancelRow submitLabel="Create" cancel={close} disabled={!formValid} busy={busy} />
 		</Form>
 	);
 }
 
-function VotersImportButton({ ballot }: { ballot: Ballot | undefined }) {
+export function VotersImport({ ballot }: { ballot: Ballot | undefined }) {
 	const [show, setShow] = useState(false);
 	const isWgBallot = ballot?.Type === BallotType.WG;
+	const label = ballot?.Voters ? "Replace" : "Create";
+	const longLabel = label + " voter pool";
 
 	return (
-		<DropdownButton
-			variant="light"
-			show={show}
-			onToggle={() => setShow(!show)}
-			title={ballot?.Voters ? "Replace voter pool" : "Create voter pool"}
-			disabled={!isWgBallot}
-		>
-			{ballot ? (
-				<VotersImportForm
-					ballot={ballot}
-					close={() => setShow(false)}
-				/>
-			) : null}
-		</DropdownButton>
+		<Dropdown show={show} onToggle={() => setShow(!show)}>
+			<Dropdown.Toggle
+				variant="outline-secondary"
+				aria-label={longLabel}
+				title={longLabel}
+				disabled={!isWgBallot}
+			>
+				<i className="bi-people me-1" aria-hidden="true" />
+				<span className="button-label-responsive">{label}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				{ballot ? <VotersImportForm ballot={ballot} close={() => setShow(false)} /> : null}
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }
-
-export default VotersImportButton;

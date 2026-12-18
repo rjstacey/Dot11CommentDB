@@ -1,12 +1,13 @@
 import { Button } from "react-bootstrap";
 import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
 
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
 import { Ballot, BallotType, selectBallot, getBallotId } from "@/store/ballots";
-import { exportVoters, selectVotersState, selectVotersBallot_id, votersActions, votersSelectors } from "@/store/voters";
+import { selectVotersState, selectVotersBallot_id, votersActions, votersSelectors } from "@/store/voters";
 import { refresh } from "./loader";
-import VotersImportButton from "./VotersImport";
+import { VotersImport } from "./VotersImport";
+import { VotersExport } from "./VotersExport";
 import ProjectBallotSelector from "@/components/ProjectBallotSelector";
 
 import { tableColumns } from "./tableColumns";
@@ -24,7 +25,6 @@ function BallotInfo({ ballot }: { ballot: Ballot | undefined }) {
 }
 
 export function VotersActions() {
-	const dispatch = useAppDispatch();
 	const isOnline = useAppSelector(selectIsOnline);
 	const votersBallot_id = useAppSelector(selectVotersBallot_id);
 	const b = useAppSelector((state) => (votersBallot_id ? selectBallot(state, votersBallot_id) : undefined));
@@ -43,22 +43,15 @@ export function VotersActions() {
 				</div>
 			)}
 			<BallotInfo ballot={b} />
-			<div className="d-flex justify-content-end gap-2">
-				<VotersImportButton ballot={b} />
-				<Button
-					variant="light"
-					name="export"
-					title="Export voters"
-					disabled={!isWgBallot || !isOnline}
-					onClick={() => dispatch(exportVoters())}
-				>
-					Export voters
-				</Button>
+			<div className="d-flex justify-content-end align-items-center gap-2">
+				<VotersImport ballot={b} />
+				<VotersExport ballot={b} disabled={!isWgBallot || !isOnline} />
 				<Button
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					name="refresh"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 					disabled={loading || !isOnline}
 				/>

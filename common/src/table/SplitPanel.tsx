@@ -2,17 +2,16 @@ import { cloneElement, useRef } from "react";
 import { Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 
-import type {
-	AppTableDataSelectors,
-	AppTableDataActions,
-} from "../store/appTableData";
+import type { AppTableDataSelectors, AppTableDataActions } from "../store/appTableData";
 
 import ColumnResizer, { DraggableEventHandler } from "./ColumnResizer";
+
+import "./SplitPanel.css";
 
 export function SplitPanelButton({
 	title,
 	selectors,
-	actions,
+	actions
 }: {
 	title?: string;
 	selectors: AppTableDataSelectors;
@@ -20,18 +19,20 @@ export function SplitPanelButton({
 }) {
 	const dispatch = useDispatch();
 	const { isSplit } = useSelector(selectors.selectPanelConfig);
-	const toggleIsSplit = () =>
-		dispatch(actions.setPanelIsSplit({ isSplit: !isSplit }));
+	const toggleIsSplit = () => dispatch(actions.setPanelIsSplit({ isSplit: !isSplit }));
 
 	return (
 		<Button
 			variant="outline-secondary"
-			title={title || "Show detail"}
+			title={title || (isSplit ? "Hide detail" : "Show detail")}
+			aria-label={title || (isSplit ? "Hide detail" : "Show detail")}
+			aria-pressed={isSplit}
 			active={isSplit}
 			onClick={toggleIsSplit}
+			className="split-panel-button"
 		>
 			<i className="bi-book me-1" />
-			<span className="me-1">{"Detail"}</span>
+			<span className="toggle-label me-1">{"Detail"}</span>
 		</Button>
 	);
 }
@@ -40,9 +41,7 @@ interface PanelProps extends React.HTMLProps<HTMLDivElement> {
 	children?: React.ReactNode;
 }
 
-export const Panel = ({ children, ...otherProps }: PanelProps) => (
-	<div {...otherProps}>{children}</div>
-);
+export const Panel = ({ children, ...otherProps }: PanelProps) => <div {...otherProps}>{children}</div>;
 
 export function SplitPanel({
 	style,
@@ -60,22 +59,20 @@ export function SplitPanel({
 	const dispatch = useDispatch();
 	const ref = useRef<HTMLDivElement>(null);
 	let { isSplit, width } = useSelector(selectors.selectPanelConfig);
-	const setPanelWidth = (width: number) =>
-		dispatch(actions.setPanelWidth({ width }));
+	const setPanelWidth = (width: number) => dispatch(actions.setPanelWidth({ width }));
 
 	let content;
 	if (isSplit) {
-		if (typeof width !== "number" || isNaN(width) || width < 0 || width > 1)
-			width = 0.5;
+		if (typeof width !== "number" || isNaN(width) || width < 0 || width > 1) width = 0.5;
 		const leftStyle = {
 			...children[0].props.style,
 			flex: `${width * 100}%`,
-			overflow: "hidden",
+			overflow: "hidden"
 		};
 		const rightStyle = {
 			...children[1].props.style,
 			flex: `${(1 - width) * 100}%`,
-			overflow: "hidden",
+			overflow: "hidden"
 		};
 		const onDrag: DraggableEventHandler = (event, { x, deltaX }) => {
 			const b = (ref.current as HTMLDivElement).getBoundingClientRect(); // only called after ref established
@@ -92,7 +89,7 @@ export function SplitPanel({
 		const leftStyle = {
 			...children[0].props.style,
 			flex: "100%",
-			overflow: "hidden",
+			overflow: "hidden"
 		};
 		content = cloneElement(children[0], { style: leftStyle });
 	}
@@ -105,7 +102,7 @@ export function SplitPanel({
 				flex: 1,
 				width: "100%",
 				overflow: "hidden",
-				...style,
+				...style
 			}}
 			{...otherProps}
 		>

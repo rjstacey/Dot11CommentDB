@@ -11,7 +11,7 @@ import {
 	CompOp,
 	FilterComp,
 	useAppTableDispatch,
-	useAppTableSelector,
+	useAppTableSelector
 } from "../store/appTableData";
 
 import "../styles/index.css";
@@ -19,14 +19,16 @@ import "./ShowFilters.css";
 
 const ActiveFilter = ({
 	remove,
-	children,
+	label,
+	children
 }: {
 	remove: React.MouseEventHandler;
+	label: string;
 	children?: React.ReactNode;
 }) => (
 	<div className="filter-container" role="listitem">
 		{children && <span className="filter-item">{children}</span>}
-		<button type="button" className="icon action bi-x" onClick={remove} />
+		<button type="button" className="icon action bi-x" aria-label={label} title={label} onClick={remove} />
 	</div>
 );
 
@@ -38,7 +40,7 @@ function compPrefix(comp: FilterComp): string {
 				[CompOp.LTEQ]: "≤ ",
 				[CompOp.GT]: "> ",
 				[CompOp.LT]: "< ",
-				[CompOp.NOTBLANK]: "Not ",
+				[CompOp.NOTBLANK]: "Not "
 			} as Record<string, string>
 		)[comp.operation] || ""
 	);
@@ -48,7 +50,7 @@ function renderActiveFilters({
 	fields,
 	filters,
 	removeFilter,
-	clearAllFilters,
+	clearAllFilters
 }: {
 	fields: Fields;
 	filters: Filters;
@@ -57,8 +59,7 @@ function renderActiveFilters({
 }) {
 	let elements: React.ReactNode[] = [];
 	for (const [dataKey, filter] of Object.entries(filters)) {
-		let label: string | undefined,
-			dataRenderer: ((d: unknown) => string | number) | undefined;
+		let label: string | undefined, dataRenderer: ((d: unknown) => string | number) | undefined;
 		if (dataKey === globalFilterKey) {
 			label = "Search";
 		} else {
@@ -75,7 +76,7 @@ function renderActiveFilters({
 			elements.push(
 				<span key={dataKey} className="filter-label">
 					{label + ":"}
-				</span>,
+				</span>
 			);
 			comps.forEach((comp, i) => {
 				const o = options?.find((o) => o.value === comp.value);
@@ -85,12 +86,11 @@ function renderActiveFilters({
 				elements.push(
 					<ActiveFilter
 						key={`${dataKey}_${i}`}
-						remove={() =>
-							removeFilter(dataKey, comp.value, comp.operation)
-						}
+						label={`Remove ${dataKey === globalFilterKey ? "search" : fields[dataKey].label} filter: ${label}`}
+						remove={() => removeFilter(dataKey, comp.value, comp.operation)}
 					>
 						{label}
-					</ActiveFilter>,
+					</ActiveFilter>
 				);
 			});
 		}
@@ -99,11 +99,9 @@ function renderActiveFilters({
 		elements.push(
 			<span key="clear_all_label" className="filter-label">
 				Clear All:
-			</span>,
+			</span>
 		);
-		elements.push(
-			<ActiveFilter key="clear_all" remove={clearAllFilters} />,
-		);
+		elements.push(<ActiveFilter key="clear_all" label="Clear all filters" remove={clearAllFilters} />);
 	}
 	return elements;
 }
@@ -113,7 +111,7 @@ function ShowFilters({
 	style,
 	fields,
 	selectors,
-	actions,
+	actions
 }: {
 	className?: string;
 	style?: React.CSSProperties;
@@ -128,18 +126,15 @@ function ShowFilters({
 	const filters = useAppTableSelector(selectors.selectFilters);
 
 	const activeFilterElements = useMemo(() => {
-		const removeFilter = (
-			dataKey: string,
-			value: any,
-			operation: CompOpValue,
-		) => dispatch(actions.removeFilter({ dataKey, value, operation }));
+		const removeFilter = (dataKey: string, value: any, operation: CompOpValue) =>
+			dispatch(actions.removeFilter({ dataKey, value, operation }));
 		const clearAllFilters = () => dispatch(actions.clearAllFilters());
 
 		return renderActiveFilters({
 			fields,
 			filters,
 			removeFilter,
-			clearAllFilters,
+			clearAllFilters
 		});
 	}, [actions, fields, filters, dispatch]);
 
@@ -153,9 +148,7 @@ function ShowFilters({
 				{activeFilterElements.length ? (
 					activeFilterElements
 				) : (
-					<span className="content-block-placeholder">
-						No filters
-					</span>
+					<span className="content-block-placeholder">No filters</span>
 				)}
 			</div>
 		</div>

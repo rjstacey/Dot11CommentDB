@@ -5,31 +5,25 @@ import {
 	createAppTableDataSlice,
 	getAppTableDataSelectors,
 	FieldType,
-	Fields,
+	Fields
 } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import { selectCurrentBallot_id, updateBallotsLocal } from "./ballots";
-import {
-	Voter,
-	VoterCreate,
-	VoterChange,
-	votersResponseSchema,
-	votersSchema,
-} from "@802tools/schemas/voters";
+import { updateBallotsLocal } from "./ballots";
+import { Voter, VoterCreate, VoterChange, votersResponseSchema, votersSchema } from "@802tools/schemas/voters";
 
 export type { Voter, VoterCreate, VoterChange };
 
 export const voterExcusedOptions = [
 	{ value: false, label: "No" },
-	{ value: true, label: "Yes" },
+	{ value: true, label: "Yes" }
 ];
 
 const voterStatus = ["Voter", "ExOfficio"] as const;
 
 export const voterStatusOptions = voterStatus.map((s) => ({
 	value: s,
-	label: s,
+	label: s
 }));
 
 export const fields: Fields = {
@@ -37,12 +31,12 @@ export const fields: Fields = {
 	Email: { label: "Email" },
 	Name: { label: "Name" },
 	Status: { label: "Status", options: voterStatusOptions },
-	Excused: { label: "Excused", options: voterExcusedOptions },
+	Excused: { label: "Excused", options: voterExcusedOptions }
 };
 
 const initialState = {
 	ballot_id: null as number | null,
-	lastLoad: null as string | null,
+	lastLoad: null as string | null
 };
 const sortComparer = (v1: Voter, v2: Voter) => v1.SAPIN - v2.SAPIN;
 const dataSet = "voters";
@@ -74,7 +68,7 @@ const slice = createAppTableDataSlice({
 					state.ballot_id = null;
 				}
 			);
-	},
+	}
 });
 
 export default slice;
@@ -82,8 +76,7 @@ export default slice;
 /* Slice actions */
 export const votersActions = slice.actions;
 
-const { getSuccess, getFailure, removeMany, setMany, setSelected } =
-	slice.actions;
+const { getSuccess, getFailure, removeMany, setMany, setSelected } = slice.actions;
 export { setSelected };
 
 // Overload getPending() with one that sets ballot_id
@@ -97,8 +90,7 @@ const selectVotersAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectVotersBallot_id = (state: RootState) =>
-	selectVotersState(state).ballot_id;
+export const selectVotersBallot_id = (state: RootState) => selectVotersState(state).ballot_id;
 
 export const votersSelectors = getAppTableDataSelectors(selectVotersState);
 
@@ -216,12 +208,13 @@ export const updateVoter =
 		}
 	};
 
-export const exportVoters = (): AppThunk => async (dispatch, getState) => {
-	const ballot_id = selectCurrentBallot_id(getState());
-	const url = `${baseUrl}/${ballot_id}/export`;
-	try {
-		await fetcher.getFile(url);
-	} catch (error) {
-		dispatch(setError("GET " + url, error));
-	}
-};
+export const exportVoters =
+	(ballot_id: number): AppThunk =>
+	async (dispatch) => {
+		const url = `${baseUrl}/${ballot_id}/export`;
+		try {
+			await fetcher.getFile(url);
+		} catch (error) {
+			dispatch(setError("GET " + url, error));
+		}
+	};

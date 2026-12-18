@@ -31,6 +31,7 @@ export function BallotsActions() {
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 					disabled={loading}
 				/>

@@ -18,17 +18,8 @@ export function VotersDetail() {
 	const readOnly = access <= AccessLevel.ro;
 	const isOnline = useAppSelector(selectIsOnline);
 
-	const {
-		state,
-		hasChanges,
-		onChange,
-		submit,
-		cancel,
-		addDisabled,
-		onAdd,
-		deleteDisabled,
-		onDelete,
-	} = useVotersEdit(readOnly);
+	const { state, hasChanges, onChange, submit, cancel, addDisabled, onAdd, deleteDisabled, onDelete } =
+		useVotersEdit(readOnly);
 
 	let title = "Voter";
 	let content: React.ReactNode;
@@ -55,21 +46,23 @@ export function VotersDetail() {
 			<Button
 				variant="outline-primary"
 				className="bi-plus-lg"
-				title="Add ballot"
+				title="Add voter"
+				aria-label="Add voter"
 				disabled={addDisabled || !isOnline}
 				active={state.action === "add"}
 				onClick={onAdd}
 			>
-				{" Add"}
+				<span className="button-label-responsive">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
 				className="bi-trash"
-				title="Delete ballot"
+				title="Delete voter"
+				aria-label="Delete voter"
 				disabled={deleteDisabled || !isOnline}
 				onClick={onDelete}
 			>
-				{" Delete"}
+				<span className="button-label-responsive">{" Delete"}</span>
 			</Button>
 		</>
 	);

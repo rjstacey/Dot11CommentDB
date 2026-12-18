@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Row, Col, Form, DropdownButton, Spinner, Button } from "react-bootstrap";
+import { Row, Col, Form, Dropdown, Spinner, Button } from "react-bootstrap";
 import { ConfirmModal } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -312,15 +312,20 @@ function CommentsImport({ disabled }: { disabled?: boolean }) {
 	const ballot = useAppSelector((state) => (ballot_id ? selectBallot(state, ballot_id) : undefined));
 
 	return (
-		<DropdownButton
-			variant="light"
-			show={show}
-			onToggle={() => setShow(!show)}
-			disabled={!ballot || disabled}
-			title="Upload resolutions"
-		>
-			<CommentsImportDropdown ballot={ballot!} close={() => setShow(false)} />
-		</DropdownButton>
+		<Dropdown show={show} onToggle={() => setShow(!show)}>
+			<Dropdown.Toggle
+				variant="outline-secondary"
+				aria-label="Upload resolutions"
+				title="Upload resolutions"
+				disabled={!ballot || disabled}
+			>
+				<i className="bi-upload me-1" aria-hidden="true" />
+				<span className="button-label-responsive">{"Upload"}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<CommentsImportDropdown ballot={ballot!} close={() => setShow(false)} />
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }
 

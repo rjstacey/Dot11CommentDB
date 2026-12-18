@@ -86,6 +86,7 @@ export function CommentEditDetail({
 				key="delete-comments"
 				variant="outline-danger"
 				title="Delete selected comments"
+				aria-label="Delete selected comments"
 				disabled={state.action !== "update" || !editMode}
 				onClick={onDeleteComments}
 			>
@@ -161,7 +162,10 @@ export function CommentEditDetail({
 							onChange={(e) => setEditMode(e.target.checked)}
 						>
 							<i className="bi-pencil me-1" />
-							{"Edit"}
+							<span className="visually-hidden">Edit mode</span>
+							<span className="button-label-responsive" aria-hidden="true">
+								Edit
+							</span>
 						</ToggleButton>
 					)}
 					{commentsAccess >= AccessLevel.admin && (
@@ -169,6 +173,7 @@ export function CommentEditDetail({
 							key="delete-comments"
 							variant="outline-danger"
 							title="Delete selected comments"
+							aria-label="Delete selected comments"
 							disabled={state.action !== "update" || !editMode}
 							onClick={onDeleteComments}
 						>

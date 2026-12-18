@@ -18,15 +18,7 @@ export function ResultsDetail() {
 	const readOnly = access < AccessLevel.admin;
 	const isOnline = useAppSelector(selectIsOnline);
 
-	const {
-		state,
-		onChange,
-		hasChanges,
-		submit,
-		cancel,
-		deleteDisabled,
-		onDelete,
-	} = useResultsEdit(readOnly);
+	const { state, onChange, hasChanges, submit, cancel, deleteDisabled, onDelete } = useResultsEdit(readOnly);
 	const onAdd = () => {};
 
 	let title = "Result";
@@ -55,21 +47,23 @@ export function ResultsDetail() {
 				variant="outline-primary"
 				className="bi-plus-lg"
 				title="Add result"
+				aria-label="Add result"
 				//disabled={!isOnline}
 				disabled={true}
 				active={/*state.action === "add"*/ false}
 				onClick={onAdd}
 			>
-				{" Add"}
+				<span className="button-label-responsive">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
 				className="bi-trash"
 				title="Delete result"
+				aria-label="Delete result"
 				disabled={deleteDisabled || !isOnline}
 				onClick={onDelete}
 			>
-				{" Delete"}
+				<span className="button-label-responsive">{" Delete"}</span>
 			</Button>
 		</>
 	);

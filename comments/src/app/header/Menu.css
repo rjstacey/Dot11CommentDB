@@ -12,6 +12,24 @@
 	}
 }
 
+#account-dropdown {
+	& .account-toggle-icon,
+	& .account-entry {
+		display: none;
+	}
+
+	@media (max-width: 639.98px) {
+		& .account-toggle-label {
+			display: none;
+		}
+
+		& .account-toggle-icon,
+		& .account-entry {
+			display: inline-block;
+		}
+	}
+}
+
 .menu-main-nav {
 	display: flex;
 	flex-wrap: nowrap;

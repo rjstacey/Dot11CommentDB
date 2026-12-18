@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DropdownButton, Form, Row, Col, Button, Spinner } from "react-bootstrap";
+import { Dropdown, Form, Row, Col, Button, Spinner } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -199,16 +199,22 @@ function CommentsExport({ disabled }: { disabled?: boolean }) {
 	const [show, setShow] = useState(false);
 	const ballot_id = useAppSelector(selectCommentsBallot_id);
 	const ballot = useAppSelector((state) => (ballot_id ? selectBallot(state, ballot_id) : undefined));
+
 	return (
-		<DropdownButton
-			variant="light"
-			show={show}
-			onToggle={() => setShow(!show)}
-			disabled={disabled}
-			title="Export to file"
-		>
-			<CommentsExportDropdown ballot={ballot!} close={() => setShow(false)} />
-		</DropdownButton>
+		<Dropdown show={show} onToggle={() => setShow(!show)}>
+			<Dropdown.Toggle
+				variant="outline-secondary"
+				aria-label="Export comments"
+				title="Export comments"
+				disabled={disabled}
+			>
+				<i className="bi-download me-1" aria-hidden="true" />
+				<span className="button-label-responsive">Export</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<CommentsExportDropdown ballot={ballot!} close={() => setShow(false)} />
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }
 

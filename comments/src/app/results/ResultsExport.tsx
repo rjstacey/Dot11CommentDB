@@ -1,24 +1,11 @@
 import { useState } from "react";
-import {
-	DropdownButton,
-	Button,
-	Form,
-	Row,
-	Col,
-	Spinner,
-} from "react-bootstrap";
+import { Button, Form, Row, Col, Spinner, Dropdown } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { exportResults } from "@/store/results";
 import { getBallotId, Ballot } from "@/store/ballots";
 
-function ResultsExportForm({
-	ballot,
-	close,
-}: {
-	ballot: Ballot;
-	close: () => void;
-}) {
+function ResultsExportForm({ ballot, close }: { ballot: Ballot; close: () => void }) {
 	const [forProject, setForProject] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const ballotId = getBallotId(ballot);
@@ -34,12 +21,7 @@ function ResultsExportForm({
 	}
 
 	return (
-		<Form
-			style={{ width: 300 }}
-			title="Export results for:"
-			onSubmit={handleSubmit}
-			className="p-3"
-		>
+		<Form style={{ width: 300 }} title="Export results for:" onSubmit={handleSubmit} className="p-3">
 			<Row className="mb-3">
 				<Col>Export results for:</Col>
 			</Row>
@@ -77,15 +59,21 @@ function ResultsExportForm({
 
 export function ResultsExport({ ballot }: { ballot?: Ballot }) {
 	const [show, setShow] = useState(false);
+
 	return (
-		<DropdownButton
-			variant="light"
-			title="Export"
-			show={show}
-			onToggle={() => setShow(!show)}
-			disabled={!ballot}
-		>
-			<ResultsExportForm ballot={ballot!} close={() => setShow(false)} />
-		</DropdownButton>
+		<Dropdown show={show} onToggle={() => setShow(!show)}>
+			<Dropdown.Toggle
+				variant="outline-secondary"
+				title="Export results"
+				aria-label="Export results"
+				disabled={!ballot}
+			>
+				<i className="bi-download me-1" />
+				<span className="button-label-responsive">{"Export"}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<ResultsExportForm ballot={ballot!} close={() => setShow(false)} />
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }

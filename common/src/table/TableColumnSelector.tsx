@@ -2,10 +2,7 @@ import { Dropdown, Form, Row, Col, ButtonGroup, Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import isEqual from "lodash.isequal";
 
-import type {
-	AppTableDataSelectors,
-	AppTableDataActions,
-} from "../store/appTableData";
+import type { AppTableDataSelectors, AppTableDataActions } from "../store/appTableData";
 import type { ColumnProperties, ChangeableColumnProperties } from "./AppTable";
 
 import "./TableColumnSelector.css";
@@ -17,14 +14,18 @@ export type ColumnSelectorProps = {
 	quickSelect?: Record<string, string[]>;
 };
 
-function QuickSelect({ quickSelect, shownColumns, setShownColumns }: { quickSelect: Record<string, string[]>; shownColumns: string[]; setShownColumns: (keys: string[]) => void }) {
+function QuickSelect({
+	quickSelect,
+	shownColumns,
+	setShownColumns
+}: {
+	quickSelect: Record<string, string[]>;
+	shownColumns: string[];
+	setShownColumns: (keys: string[]) => void;
+}) {
 	const entries = Object.entries(quickSelect);
 	return (
-		<Form.Group
-			as={Row}
-			controlId="quick-select"
-			className="align-items-center mb-2"
-		>
+		<Form.Group as={Row} controlId="quick-select" className="align-items-center mb-2">
 			<Form.Label as="span" column xs="auto">
 				Quick select:
 			</Form.Label>
@@ -34,6 +35,7 @@ function QuickSelect({ quickSelect, shownColumns, setShownColumns }: { quickSele
 						key={label}
 						variant="outline-secondary"
 						active={isEqual(shownColumns, value)}
+						aria-pressed={isEqual(shownColumns, value)}
 						onClick={() => setShownColumns(value)}
 					>
 						{label}
@@ -41,41 +43,31 @@ function QuickSelect({ quickSelect, shownColumns, setShownColumns }: { quickSele
 				))}
 			</ButtonGroup>
 		</Form.Group>
-	)
+	);
 }
 
-export function ColumnSelectorDropdown({
-	columns,
-	selectors,
-	actions,
-	quickSelect,
-}: ColumnSelectorProps) {
+export function ColumnSelectorDropdown({ columns, selectors, actions, quickSelect }: ColumnSelectorProps) {
 	const dispatch = useDispatch();
 
 	const tableConfig = useSelector(selectors.selectTableConfig)!;
 
 	const toggleTableFixed = () => dispatch(actions.toggleTableFixed());
-	const setTableColumnShown = (key: string, shown: boolean) =>
-		dispatch(actions.setTableColumnShown({ key, shown }));
+	const setTableColumnShown = (key: string, shown: boolean) => dispatch(actions.setTableColumnShown({ key, shown }));
 
 	/* Build an array of 'selectable' column config that includes a column label */
-	const selectableColumns: Array<
-		ChangeableColumnProperties & { key: string; label: React.ReactNode }
-	> = [];
-	for (const [key, config] of Object.entries<ChangeableColumnProperties>(
-		tableConfig.columns,
-	)) {
+	const selectableColumns: Array<ChangeableColumnProperties & { key: string; label: React.ReactNode }> = [];
+	for (const [key, config] of Object.entries<ChangeableColumnProperties>(tableConfig.columns)) {
 		if (!config.unselectable) {
 			const column = columns.find((c) => c.key === key);
 			selectableColumns.push({
 				key,
 				...config,
-				label: column && column.label ? column.label : key,
+				label: column && column.label ? column.label : key
 			});
 		}
 	}
 
-	const shownColumns = Object.keys(tableConfig.columns).filter(key => tableConfig.columns[key].shown);
+	const shownColumns = Object.keys(tableConfig.columns).filter((key) => tableConfig.columns[key].shown);
 	function setColumnsShown(keys: string[]) {
 		const shown: Record<string, boolean> = {};
 		for (const key of Object.keys(tableConfig.columns)) {
@@ -87,27 +79,20 @@ export function ColumnSelectorDropdown({
 	return (
 		<Dropdown.Menu>
 			<Form className="p-3" style={{ minWidth: 200 }}>
-				<Form.Group
-					as={Row}
-					controlId="fixed"
-					className="align-items-center mb-2"
-				>
+				<Form.Group as={Row} controlId="fixed" className="align-items-center mb-2">
 					<Form.Label column xs="auto">
 						Fixed width:
 					</Form.Label>
 					<Col className="d-flex justify-content-end">
-						<Form.Check
-							type="switch"
-							onChange={toggleTableFixed}
-							checked={tableConfig.fixed}
-						/>
+						<Form.Check type="switch" onChange={toggleTableFixed} checked={tableConfig.fixed} />
 					</Col>
 				</Form.Group>
 				{quickSelect && (
 					<QuickSelect
 						quickSelect={quickSelect}
 						shownColumns={shownColumns}
-						setShownColumns={setColumnsShown} />
+						setShownColumns={setColumnsShown}
+					/>
 				)}
 				<div className="column-list">
 					{selectableColumns.map((col) => (
@@ -117,9 +102,7 @@ export function ColumnSelectorDropdown({
 							active={col.shown}
 							id={"col-enable-" + col.key}
 							checked={col.shown}
-							onChange={() =>
-								setTableColumnShown(col.key, !col.shown)
-							}
+							onChange={() => setTableColumnShown(col.key, !col.shown)}
 							onClick={(e) => e.stopPropagation()}
 							label={col.label}
 						/>
@@ -131,10 +114,15 @@ export function ColumnSelectorDropdown({
 }
 
 const ColumnSelector = (props: React.ComponentProps<typeof ColumnSelectorDropdown>) => (
-	<Dropdown align="end" title="Configure table">
-		<Dropdown.Toggle split variant="outline-secondary">
+	<Dropdown align="end" title="Configure table" className="table-column-selector-dropdown">
+		<Dropdown.Toggle
+			split
+			variant="outline-secondary"
+			aria-label="Configure table columns"
+			title="Configure table columns"
+		>
 			<i className="bi-layout-three-columns me-1" />
-			<span className="me-1">{"Columns"}</span>
+			<span className="toggle-label me-1">{"Columns"}</span>
 		</Dropdown.Toggle>
 		<ColumnSelectorDropdown {...props} />
 	</Dropdown>

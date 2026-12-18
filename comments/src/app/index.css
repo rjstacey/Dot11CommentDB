@@ -91,6 +91,12 @@ main {
 	margin: 5px 5px;
 }
 
+@media (max-width: 639.98px) {
+	.button-label-responsive {
+		display: none;
+	}
+}
+
 .table-container {
 	flex: 1; /* remaining height */
 	width: 100%;

@@ -37,6 +37,7 @@ export function ResultsActions() {
 					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					disabled={!isOnline}
 					onClick={refresh}
 				/>

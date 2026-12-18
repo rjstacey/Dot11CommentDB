@@ -8,13 +8,18 @@ import type {
 	HeaderCellRendererProps,
 	CellRendererProps,
 	AppTableDataSelectors,
-	AppTableDataActions,
+	AppTableDataActions
 } from "./AppTable";
 
 import "../styles/index.css";
 import "./ControlColumn.css";
 
-type ControlHeaderCellProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> = HeaderCellRendererProps<S, T1, T2, Id> & {
+type ControlHeaderCellProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> = HeaderCellRendererProps<
+	S,
+	T1,
+	T2,
+	Id
+> & {
 	customSelectorElement?: React.ReactElement; //React.ReactNode;
 	showExpanded?: boolean;
 };
@@ -24,7 +29,7 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 	customSelectorElement,
 	showExpanded,
 	selectors,
-	actions,
+	actions
 }: ControlHeaderCellProps<S, T1, T2, Id>) {
 	const dispatch = useAppTableDispatch();
 
@@ -37,7 +42,7 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 		() =>
 			shownIds.length > 0 && // not if list is empty
 			shownIds.filter((id) => !selected.includes(id)).length === 0,
-		[shownIds, selected],
+		[shownIds, selected]
 	);
 
 	const isIndeterminate = !allSelected && selected.length > 0;
@@ -47,13 +52,11 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 			expanded &&
 			shownIds.length > 0 && // not if list is empty
 			shownIds.filter((id) => !expanded.includes(id)).length === 0,
-		[shownIds, expanded],
+		[shownIds, expanded]
 	);
 
-	const toggleSelect = () =>
-		dispatch(actions.setSelected(selected.length ? [] : shownIds));
-	const toggleExpand = () =>
-		dispatch(actions.setExpanded(expanded.length ? [] : shownIds));
+	const toggleSelect = () => dispatch(actions.setSelected(selected.length ? [] : shownIds));
+	const toggleExpand = () => dispatch(actions.setExpanded(expanded.length ? [] : shownIds));
 
 	if (!anchorEl) return null;
 
@@ -62,13 +65,7 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 			<div className="selector">
 				<FormCheck
 					id="control-column-selector"
-					title={
-						allSelected
-							? "Clear all"
-							: isIndeterminate
-								? "Clear selected"
-								: "Select all"
-					}
+					title={allSelected ? "Clear all" : isIndeterminate ? "Clear selected" : "Select all"}
 					checked={allSelected}
 					ref={(el: HTMLInputElement | null) => {
 						el && (el.indeterminate = isIndeterminate);
@@ -80,13 +77,13 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 						<Dropdown.Toggle
 							variant="light"
 							className="m-1 p-1 lh-1"
+							aria-label="Selection options"
+							title="Selection options"
 						/>
 						{show &&
 							createPortal(
-								<Dropdown.Menu className="p-2">
-									{customSelectorElement}
-								</Dropdown.Menu>,
-								anchorEl,
+								<Dropdown.Menu className="p-2">{customSelectorElement}</Dropdown.Menu>,
+								anchorEl
 							)}
 					</Dropdown>
 				)}
@@ -94,9 +91,10 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 			{showExpanded && (
 				<Button
 					variant="light"
-					className={`icon icon-double-caret-${allExpanded ? "down" : "right"
-						} m-0 p-0`}
-					title="Expand all"
+					className={`icon icon-double-caret-${allExpanded ? "down" : "right"} m-0 p-0`}
+					title={allExpanded ? "Collapse all rows" : "Expand all rows"}
+					aria-label={allExpanded ? "Collapse all rows" : "Expand all rows"}
+					aria-expanded={Boolean(allExpanded)}
 					onClick={toggleExpand}
 				/>
 			)}
@@ -105,11 +103,11 @@ function ControlHeaderCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>
 }
 
 const SelectExpandHeaderCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(
-	props: Omit<ControlHeaderCellProps<S, T1, T2, Id>, "showExpanded">,
+	props: Omit<ControlHeaderCellProps<S, T1, T2, Id>, "showExpanded">
 ) => <ControlHeaderCell showExpanded {...props} />;
-const SelectHeaderCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(props: ControlHeaderCellProps<S, T1, T2, Id>) => (
-	<ControlHeaderCell {...props} />
-);
+const SelectHeaderCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(
+	props: ControlHeaderCellProps<S, T1, T2, Id>
+) => <ControlHeaderCell {...props} />;
 
 type ControlCellProps<S, T1 extends {}, T2 extends T1, Id extends EntityId> = CellRendererProps<T2, Id> & {
 	showExpanded?: boolean;
@@ -121,7 +119,7 @@ function ControlCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	rowId,
 	showExpanded,
 	selectors,
-	actions,
+	actions
 }: ControlCellProps<S, T1, T2, Id>) {
 	const dispatch = useAppTableDispatch();
 
@@ -158,7 +156,9 @@ function ControlCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 				<Button
 					variant="light"
 					className={`icon icon-caret-${isExpanded ? "down" : "right"} m-0 p-0`}
-					title="Expand all"
+					title={isExpanded ? "Collapse row" : "Expand row"}
+					aria-label={`${isExpanded ? "Collapse" : "Expand"} row ${rowId}`}
+					aria-expanded={isExpanded}
 					onClick={toggleExpand}
 				/>
 			)}
@@ -166,14 +166,11 @@ function ControlCell<S, T1 extends {}, T2 extends T1, Id extends EntityId>({
 	);
 }
 
-const SelectExpandCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(props: Omit<ControlCellProps<S, T1, T2, Id>, "showExpanded">) => (
-	<ControlCell showExpanded {...props} />
+const SelectExpandCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(
+	props: Omit<ControlCellProps<S, T1, T2, Id>, "showExpanded">
+) => <ControlCell showExpanded {...props} />;
+const SelectCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(props: ControlCellProps<S, T1, T2, Id>) => (
+	<ControlCell {...props} />
 );
-const SelectCell = <S, T1 extends {}, T2 extends T1, Id extends EntityId>(props: ControlCellProps<S, T1, T2, Id>) => <ControlCell {...props} />;
 
-export {
-	SelectHeaderCell,
-	SelectExpandHeaderCell,
-	SelectCell,
-	SelectExpandCell,
-};
+export { SelectHeaderCell, SelectExpandHeaderCell, SelectCell, SelectExpandCell };

@@ -20,14 +20,18 @@ export function AccountDropdown({ className }: { className?: string }) {
 			<Dropdown.Toggle
 				variant="outline-secondary"
 				id="account-dropdown-toggle"
+				aria-label={`${user.Name} (${user.SAPIN})`}
+				title={`${user.Name} (${user.SAPIN})`}
 			>
-				{`${user.Name} (${user.SAPIN})`}
+				<span className="account-toggle-label">{`${user.Name} (${user.SAPIN})`}</span>
+				<i className="account-toggle-icon bi-person" aria-hidden="true" />
 			</Dropdown.Toggle>
 			<Dropdown.Menu align="end">
+				<Dropdown.ItemText className="account-entry">{`${user.Name} (${user.SAPIN})`}</Dropdown.ItemText>
+				<Dropdown.ItemText>{user.Email}</Dropdown.ItemText>
 				<Dropdown.ItemText>
 					{pkg.name}:&nbsp;{pkg.version}
 				</Dropdown.ItemText>
-				<Dropdown.ItemText>{user.Email}</Dropdown.ItemText>
 				<Dropdown.Divider />
 				<Dropdown.Item onClick={reload}>Clear and Reload</Dropdown.Item>
 				<Dropdown.Item onClick={loginAndReturn}>Sign Out</Dropdown.Item>

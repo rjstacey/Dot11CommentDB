@@ -1,4 +1,4 @@
-import { DropdownButton, Button } from "react-bootstrap";
+import { Dropdown, Button } from "react-bootstrap";
 import { useAlignmentSelect, type AlignmentFormat } from "../useAlignmentEdit";
 
 export type AlignmentOption = {
@@ -21,22 +21,32 @@ const options: AlignmentOption[] = [
 export function SelectAlignment({ disabled }: { disabled?: boolean }) {
 	const { value, onChange } = useAlignmentSelect();
 	return (
-		<DropdownButton title={<i className="bi-text-left" />} align="end" disabled={disabled}>
-			<div className="button-group">
-				{options.map((o, i) =>
-					o.value ? (
-						<Button
-							key={i}
-							className={value === o.value ? "active" : undefined}
-							onClick={() => onChange(o.value!)}
-						>
-							<i className={o.icon} />
-						</Button>
-					) : (
-						<div className="vertical-divider" key={i} />
-					)
-				)}
-			</div>
-		</DropdownButton>
+		<Dropdown align="end">
+			<Dropdown.Toggle disabled={disabled} aria-label="Text alignment" title="Text alignment">
+				<i className="bi-text-left" aria-hidden="true" />
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<div className="button-group">
+					{options.map((o, i) =>
+						o.value ? (
+							<Button
+								key={i}
+								className={value === o.value ? "active" : undefined}
+								onClick={() => onChange(o.value!)}
+								aria-label={o.label}
+								title={o.label}
+								aria-pressed={
+									o.value === "indent" || o.value === "outdent" ? undefined : value === o.value
+								}
+							>
+								<i className={o.icon} />
+							</Button>
+						) : (
+							<div className="vertical-divider" key={i} />
+						)
+					)}
+				</div>
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }

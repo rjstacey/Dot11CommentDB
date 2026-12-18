@@ -1,0 +1,11 @@
+.split-panel-button {
+	.toggle-label {
+		display: inline-block;
+	}
+
+	@media (max-width: 639.98px) {
+		& .toggle-label {
+			display: none;
+		}
+	}
+}

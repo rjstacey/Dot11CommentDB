@@ -68,7 +68,8 @@ function CommentsCopy() {
 		<Button
 			variant="outline-secondary"
 			className="bi-copy"
-			title="Copy to clipboard"
+			title="Copy selected comments to clipboard"
+			aria-label="Copy selected comments to clipboard"
 			disabled={selected.length === 0}
 			onClick={() => setClipboard(selected, entities)}
 		/>

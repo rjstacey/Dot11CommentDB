@@ -247,6 +247,9 @@ function FloatingLinkEditor({
 						}}
 					/>
 					<button
+						type="button"
+						aria-label="Cancel editing link"
+						title="Cancel editing link"
 						tabIndex={0}
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => {
@@ -255,7 +258,14 @@ function FloatingLinkEditor({
 					>
 						<i className="bi-x-circle" />
 					</button>
-					<button tabIndex={0} onMouseDown={(event) => event.preventDefault()} onClick={handleLinkSubmission}>
+					<button
+						type="button"
+						aria-label="Save link"
+						title="Save link"
+						tabIndex={0}
+						onMouseDown={(event) => event.preventDefault()}
+						onClick={handleLinkSubmission}
+					>
 						<i className="bi-check-circle" />
 					</button>
 				</>
@@ -265,6 +275,9 @@ function FloatingLinkEditor({
 						{linkUrl}
 					</a>
 					<button
+						type="button"
+						aria-label="Edit link"
+						title="Edit link"
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => {
 							setEditedLinkUrl(linkUrl);
@@ -274,6 +287,9 @@ function FloatingLinkEditor({
 						<i className="bi-pencil" />
 					</button>
 					<button
+						type="button"
+						aria-label="Remove link"
+						title="Remove link"
 						tabIndex={0}
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => {
