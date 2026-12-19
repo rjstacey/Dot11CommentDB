@@ -1,3 +1,24 @@
+.reports-layout .reports-navigation-select {
+	display: none;
+}
+
+@media (max-width: 1000px) {
+	.reports-layout {
+		flex-direction: column;
+	}
+
+	.reports-layout .reports-desktop-nav {
+		display: none;
+	}
+
+	.reports-layout .reports-navigation-select {
+		display: block;
+		align-self: flex-start;
+		width: min(100%, 28rem);
+		margin: 0.5rem 0;
+	}
+}
+
 .reports-table {
 	display: grid;
 	border-spacing: 1px;
