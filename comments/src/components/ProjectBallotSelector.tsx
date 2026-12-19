@@ -15,7 +15,7 @@ import {
 	GroupProject,
 	selectCurrentGroupProject,
 	selectChooseFromActiveGroups,
-	setChooseFromActiveGroups,
+	setChooseFromActiveGroups
 } from "@/store/ballots";
 import { selectIsOnline } from "@/store/offline";
 
@@ -24,15 +24,10 @@ import "./ProjectBallotSelector.css";
 function ActiveGroupsCheck() {
 	const dispatch = useAppDispatch();
 	const activeOnly = useAppSelector(selectChooseFromActiveGroups);
-	const toggleActiveOnly = () =>
-		dispatch(setChooseFromActiveGroups(!activeOnly));
+	const toggleActiveOnly = () => dispatch(setChooseFromActiveGroups(!activeOnly));
 	return (
 		<div onClick={(e) => e.stopPropagation()} className="p-2">
-			<FormCheck
-				checked={activeOnly}
-				onChange={toggleActiveOnly}
-				label="Active groups"
-			/>
+			<FormCheck checked={activeOnly} onChange={toggleActiveOnly} label="Active groups" />
 		</div>
 	);
 }
@@ -51,13 +46,9 @@ function ProjectSelect({
 	id?: string;
 }) {
 	const options = useAppSelector(selectGroupProjectOptions);
-	const values = options.filter(
-		(o) => value.groupId === o.groupId && value.project === o.project,
-	);
+	const values = options.filter((o) => value.groupId === o.groupId && value.project === o.project);
 	const handleChange = (values: typeof options) =>
-		onChange(
-			values.length > 0 ? values[0] : { groupId: null, project: null },
-		);
+		onChange(values.length > 0 ? values[0] : { groupId: null, project: null });
 
 	return (
 		<Select
@@ -87,8 +78,7 @@ function BallotSelect({
 }) {
 	const options = useAppSelector(selectBallotOptions);
 	const values = options.filter((o) => o.value === value);
-	const handleChange = (values: typeof options) =>
-		onChange(values.length > 0 ? values[0].value : 0);
+	const handleChange = (values: typeof options) => onChange(values.length > 0 ? values[0].value : 0);
 
 	return (
 		<Select
@@ -111,16 +101,10 @@ function BallotSelector({ readOnly }: { readOnly?: boolean }) {
 	if (!isOnline) readOnly = true;
 
 	const { ballotId } = useParams();
-	const ballot = useAppSelector((state) =>
-		ballotId ? selectBallotByBallotID(state, ballotId) : undefined,
-	);
+	const ballot = useAppSelector((state) => (ballotId ? selectBallotByBallotID(state, ballotId) : undefined));
 	const ballot_id = ballot?.id || null;
 	let groupProject = useAppSelector(selectCurrentGroupProject);
-	if (
-		ballot &&
-		(groupProject.groupId !== ballot.groupId ||
-			groupProject.project !== ballot.Project)
-	)
+	if (ballot && (groupProject.groupId !== ballot.groupId || groupProject.project !== ballot.Project))
 		groupProject = { groupId: ballot.groupId, project: ballot.Project };
 
 	const { loading, valid } = useAppSelector(selectBallotsState);
@@ -144,7 +128,9 @@ function BallotSelector({ readOnly }: { readOnly?: boolean }) {
 	return (
 		<div className="project-ballot-selector">
 			<div className="selector">
-				<label htmlFor="project-select">Project:</label>
+				<label htmlFor="project-select" className="button-label-responsive">
+					Project:
+				</label>
 				<ProjectSelect
 					id="project-select"
 					style={{ minWidth: 200 }}
@@ -155,7 +141,9 @@ function BallotSelector({ readOnly }: { readOnly?: boolean }) {
 				/>
 			</div>
 			<div className="selector">
-				<label htmlFor="ballot-select">Ballot:</label>
+				<label htmlFor="ballot-select" className="button-label-responsive">
+					Ballot:
+				</label>
 				<BallotSelect
 					id="ballot-select"
 					style={{ minWidth: 200 }}

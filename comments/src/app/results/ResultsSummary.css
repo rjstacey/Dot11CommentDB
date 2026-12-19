@@ -9,15 +9,12 @@
 	padding: 10px;
 }
 
-.results-summary-pass,
-.results-summary-fail {
-	padding: 0.25rem;
-}
+.dropdown-toggle {
+	&.results-summary-pass {
+		background-color: #d3ecd3;
+	}
 
-.results-summary-pass {
-	background-color: #d3ecd3;
-}
-
-.results-summary-fail {
-	background-color: #f3c0c0;
+	&.results-summary-fail {
+		background-color: #f3c0c0;
+	}
 }

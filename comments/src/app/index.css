@@ -91,7 +91,7 @@ main {
 	margin: 5px 5px;
 }
 
-@media (max-width: 639.98px) {
+@media (max-width: 900px) {
 	.button-label-responsive {
 		display: none;
 	}

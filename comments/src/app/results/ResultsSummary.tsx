@@ -321,9 +321,14 @@ export function ResultsSummary() {
 
 	return (
 		<Dropdown align="end">
-			<Dropdown.Toggle variant="outline-secondary" title="Results summary" aria-label={label}>
+			<Dropdown.Toggle
+				variant="outline-secondary"
+				title="Results summary"
+				aria-label={label}
+				className={overallPass(ballot) ? "results-summary-pass" : "results-summary-fail"}
+			>
 				<span className="button-label-responsive">Summary: </span>
-				<span className={overallPass(ballot) ? "results-summary-pass" : "results-summary-fail"}>{summary}</span>
+				<span>{summary}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
 				<LongSummary ballots={ballots} />

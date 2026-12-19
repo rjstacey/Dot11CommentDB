@@ -26,11 +26,11 @@ export function ResultsActions() {
 			<div className="d-flex align-items-center gap-2">
 				<ProjectBallotSelector />
 			</div>
-			<div className="d-flex justify-content-end gap-2">
+			<div className="d-flex align-items-center gap-2">
 				<TableColumnSelector columns={tableColumns} selectors={resultsSelectors} actions={resultsActions} />
 				<SplitPanelButton selectors={resultsSelectors} actions={resultsActions} />
 			</div>
-			<div className="d-flex justify-content-end gap-2">
+			<div className="d-flex justify-content-end align-items-center gap-2">
 				<ResultsSummary />
 				<ResultsExport ballot={resultsBallot} />
 				<Button

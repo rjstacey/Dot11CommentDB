@@ -3,7 +3,7 @@
 		display: inline-block;
 	}
 
-	@media (max-width: 639.98px) {
+	@media (max-width: 900px) {
 		& .toggle-label {
 			display: none;
 		}

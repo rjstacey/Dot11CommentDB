@@ -25,7 +25,7 @@ export function CommentsActions() {
 	if (!panels.includes("list")) return null;
 
 	return (
-		<div className="d-flex w-100 justify-content-between align-items-center">
+		<div className="d-flex w-100 justify-content-between align-items-center gap-2">
 			<ProjectBallotSelector />
 
 			<div className="d-flex align-items-center gap-2">
