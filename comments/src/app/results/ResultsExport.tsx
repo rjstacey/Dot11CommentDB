@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { Button, Form, Row, Col, Spinner, Dropdown } from "react-bootstrap";
 
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { exportResults } from "@/store/results";
-import { getBallotId, Ballot } from "@/store/ballots";
+import { getBallotId, Ballot, selectCurrentBallotSeries } from "@/store/ballots";
 
-function ResultsExportForm({ ballot, close }: { ballot: Ballot; close: () => void }) {
-	const [forProject, setForProject] = useState(false);
+function ResultsExportForm({ ballots, close }: { ballots: Ballot[]; close: () => void }) {
+	const [forSeries, setForSeries] = useState(false);
 	const [busy, setBusy] = useState(false);
-	const ballotId = getBallotId(ballot);
+	const ballot = ballots[ballots.length - 1];
+	const ballotLabel = "Ballot " + getBallotId(ballot);
+	const ballotSeriesLabel = "Ballot series " + ballots.map(getBallotId).join(", ");
 
 	const dispatch = useAppDispatch();
 
 	async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
 		setBusy(true);
-		await dispatch(exportResults(ballot.id, forProject));
+		await dispatch(exportResults(ballot.id, forSeries));
 		setBusy(false);
 		close();
 	}
@@ -30,18 +32,16 @@ function ResultsExportForm({ ballot, close }: { ballot: Ballot; close: () => voi
 					<Form.Check
 						id="for-ballot"
 						type="radio"
-						title={ballotId}
-						checked={!forProject}
-						onChange={() => setForProject(!forProject)}
-						label={"Ballot " + ballotId}
+						checked={!forSeries}
+						onChange={() => setForSeries(!forSeries)}
+						label={ballotLabel}
 					/>
 					<Form.Check
 						id="for-ballot-series"
 						type="radio"
-						title={ballot.Project}
-						checked={forProject}
-						onChange={() => setForProject(!forProject)}
-						label={"Ballot series " + ballot.Project}
+						checked={forSeries}
+						onChange={() => setForSeries(!forSeries)}
+						label={ballotSeriesLabel}
 					/>
 				</Col>
 			</Row>
@@ -59,6 +59,7 @@ function ResultsExportForm({ ballot, close }: { ballot: Ballot; close: () => voi
 
 export function ResultsExport({ ballot }: { ballot?: Ballot }) {
 	const [show, setShow] = useState(false);
+	const ballots = useAppSelector(selectCurrentBallotSeries);
 
 	return (
 		<Dropdown show={show} onToggle={() => setShow(!show)}>
@@ -66,13 +67,13 @@ export function ResultsExport({ ballot }: { ballot?: Ballot }) {
 				variant="outline-secondary"
 				title="Export results"
 				aria-label="Export results"
-				disabled={!ballot}
+				disabled={ballots.length === 0}
 			>
 				<i className="bi-download me-1" />
 				<span className="button-label-responsive">{"Export"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
-				<ResultsExportForm ballot={ballot!} close={() => setShow(false)} />
+				{ballots.length > 0 && <ResultsExportForm ballots={ballots} close={() => setShow(false)} />}
 			</Dropdown.Menu>
 		</Dropdown>
 	);
