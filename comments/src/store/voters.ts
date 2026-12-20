@@ -76,8 +76,8 @@ export default slice;
 /* Slice actions */
 export const votersActions = slice.actions;
 
-const { getSuccess, getFailure, removeMany, setMany, setSelected } = slice.actions;
-export { setSelected };
+const { getSuccess, getFailure, removeMany, setMany, setSelected, setUiProperties } = slice.actions;
+export { setSelected, setUiProperties };
 
 // Overload getPending() with one that sets ballot_id
 const getPending = createAction<{ ballot_id: number }>(dataSet + "/getPending");
@@ -93,6 +93,7 @@ const selectVotersAge = (state: RootState) => {
 export const selectVotersBallot_id = (state: RootState) => selectVotersState(state).ballot_id;
 
 export const votersSelectors = getAppTableDataSelectors(selectVotersState);
+export const { selectUiProperties } = votersSelectors;
 
 /* Thunk actions */
 const baseUrl = "/api/voters";

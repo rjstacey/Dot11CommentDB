@@ -1,11 +1,34 @@
 .split-panel-button {
+	.split-panel-compact-icon {
+		display: none;
+	}
+
 	.toggle-label {
 		display: inline-block;
 	}
 
-	@media (max-width: 900px) {
+	@media (width < 1000px) {
+		& .split-panel-wide-icon {
+			display: none;
+		}
+
+		& .split-panel-compact-icon {
+			display: inline-block;
+		}
+
 		& .toggle-label {
 			display: none;
 		}
+	}
+}
+
+@media (width < 1000px) {
+	.split-panel-main,
+	.split-panel-resizer {
+		display: none;
+	}
+
+	.split-panel-detail {
+		flex: 1 1 100% !important;
 	}
 }

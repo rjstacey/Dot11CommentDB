@@ -12,21 +12,9 @@ import {
 } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import {
-	selectGroupEntities,
-	selectTopLevelGroupByName,
-	AccessLevel,
-	Group
-} from "./groups";
+import { selectGroupEntities, selectTopLevelGroupByName, AccessLevel, Group } from "./groups";
 
-import {
-	Ballot,
-	ballotsSchema,
-	BallotUpdate,
-	BallotChange,
-	BallotCreate,
-	BallotType
-} from "@802tools/schemas/ballots";
+import { Ballot, ballotsSchema, BallotUpdate, BallotChange, BallotCreate, BallotType } from "@802tools/schemas/ballots";
 
 export type { Ballot, BallotUpdate, BallotChange, BallotCreate };
 export { AccessLevel, BallotType };
@@ -42,15 +30,12 @@ export const BallotTypeLabels: Record<BallotType, string> = {
 	[BallotType.SA]: "SA"
 };
 
-export const BallotTypeOptions = Object.entries(BallotTypeLabels).map(
-	([key, value]) => ({
-		value: Number(key),
-		label: value
-	})
-);
+export const BallotTypeOptions = Object.entries(BallotTypeLabels).map(([key, value]) => ({
+	value: Number(key),
+	label: value
+}));
 
-export const renderBallotType = (type: BallotType) =>
-	BallotTypeLabels[type] || "Unknown";
+export const renderBallotType = (type: BallotType) => BallotTypeLabels[type] || "Unknown";
 
 export const fields = {
 	GroupName: { label: "Group" },
@@ -63,7 +48,7 @@ export const fields = {
 		dataRenderer: renderBallotType
 	},
 	number: { label: "Number", type: FieldType.NUMERIC },
-	BallotID: {	label: "ID"	},
+	BallotID: { label: "ID" },
 	stage: { label: "Stage", dataRenderer: getStage, type: FieldType.NUMERIC },
 	IsComplete: { label: "Final", type: FieldType.NUMERIC },
 	Document: { label: "Document" },
@@ -76,29 +61,25 @@ export const fields = {
 	PrevBallotID: { label: "Prev ballot" }
 };
 
-export function getStage (ballot: Ballot) {
+export function getStage(ballot: Ballot) {
 	return ballot.stage === 0 ? "Initial" : `Recirc ${ballot.stage}`;
 }
 
-export function getBallotId (ballot: Ballot) {
+export function getBallotId(ballot: Ballot) {
 	if (ballot.Type === BallotType.CC) {
 		return "CC" + (ballot.number || "(Blank)");
 	} else if (ballot.Type === BallotType.WG) {
 		return "LB" + (ballot.number || "(Blank)");
 	} else if (ballot.Type === BallotType.SA) {
-		return (
-			ballot.Project + "-" +
-			(ballot.stage === 0 ? "I" : "R" + ballot.stage)
-		);
+		return ballot.Project + "-" + (ballot.stage === 0 ? "I" : "R" + ballot.stage);
 	}
 
 	return ballot.id.toString();
 }
 
-export const getEncodedBallotId = (ballot: Ballot) =>
-	encodeURIComponent(getBallotId(ballot));
+export const getEncodedBallotId = (ballot: Ballot) => encodeURIComponent(getBallotId(ballot));
 
-export function getField (entity: SyncedBallot, dataKey: string) {
+export function getField(entity: SyncedBallot, dataKey: string) {
 	if (dataKey === "Stage") {
 		if (entity.Type === BallotType.SA || entity.Type === BallotType.WG) {
 			return entity.stage === 0 ? "Initial" : `Recirc ${entity.stage}`;
@@ -136,8 +117,7 @@ const initialState: ExtraState = {
 };
 
 const sortComparer = (b1: Ballot, b2: Ballot) => {
-	if (b1.Project === b2.Project)
-		return (b1.Start || "").localeCompare(b2.Start || "");
+	if (b1.Project === b2.Project) return (b1.Start || "").localeCompare(b2.Start || "");
 	return (b1.Project || "").localeCompare(b2.Project || "");
 };
 const dataSet = "ballots";
@@ -147,13 +127,13 @@ const slice = createAppTableDataSlice({
 	sortComparer,
 	initialState,
 	reducers: {
-		setCurrentGroupProject (state, action: PayloadAction<GroupProject>) {
+		setCurrentGroupProject(state, action: PayloadAction<GroupProject>) {
 			const { groupId, project } = action.payload;
 			state.currentBallot_id = null;
 			state.currentGroupProject.groupId = groupId;
 			state.currentGroupProject.project = project;
 		},
-		setCurrentBallot_id (state, action: PayloadAction<number | null>) {
+		setCurrentBallot_id(state, action: PayloadAction<number | null>) {
 			const id = action.payload;
 			const { entities } = state;
 			const ballot = id ? entities[id] : undefined;
@@ -163,7 +143,7 @@ const slice = createAppTableDataSlice({
 			state.currentGroupProject.groupId = groupId;
 			state.currentGroupProject.project = project;
 		},
-		setChooseFromActiveGroups (state, action: PayloadAction<boolean>) {
+		setChooseFromActiveGroups(state, action: PayloadAction<boolean>) {
 			state.chooseFromActiveGroups = action.payload;
 		}
 	},
@@ -183,7 +163,7 @@ const slice = createAppTableDataSlice({
 			)
 			.addMatcher(
 				(action: Action) => action.type === dataSet + "/getSuccess",
-				state => {
+				(state) => {
 					state.lastLoad = new Date().toISOString();
 					const { entities, currentBallot_id: id } = state;
 					const ballot = id ? entities[id] : undefined;
@@ -196,7 +176,7 @@ const slice = createAppTableDataSlice({
 			)
 			.addMatcher(
 				(action: Action) => action.type === clearBallots.toString(),
-				state => {
+				(state) => {
 					dataAdapter.removeAll(state);
 					state.valid = false;
 					state.lastLoad = null;
@@ -235,34 +215,26 @@ export { setUiProperties, setSelectedBallots, setChooseFromActiveGroups };
 
 /* Selectors */
 export const selectBallotsState = (state: RootState) => state[dataSet];
-const selectBallotsGroupName = (state: RootState) =>
-	selectBallotsState(state).groupName;
+const selectBallotsGroupName = (state: RootState) => selectBallotsState(state).groupName;
 const selectBallotsAge = (state: RootState) => {
 	const lastLoad = selectBallotsState(state).lastLoad;
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectBallotIds = (state: RootState) =>
-	selectBallotsState(state).ids;
-export const selectBallotEntities = (state: RootState) =>
-	selectBallotsState(state).entities;
-export const selectCurrentBallot_id = (state: RootState) =>
-	selectBallotsState(state).currentBallot_id;
-export const selectCurrentGroupProject = (state: RootState) =>
-	selectBallotsState(state).currentGroupProject;
+export const selectBallotIds = (state: RootState) => selectBallotsState(state).ids;
+export const selectBallotEntities = (state: RootState) => selectBallotsState(state).entities;
+export const selectCurrentBallot_id = (state: RootState) => selectBallotsState(state).currentBallot_id;
+export const selectCurrentGroupProject = (state: RootState) => selectBallotsState(state).currentGroupProject;
 export const selectCurrentBallotID = (state: RootState) => {
 	const { currentBallot_id, entities } = selectBallotsState(state);
 	if (currentBallot_id === null) return;
 	const ballot = entities[currentBallot_id]!;
 	return ballot ? getBallotId(ballot) : undefined;
 };
-export const selectChooseFromActiveGroups = (state: RootState) =>
-	selectBallotsState(state).chooseFromActiveGroups;
+export const selectChooseFromActiveGroups = (state: RootState) => selectBallotsState(state).chooseFromActiveGroups;
 
-export const selectBallots = createSelector(
-	selectBallotIds,
-	selectBallotEntities,
-	(ids, entities) => ids.map(id => entities[id]!)
+export const selectBallots = createSelector(selectBallotIds, selectBallotEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!)
 );
 
 export const selectBallotByBallotID = (state: RootState, ballotId: string) => {
@@ -270,30 +242,23 @@ export const selectBallotByBallotID = (state: RootState, ballotId: string) => {
 	let m = ballotId.match(/(CC|LB)(\d+)/);
 	if (m) {
 		const label = m[1];
-		const entry = Object.entries(BallotTypeLabels).find(
-			([, value]) => value === label
-		);
+		const entry = Object.entries(BallotTypeLabels).find(([, value]) => value === label);
 		if (!entry) return;
 		const type = Number(entry[0]);
 		const n = Number(m[2]);
-		return ballots.find(b => b.Type === type && b.number === n);
+		return ballots.find((b) => b.Type === type && b.number === n);
 	}
 	m = ballotId.match(/(.+)-(I|R)(\d*)/);
 	if (m) {
 		const project = m[1];
 		let stage = 0;
 		if (m[2] === "R") stage = Number(m[3]);
-		return ballots.find(
-			b =>
-				b.Type === BallotType.SA &&
-				b.Project === project &&
-				b.stage === stage
-		);
+		return ballots.find((b) => b.Type === BallotType.SA && b.Project === project && b.stage === stage);
 	}
 	m = ballotId.match(/\d+/);
 	if (m) {
 		const id = Number(m[0]);
-		return ballots.find(b => b.id === id);
+		return ballots.find((b) => b.id === id);
 	}
 };
 
@@ -304,7 +269,7 @@ const selectSyncedBallotEntities = createSelector(
 	selectGroupEntities,
 	(ids, entities, groupEntities) => {
 		const syncedEntities: Record<EntityId, SyncedBallot> = {};
-		ids.forEach(id => {
+		ids.forEach((id) => {
 			const ballot = entities[id]!;
 			const entity = {
 				...ballot,
@@ -336,10 +301,7 @@ export type GroupProjectOption = GroupProject & {
 	label: string;
 };
 
-function renderGroupName(
-	group: Group,
-	entities: ReturnType<typeof selectGroupEntities>,
-) {
+function renderGroupName(group: Group, entities: ReturnType<typeof selectGroupEntities>) {
 	let label: string;
 	if (group.type === "wg") {
 		label = group.name;
@@ -369,14 +331,7 @@ export const selectGroupProjectOptions = createSelector(
 			const group = groupEntities[ballot.groupId];
 			if (group) {
 				if (chooseFromActiveGroups && !group.status) continue;
-				if (
-					options.find(
-						o =>
-							o.groupId === ballot.groupId &&
-							o.project === ballot.Project
-					)
-				)
-					continue;
+				if (options.find((o) => o.groupId === ballot.groupId && o.project === ballot.Project)) continue;
 				const label = renderGroupName(group, groupEntities) + " / " + ballot.Project;
 				options.push({
 					groupId: ballot.groupId,
@@ -395,12 +350,12 @@ export const selectBallotOptions = createSelector(
 	selectBallotEntities,
 	selectCurrentGroupProject,
 	(ids, entities, groupProject) => {
-		let ballots = ids.map(id => entities[id]!);
+		let ballots = ids.map((id) => entities[id]!);
 		if (groupProject.groupId || groupProject.project) {
-			ballots = ballots.filter(b => b.groupId === groupProject.groupId && b.Project === groupProject.project)
+			ballots = ballots.filter((b) => b.groupId === groupProject.groupId && b.Project === groupProject.project);
 		}
-		return ballots.map(b => {
-			let label = b.Type === BallotType.SA ? `SA ${getStage(b)}`: getBallotId(b);
+		return ballots.map((b) => {
+			let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotId(b);
 			label += ` on ${b.Project}/${b.Document}`;
 			return { value: b.id, label };
 		});
@@ -412,12 +367,11 @@ export const selectBallotSeries = createSelector(
 	selectBallotIds,
 	selectBallotEntities,
 	(ballot_id, ids, entities) => {
-		function getBallotSeries (ballot: Ballot): Ballot[] {
+		function getBallotSeries(ballot: Ballot): Ballot[] {
 			const ballotSeries = [ballot];
 			for (const id of ids) {
 				const ballotNext = entities[id]!;
-				if (ballotNext.prev_id === ballot.id)
-					return ballotSeries.concat(getBallotSeries(ballotNext));
+				if (ballotNext.prev_id === ballot.id) return ballotSeries.concat(getBallotSeries(ballotNext));
 			}
 			return ballotSeries;
 		}
@@ -429,13 +383,11 @@ export const selectBallotSeries = createSelector(
 export const selectBallotSeriesId = (state: RootState, ballot: Ballot) => {
 	const entities = selectBallotEntities(state);
 	let ballotInitial: Ballot = ballot;
-	while (ballotInitial.prev_id && entities[ballotInitial.prev_id])
-		ballotInitial = entities[ballotInitial.prev_id]!;
+	while (ballotInitial.prev_id && entities[ballotInitial.prev_id]) ballotInitial = entities[ballotInitial.prev_id]!;
 	return ballotInitial.id;
 };
 
-export const selectBallot = (state: RootState, ballot_id: number) =>
-	selectSyncedBallotEntities(state)[ballot_id];
+export const selectBallot = (state: RootState, ballot_id: number) => selectSyncedBallotEntities(state)[ballot_id];
 
 export const selectCurrentBallot = (state: RootState) => {
 	const { entities, currentBallot_id } = selectBallotsState(state);
@@ -447,9 +399,7 @@ export const selectCurrentBallotSeries = createSelector(
 	selectCurrentBallot_id,
 	(entities, currentBallot_id) => {
 		const ballots: Ballot[] = [];
-		let ballot: Ballot | undefined = currentBallot_id
-			? entities[currentBallot_id]
-			: undefined;
+		let ballot: Ballot | undefined = currentBallot_id ? entities[currentBallot_id] : undefined;
 		while (ballot) {
 			ballots.unshift(ballot);
 			ballot = ballot.prev_id ? entities[ballot.prev_id] : undefined;
@@ -462,12 +412,13 @@ export const ballotsSelectors = getAppTableDataSelectors(selectBallotsState, {
 	selectEntities: selectSyncedBallotEntities,
 	getField
 });
+export const { selectUiProperties } = ballotsSelectors;
 
 /* Thunk actions */
 export const updateBallotsLocal =
 	(ballots: ({ id: number } & Partial<Omit<Ballot, "id">>)[]): AppThunk =>
-	async dispatch => {
-		const updates = ballots.map(ballot => {
+	async (dispatch) => {
+		const updates = ballots.map((ballot) => {
 			const { id, ...changes } = ballot;
 			return { id, changes };
 		});
@@ -488,22 +439,10 @@ export const setCurrentGroupProject =
 
 		// Find newest ballot for this project
 		const ballots = selectBallots(getState())
-			.filter(
-				b =>
-					b.groupId === groupProject.groupId &&
-					b.Project === groupProject.project
-			)
-			.sort(
-				(b1, b2) =>
-					new Date(b1.End || "").valueOf() -
-					new Date(b2.End || "").valueOf()
-			);
+			.filter((b) => b.groupId === groupProject.groupId && b.Project === groupProject.project)
+			.sort((b1, b2) => new Date(b1.End || "").valueOf() - new Date(b2.End || "").valueOf());
 		const ballot = ballots[ballots.length - 1];
-		dispatch(
-			ballot
-				? setCurrentBallotIdLocal(ballot.id)
-				: setCurrentGroupProjectLocal(groupProject)
-		);
+		dispatch(ballot ? setCurrentBallotIdLocal(ballot.id) : setCurrentGroupProjectLocal(groupProject));
 		return ballot;
 	};
 
@@ -584,8 +523,7 @@ export const addBallot =
 		try {
 			const response = await fetcher.post(url, [ballot]);
 			ballots = ballotsSchema.parse(response);
-			if (ballots.length !== 1)
-				throw new TypeError("Unexpected response");
+			if (ballots.length !== 1) throw new TypeError("Unexpected response");
 		} catch (error) {
 			dispatch(setError("Unable to add ballot", error));
 			return;
@@ -601,8 +539,7 @@ export const openDraft =
 		let src = ballot.DocLink;
 		if (!src) return undefined;
 		const fileName = decodeURI(src.match(/[^\\/]+$/)?.[0] || "");
-		if (!fileName)
-			throw new Error("Can't get filename from ballot DocLink");
+		if (!fileName) throw new Error("Can't get filename from ballot DocLink");
 
 		const opfsRoot = await navigator.storage.getDirectory();
 		let opfsFile: FileSystemFileHandle;
@@ -616,10 +553,7 @@ export const openDraft =
 		} catch {
 			// File does not exist. See if we can create one.
 			opfsFile = await opfsRoot.getFileHandle(fileName, { create: true });
-			const path = src.replace(
-				"https://grouper.ieee.org/groups/802/11/",
-				""
-			);
+			const path = src.replace("https://grouper.ieee.org/groups/802/11/", "");
 			const groupName = selectBallotsGroupName(getState());
 			src = `/api/${groupName}/grouper?path=${path}`;
 
@@ -629,10 +563,7 @@ export const openDraft =
 				}
 			});
 
-			if (!response.ok)
-				throw new Error(
-					`Failed to fetch draft: ${response.statusText}`
-				);
+			if (!response.ok) throw new Error(`Failed to fetch draft: ${response.statusText}`);
 			const writable = await opfsFile.createWritable();
 			await response.body?.pipeTo(writable);
 			file = await opfsFile.getFile();
@@ -640,8 +571,7 @@ export const openDraft =
 		return file;
 	};
 
-export const openCurrentDraft =
-	(): AppThunk<File | undefined> => async (dispatch, getState) => {
-		const ballot = selectCurrentBallot(getState());
-		return ballot ? dispatch(openDraft(ballot)) : undefined;
-	};
+export const openCurrentDraft = (): AppThunk<File | undefined> => async (dispatch, getState) => {
+	const ballot = selectCurrentBallot(getState());
+	return ballot ? dispatch(openDraft(ballot)) : undefined;
+};

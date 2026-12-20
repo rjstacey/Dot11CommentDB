@@ -1,9 +1,11 @@
 import { Spinner, Button } from "react-bootstrap";
-import { SplitPanelButton, TableColumnSelector } from "@802tools/common";
+import { TableColumnSelector } from "@802tools/common";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
 import { loadMoreEpolls, selectEpollsState, epollsSelectors, epollsActions } from "@/store/epolls";
+import { useEpollsLayout } from "@/hooks/epollsLayout";
 
+import { ShowDetailButton } from "@/components/ShowDetailButton";
 import { BallotsSubmenu } from "../ballots/submenu";
 import { tableColumns } from "./tableColumns";
 import { refresh } from "./loader";
@@ -12,6 +14,7 @@ export function EpollsActions() {
 	const dispatch = useAppDispatch();
 	const { loading } = useAppSelector(selectEpollsState);
 	const isOnline = useAppSelector(selectIsOnline);
+	const { isNarrow, showDetail, toggleShowDetail } = useEpollsLayout();
 
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
@@ -21,7 +24,7 @@ export function EpollsActions() {
 			</div>
 			<div className="d-flex align-items-center gap-2">
 				<TableColumnSelector columns={tableColumns} selectors={epollsSelectors} actions={epollsActions} />
-				<SplitPanelButton selectors={epollsSelectors} actions={epollsActions} />
+				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</div>
 			<div className="d-flex justify-content-end gap-2">
 				<Button

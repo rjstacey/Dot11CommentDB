@@ -1,20 +1,20 @@
-import { AppTable, ShowFilters, SplitPanel, Panel } from "@802tools/common";
+import { AppTable, ShowFilters } from "@802tools/common";
+import { Panels, Panel } from "@/components/panels";
 import { fields, votersSelectors, votersActions } from "@/store/voters";
+import { useVotersLayout } from "@/hooks/votersLayout";
 
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
 import { VotersDetail } from "./detail";
 
 export function VotersMain() {
+	const { panels, widths, setWidths } = useVotersLayout();
+
 	return (
 		<>
-			<ShowFilters
-				fields={fields}
-				selectors={votersSelectors}
-				actions={votersActions}
-			/>
+			<ShowFilters fields={fields} selectors={votersSelectors} actions={votersActions} />
 
-			<SplitPanel selectors={votersSelectors} actions={votersActions}>
-				<Panel>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						columns={tableColumns}
 						estimatedRowHeight={36}
@@ -23,10 +23,10 @@ export function VotersMain() {
 						defaultTablesConfig={defaultTablesConfig}
 					/>
 				</Panel>
-				<Panel className="details-panel">
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 					<VotersDetail />
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</>
 	);
 }

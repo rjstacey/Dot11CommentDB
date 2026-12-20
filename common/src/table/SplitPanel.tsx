@@ -1,6 +1,7 @@
 import { cloneElement, useRef } from "react";
 import { Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
+import clsx from "clsx";
 
 import type { AppTableDataSelectors, AppTableDataActions } from "../store/appTableData";
 
@@ -31,7 +32,11 @@ export function SplitPanelButton({
 			onClick={toggleIsSplit}
 			className="split-panel-button"
 		>
-			<i className="bi-book me-1" />
+			<i className="split-panel-wide-icon bi-layout-split me-1" aria-hidden="true" />
+			<i
+				className={clsx("split-panel-compact-icon", isSplit ? "bi-zoom-out" : "bi-zoom-in")}
+				aria-hidden="true"
+			/>
 			<span className="toggle-label me-1">{"Detail"}</span>
 		</Button>
 	);
@@ -80,9 +85,15 @@ export function SplitPanel({
 		};
 		content = (
 			<>
-				{cloneElement(children[0], { style: leftStyle })}
-				<ColumnResizer onDrag={onDrag} />
-				{cloneElement(children[1], { style: rightStyle })}
+				{cloneElement(children[0], {
+					className: clsx(children[0].props.className, "split-panel-main"),
+					style: leftStyle
+				})}
+				<ColumnResizer className="split-panel-resizer" onDrag={onDrag} />
+				{cloneElement(children[1], {
+					className: clsx(children[1].props.className, "split-panel-detail"),
+					style: rightStyle
+				})}
 			</>
 		);
 	} else {

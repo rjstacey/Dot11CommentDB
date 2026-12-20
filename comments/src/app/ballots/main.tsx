@@ -1,33 +1,26 @@
-import { AppTable, ShowFilters, SplitPanel, Panel } from "@802tools/common";
+import { AppTable, ShowFilters } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
-import {
-	fields,
-	selectBallotsAccess,
-	ballotsSelectors,
-	ballotsActions,
-	AccessLevel,
-} from "@/store/ballots";
+import { fields, selectBallotsAccess, ballotsSelectors, ballotsActions, AccessLevel } from "@/store/ballots";
 
+import { Panels, Panel } from "@/components/panels";
 import { BallotsActions } from "./actions";
 import { BallotsDetail } from "./details";
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
+import { useBallotsLayout } from "@/hooks/ballotsLayout";
 
 export function BallotsMain() {
 	const access = useAppSelector(selectBallotsAccess);
 	const readOnly = access < AccessLevel.admin;
+	const { panels, widths, setWidths } = useBallotsLayout();
 
 	return (
 		<>
 			<BallotsActions />
 
-			<ShowFilters
-				selectors={ballotsSelectors}
-				actions={ballotsActions}
-				fields={fields}
-			/>
+			<ShowFilters selectors={ballotsSelectors} actions={ballotsActions} fields={fields} />
 
-			<SplitPanel selectors={ballotsSelectors} actions={ballotsActions}>
-				<Panel>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
@@ -36,10 +29,10 @@ export function BallotsMain() {
 						actions={ballotsActions}
 					/>
 				</Panel>
-				<Panel className="details-panel">
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 					<BallotsDetail access={access} readOnly={readOnly} />
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</>
 	);
 }

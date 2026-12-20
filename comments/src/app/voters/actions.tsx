@@ -1,14 +1,17 @@
 import { Button } from "react-bootstrap";
-import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
+import { TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
 import { Ballot, BallotType, selectBallot, getBallotId } from "@/store/ballots";
 import { selectVotersState, selectVotersBallot_id, votersActions, votersSelectors } from "@/store/voters";
+import { useVotersLayout } from "@/hooks/votersLayout";
+
 import { refresh } from "./loader";
 import { VotersImport } from "./VotersImport";
 import { VotersExport } from "./VotersExport";
 import ProjectBallotSelector from "@/components/ProjectBallotSelector";
+import { ShowDetailButton } from "@/components/ShowDetailButton";
 
 import { tableColumns } from "./tableColumns";
 
@@ -30,6 +33,7 @@ export function VotersActions() {
 	const b = useAppSelector((state) => (votersBallot_id ? selectBallot(state, votersBallot_id) : undefined));
 	const isWgBallot = b?.Type === BallotType.WG;
 	const { loading } = useAppSelector(selectVotersState);
+	const { isNarrow, showDetail, toggleShowDetail } = useVotersLayout();
 
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
@@ -39,7 +43,7 @@ export function VotersActions() {
 			{isWgBallot && (
 				<div className="d-flex justify-content-end gap-2">
 					<TableColumnSelector columns={tableColumns} selectors={votersSelectors} actions={votersActions} />
-					<SplitPanelButton selectors={votersSelectors} actions={votersActions} />
+					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 				</div>
 			)}
 			<BallotInfo ballot={b} />

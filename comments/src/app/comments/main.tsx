@@ -2,7 +2,7 @@ import { panelKeys, type PanelKey, useCommentsLayout } from "@/hooks/commentsLay
 
 import { CommentsListFilters, CommentsList } from "./list";
 import { CommentsDetail } from "./details";
-import { Panels, Panel } from "./panels";
+import { Panels, Panel } from "@/components/panels";
 
 import "./comments.css";
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import isEqual from "lodash.isequal";
 import { createSelector } from "@reduxjs/toolkit";
@@ -6,6 +6,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import type { RootState, AppThunk } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentEntities, selectCommentsState, setUiProperties } from "@/store/comments";
+import { useMediaNarrow } from "./useMediaNarrow";
 
 export const panelKeys = ["list", "detail", "pdf"] as const;
 export type PanelKey = (typeof panelKeys)[number];
@@ -129,20 +130,8 @@ export function useCommentsLayout() {
 		[entities]
 	);
 
-	// Media query to determine if the viewport is narrow
-	const [isNarrow, setIsNarrow] = useState(false);
-	useEffect(() => {
-		const watch = window.matchMedia("(max-width: 900px)");
-		setIsNarrow(watch.matches);
-		const handler = (e: MediaQueryListEvent) => {
-			const isNarrow = e.matches;
-			setIsNarrow(isNarrow);
-			// If it transitions to narrow, switch to list view
-			if (isNarrow) toLayout("list");
-		};
-		watch.addEventListener("change", handler);
-		return () => watch.removeEventListener("change", handler);
-	}, [toLayout]);
+	const onMediaNarrow = useCallback(() => toLayout("list"), [toLayout]);
+	const { isNarrow } = useMediaNarrow(onMediaNarrow);
 
 	// Toggle show details panel
 	const showDetail = isNarrow ? panels[0] !== "list" : panels.length > 1;

@@ -7,7 +7,7 @@ import {
 	displayDate,
 	getAppTableDataSelectors,
 	FieldType,
-	Fields,
+	Fields
 } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
@@ -30,8 +30,8 @@ export const fields: Fields = {
 	resultsSummary: { label: "Result", type: FieldType.NUMERIC },
 	present: {
 		label: "Present",
-		type: FieldType.STRING,
-	},
+		type: FieldType.STRING
+	}
 };
 
 export function getField(entity: SyncedEpoll, dataKey: string) {
@@ -42,7 +42,7 @@ export function getField(entity: SyncedEpoll, dataKey: string) {
 const initialState = {
 	groupName: null as string | null,
 	n: 20,
-	lastLoad: null as string | null,
+	lastLoad: null as string | null
 };
 const dataSet = "epolls";
 const slice = createAppTableDataSlice({
@@ -64,28 +64,26 @@ const slice = createAppTableDataSlice({
 						state.valid = false;
 						dataAdapter.removeAll(state);
 					}
-				},
+				}
 			)
 			.addMatcher(
 				(action: Action) => action.type === clearEpolls.toString(),
 				(state) => {
 					dataAdapter.removeAll(state);
 					state.valid = false;
-				},
+				}
 			);
-	},
+	}
 });
 
 export default slice;
 
 /* Slice actions */
 // Overload getPending() with one that sets groupName
-const getPending = createAction<{ groupName: string | null; n: number }>(
-	dataSet + "/getPending",
-);
-const { getSuccess, getFailure, setSelected } = slice.actions;
+const getPending = createAction<{ groupName: string | null; n: number }>(dataSet + "/getPending");
+const { getSuccess, getFailure, setSelected, setUiProperties } = slice.actions;
+export { setSelected, setUiProperties };
 
-export { setSelected };
 export const clearEpolls = createAction(dataSet + "/clear");
 export const epollsActions = slice.actions;
 
@@ -96,10 +94,8 @@ const selectEpollsAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectEpollIds = (state: RootState) =>
-	selectEpollsState(state).ids;
-export const selectEpollEntities = (state: RootState) =>
-	selectEpollsState(state).entities;
+export const selectEpollIds = (state: RootState) => selectEpollsState(state).ids;
+export const selectEpollEntities = (state: RootState) => selectEpollsState(state).entities;
 
 /** Generate epoll entities with indicator on each entry for presence in the ballots list */
 export const selectSyncedEntities = createSelector(
@@ -110,23 +106,21 @@ export const selectSyncedEntities = createSelector(
 	(ballotIds, ballotEntities, epollIds, epollEntities) => {
 		const syncedEntities: Record<EntityId, SyncedEpoll> = {};
 		for (const epollNum of epollIds) {
-			const ballot_id =
-				(ballotIds as number[]).find(
-					(id) => ballotEntities[id]!.EpollNum === epollNum,
-				) || null;
+			const ballot_id = (ballotIds as number[]).find((id) => ballotEntities[id]!.EpollNum === epollNum) || null;
 			syncedEntities[epollNum] = {
 				...epollEntities[epollNum]!,
-				ballot_id,
+				ballot_id
 			};
 		}
 		return syncedEntities;
-	},
+	}
 );
 
 export const epollsSelectors = getAppTableDataSelectors(selectEpollsState, {
 	selectEntities: selectSyncedEntities,
-	getField,
+	getField
 });
+export const { selectUiProperties } = epollsSelectors;
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour

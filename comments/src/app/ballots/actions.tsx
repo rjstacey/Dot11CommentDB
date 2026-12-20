@@ -1,15 +1,18 @@
 import { Button } from "react-bootstrap";
 
-import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
+import { TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectBallotsState, ballotsSelectors, ballotsActions } from "@/store/ballots";
+import { useBallotsLayout } from "@/hooks/ballotsLayout";
 
+import { ShowDetailButton } from "@/components/ShowDetailButton";
 import { BallotsSubmenu } from "./submenu";
 import { tableColumns, quickSelect } from "./tableColumns";
 import { refresh } from "./loader";
 
 export function BallotsActions() {
+	const { isNarrow, showDetail, toggleShowDetail } = useBallotsLayout();
 	const { loading } = useAppSelector(selectBallotsState);
 
 	return (
@@ -24,7 +27,7 @@ export function BallotsActions() {
 					actions={ballotsActions}
 					quickSelect={quickSelect}
 				/>
-				<SplitPanelButton selectors={ballotsSelectors} actions={ballotsActions} />
+				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</div>
 			<div className="d-flex align-items-center gap-2">
 				<Button

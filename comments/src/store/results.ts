@@ -10,19 +10,9 @@ import {
 } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import {
-	updateBallotsLocal,
-	selectBallotEntities,
-	selectBallot,
-	getBallotId
-} from "./ballots";
+import { updateBallotsLocal, selectBallotEntities, selectBallot, getBallotId } from "./ballots";
 import { selectGroupPermissions, AccessLevel } from "./groups";
-import {
-	Result,
-	ResultUpdate,
-	ResultChange,
-	getResultsResponseSchema
-} from "@802tools/schemas/results";
+import { Result, ResultUpdate, ResultChange, getResultsResponseSchema } from "@802tools/schemas/results";
 
 export type { Result, ResultUpdate, ResultChange };
 export { AccessLevel };
@@ -69,7 +59,7 @@ const slice = createAppTableDataSlice({
 			)
 			.addMatcher(
 				(action: Action) => action.type === clearResults.toString(),
-				state => {
+				(state) => {
 					state.ballot_id = null;
 					state.valid = false;
 					dataAdapter.removeAll(state);
@@ -89,15 +79,14 @@ const {
 	setMany,
 	removeMany,
 	setTableColumnsShown,
-	setSelected: setSelectedResults
+	setSelected: setSelectedResults,
+	setUiProperties
 } = slice.actions;
 
-export { setSelectedResults, setTableColumnsShown };
+export { setSelectedResults, setTableColumnsShown, setUiProperties };
 
 // Overload getPending() with one that sets groupName
-const getPending = createAction<{ ballot_id: number | null }>(
-	dataSet + "/getPending"
-);
+const getPending = createAction<{ ballot_id: number | null }>(dataSet + "/getPending");
 export const clearResults = createAction(dataSet + "/clear");
 
 /* Selectors */
@@ -107,12 +96,9 @@ const selectResultsAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectResultsIds = (state: RootState) =>
-	selectResultsState(state).ids;
-export const selectResultsEntities = (state: RootState) =>
-	selectResultsState(state).entities;
-export const selectResultsBallot_id = (state: RootState) =>
-	selectResultsState(state).ballot_id;
+export const selectResultsIds = (state: RootState) => selectResultsState(state).ids;
+export const selectResultsEntities = (state: RootState) => selectResultsState(state).entities;
+export const selectResultsBallot_id = (state: RootState) => selectResultsState(state).ballot_id;
 
 export type ResultExtended = Result & {
 	BallotName: string | null;
@@ -132,10 +118,7 @@ export const selectResultExtendedEntities = createSelector(
 				const ballot = ballotEntities[entity.lastBallotId];
 				BallotName = ballot ? getBallotId(ballot) : "??";
 			}
-			const lastSAPIN =
-				entity.lastSAPIN === entity.SAPIN
-					? undefined
-					: entity.lastSAPIN;
+			const lastSAPIN = entity.lastSAPIN === entity.SAPIN ? undefined : entity.lastSAPIN;
 			newEntities[id] = {
 				...entity,
 				lastSAPIN,
@@ -149,16 +132,14 @@ export const selectResultExtendedEntities = createSelector(
 export const selectResultsAccess = (state: RootState) => {
 	const { ballot_id } = selectResultsState(state);
 	const ballot = ballot_id ? selectBallot(state, ballot_id) : undefined;
-	return (
-		(ballot?.groupId &&
-			selectGroupPermissions(state, ballot.groupId).results) ||
-		AccessLevel.none
-	);
+	return (ballot?.groupId && selectGroupPermissions(state, ballot.groupId).results) || AccessLevel.none;
 };
 
 export const resultsSelectors = getAppTableDataSelectors(selectResultsState, {
 	selectEntities: selectResultExtendedEntities
 });
+
+export const { selectUiProperties } = resultsSelectors;
 
 /* Thunk actions */
 const baseUrl = "/api/results";
@@ -181,8 +162,7 @@ export const loadResults =
 			.get(url)
 			.then((response: unknown) => {
 				if (selectResultsBallot_id(getState()) !== ballot_id) return;
-				const { ballots, results } =
-					getResultsResponseSchema.parse(response);
+				const { ballots, results } = getResultsResponseSchema.parse(response);
 				dispatch(getSuccess(results));
 				dispatch(updateBallotsLocal(ballots));
 			})
@@ -199,7 +179,7 @@ export const loadResults =
 
 export const exportResults =
 	(ballot_id: number, forSeries?: boolean): AppThunk =>
-	async dispatch => {
+	async (dispatch) => {
 		const url = `${baseUrl}/${ballot_id}/export`;
 		try {
 			await fetcher.getFile(url, {
@@ -212,12 +192,11 @@ export const exportResults =
 
 export const updateResults =
 	(ballot_id: number, updates: ResultUpdate[]): AppThunk =>
-	async dispatch => {
+	async (dispatch) => {
 		const url = `${baseUrl}/${ballot_id}`;
 		try {
 			const response = await fetcher.patch(url, updates);
-			const { ballots, results } =
-				getResultsResponseSchema.parse(response);
+			const { ballots, results } = getResultsResponseSchema.parse(response);
 			dispatch(setMany(results));
 			dispatch(updateBallotsLocal(ballots));
 		} catch (error) {
@@ -236,8 +215,7 @@ export const deleteResults =
 			return;
 		}
 		dispatch(updateBallotsLocal([{ id: ballot_id, Results: undefined }]));
-		if (selectResultsBallot_id(getState()) === ballot_id)
-			dispatch(clearResults());
+		if (selectResultsBallot_id(getState()) === ballot_id) dispatch(clearResults());
 	};
 
 export const importResults =
@@ -246,11 +224,9 @@ export const importResults =
 		const url = `${baseUrl}/${ballot_id}/import`;
 		try {
 			const response = await fetcher.post(url);
-			const { ballots, results } =
-				getResultsResponseSchema.parse(response);
+			const { ballots, results } = getResultsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal(ballots));
-			if (selectResultsBallot_id(getState()) === ballot_id)
-				dispatch(getSuccess(results));
+			if (selectResultsBallot_id(getState()) === ballot_id) dispatch(getSuccess(results));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 			return;
@@ -263,11 +239,9 @@ export const uploadResults =
 		const url = `${baseUrl}/${ballot_id}/upload`;
 		try {
 			const response = await fetcher.postFile(url, file);
-			const { ballots, results } =
-				getResultsResponseSchema.parse(response);
+			const { ballots, results } = getResultsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal(ballots));
-			if (selectResultsBallot_id(getState()) === ballot_id)
-				dispatch(getSuccess(results));
+			if (selectResultsBallot_id(getState()) === ballot_id) dispatch(getSuccess(results));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}

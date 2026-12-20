@@ -1,15 +1,19 @@
-import { AppTable, SplitPanel, Panel } from "@802tools/common";
+import { AppTable } from "@802tools/common";
+import { Panels, Panel } from "@/components/panels";
 
 import { epollsSelectors, epollsActions } from "@/store/epolls";
+import { useEpollsLayout } from "@/hooks/epollsLayout";
 
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
 import { EpollsDetail } from "./detail";
 
 export function EpollsMain() {
+	const { panels, widths, setWidths } = useEpollsLayout();
+
 	return (
 		<div className="table-container" style={{ alignItems: "unset" }}>
-			<SplitPanel selectors={epollsSelectors} actions={epollsActions}>
-				<Panel>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						columns={tableColumns}
 						estimatedRowHeight={64}
@@ -18,10 +22,10 @@ export function EpollsMain() {
 						defaultTablesConfig={defaultTablesConfig}
 					/>
 				</Panel>
-				<Panel className="details-panel">
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 					<EpollsDetail />
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</div>
 	);
 }
