@@ -318,9 +318,9 @@ function CommentsImport({ disabled }: { disabled?: boolean }) {
 				aria-label="Upload resolutions"
 				title="Upload resolutions"
 				disabled={!ballot || disabled}
+				className="bi-upload"
 			>
-				<i className="bi-upload me-1" aria-hidden="true" />
-				<span className="button-label-responsive">{"Upload"}</span>
+				<span className="d-none-narrow">{" Upload"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
 				<CommentsImportDropdown ballot={ballot!} close={() => setShow(false)} />

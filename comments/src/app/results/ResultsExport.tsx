@@ -68,9 +68,9 @@ export function ResultsExport({ ballot }: { ballot?: Ballot }) {
 				title="Export results"
 				aria-label="Export results"
 				disabled={ballots.length === 0}
+				className="bi-download"
 			>
-				<i className="bi-download me-1" />
-				<span className="button-label-responsive">{"Export"}</span>
+				<span className="d-none-narrow">{" Export"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
 				{ballots.length > 0 && <ResultsExportForm ballots={ballots} close={() => setShow(false)} />}

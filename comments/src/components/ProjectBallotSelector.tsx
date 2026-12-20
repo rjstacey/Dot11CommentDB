@@ -128,7 +128,7 @@ function BallotSelector({ readOnly }: { readOnly?: boolean }) {
 	return (
 		<div className="project-ballot-selector">
 			<div className="selector">
-				<label htmlFor="project-select" className="button-label-responsive">
+				<label htmlFor="project-select" className="d-none-narrow">
 					Project:
 				</label>
 				<ProjectSelect
@@ -141,7 +141,7 @@ function BallotSelector({ readOnly }: { readOnly?: boolean }) {
 				/>
 			</div>
 			<div className="selector">
-				<label htmlFor="ballot-select" className="button-label-responsive">
+				<label htmlFor="ballot-select" className="d-none-narrow">
 					Ballot:
 				</label>
 				<BallotSelect

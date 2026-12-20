@@ -327,7 +327,7 @@ export function ResultsSummary() {
 				aria-label={label}
 				className={overallPass(ballot) ? "results-summary-pass" : "results-summary-fail"}
 			>
-				<span className="button-label-responsive">Summary: </span>
+				<span className="d-none-narrow">Summary: </span>
 				<span>{summary}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>

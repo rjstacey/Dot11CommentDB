@@ -53,7 +53,7 @@ export function ResultsDetail() {
 				active={/*state.action === "add"*/ false}
 				onClick={onAdd}
 			>
-				<span className="button-label-responsive">{" Add"}</span>
+				<span className="d-none-narrow">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
@@ -63,7 +63,7 @@ export function ResultsDetail() {
 				disabled={deleteDisabled || !isOnline}
 				onClick={onDelete}
 			>
-				<span className="button-label-responsive">{" Delete"}</span>
+				<span className="d-none-narrow">{" Delete"}</span>
 			</Button>
 		</>
 	);

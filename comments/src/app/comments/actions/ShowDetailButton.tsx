@@ -13,9 +13,9 @@ export function ShowDetailButton() {
 			aria-pressed={showDetail}
 			active={showDetail}
 			onClick={toggleShowDetail}
+			className={isNarrow ? "bi-zoom-in" : "bi-layout-split"}
 		>
-			<i className={clsx(isNarrow ? "bi-zoom-in" : "bi-layout-split", "me-1")} />
-			<span className={clsx({ "d-none": isNarrow })}>Detail</span>
+			<span className={clsx({ "d-none": isNarrow })}>{" Detail"}</span>
 		</Button>
 	);
 }

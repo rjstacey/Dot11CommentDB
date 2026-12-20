@@ -103,9 +103,9 @@ export function VotersImport({ ballot }: { ballot: Ballot | undefined }) {
 				aria-label={longLabel}
 				title={longLabel}
 				disabled={!isWgBallot}
+				className="bi-people"
 			>
-				<i className="bi-people me-1" aria-hidden="true" />
-				<span className="button-label-responsive">{label}</span>
+				<span className="d-none-narrow">{" " + label}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
 				{ballot ? <VotersImportForm ballot={ballot} close={() => setShow(false)} /> : null}

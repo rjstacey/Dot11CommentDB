@@ -163,7 +163,7 @@ export function CommentEditDetail({
 						>
 							<i className="bi-pencil me-1" />
 							<span className="visually-hidden">Edit mode</span>
-							<span className="button-label-responsive" aria-hidden="true">
+							<span className="d-none-narrow" aria-hidden="true">
 								Edit
 							</span>
 						</ToggleButton>

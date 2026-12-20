@@ -27,8 +27,8 @@ export function VotersExport({ ballot, disabled }: { ballot?: Ballot; disabled?:
 			disabled={!ballot || disabled || busy}
 			onClick={handleExport}
 		>
-			{busy ? <Spinner size="sm" className="me-1" /> : <i className="bi-download me-1" />}
-			<span className="button-label-responsive">Export</span>
+			{busy ? <Spinner size="sm" /> : <i className="bi-download" />}
+			<span className="d-none-narrow">{" Export"}</span>
 		</Button>
 	);
 }

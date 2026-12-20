@@ -92,7 +92,7 @@ main {
 }
 
 @media (max-width: 900px) {
-	.button-label-responsive {
+	.d-none-narrow {
 		display: none;
 	}
 }

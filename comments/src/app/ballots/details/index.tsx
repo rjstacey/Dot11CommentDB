@@ -33,7 +33,7 @@ export function BallotsDetail({ access, readOnly }: { access: number; readOnly?:
 				active={state.action === "add"}
 				onClick={onAdd}
 			>
-				<span className="button-label-responsive">{" Add"}</span>
+				<span className="d-none-narrow">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
@@ -43,7 +43,7 @@ export function BallotsDetail({ access, readOnly }: { access: number; readOnly?:
 				disabled={deleteDisabled || !isOnline}
 				onClick={onDelete}
 			>
-				<span className="button-label-responsive">{" Delete"}</span>
+				<span className="d-none-narrow">{" Delete"}</span>
 			</Button>
 		</>
 	);

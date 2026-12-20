@@ -207,9 +207,9 @@ function CommentsExport({ disabled }: { disabled?: boolean }) {
 				aria-label="Export comments"
 				title="Export comments"
 				disabled={disabled}
+				className="bi-download"
 			>
-				<i className="bi-download me-1" aria-hidden="true" />
-				<span className="button-label-responsive">Export</span>
+				<span className="d-none-narrow">{" Export"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
 				<CommentsExportDropdown ballot={ballot!} close={() => setShow(false)} />

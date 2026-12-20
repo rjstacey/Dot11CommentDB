@@ -33,9 +33,9 @@ export function EpollsActions() {
 					aria-label="Load more ePolls"
 					onClick={() => dispatch(loadMoreEpolls())}
 					disabled={loading || !isOnline}
+					className="bi-chevron-double-down"
 				>
-					<i className="bi-chevron-double-down me-1" />
-					<span className="button-label-responsive">Load More</span>
+					<span className="d-none-narrow">{" Load More"}</span>
 				</Button>
 				<Button
 					variant="outline-secondary"
