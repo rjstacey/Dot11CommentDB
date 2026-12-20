@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import isEqual from "lodash.isequal";
 import { createSelector } from "@reduxjs/toolkit";
@@ -88,13 +88,14 @@ export function useCommentsLayout() {
 	const prevLayout = useAppSelector(selectCommentsPrevLayout);
 	const entities = useAppSelector(selectCommentEntities);
 
+	// Set panel widths
 	const widths = useAppSelector((state) => selectCommentsPanelsState(state)[layout] ?? {}, isEqual);
-
 	const setWidths = useCallback(
 		(widths: Record<string, number>) => dispatch(updateCommentsPanelWidths(layout, widths)),
 		[layout, dispatch]
 	);
 
+	// Navigate to new layout
 	const toLayout = useCallback((layout: string | PanelKey[] | null) => {
 		if (Array.isArray(layout)) layout = layout.join("-");
 		if (layout !== null && !layoutOptions.includes(layout as Layout)) {
@@ -108,6 +109,7 @@ export function useCommentsLayout() {
 		});
 	}, []);
 
+	// Navigate to new selected
 	const toSelected = useCallback(
 		(selected: (string | number)[]) => {
 			s.current((searchParams) => {
@@ -127,5 +129,79 @@ export function useCommentsLayout() {
 		[entities]
 	);
 
-	return { layout, prevLayout, panels, widths, setWidths, toLayout, toSelected };
+	// Media query to determine if the viewport is narrow
+	const [isNarrow, setIsNarrow] = useState(false);
+	useEffect(() => {
+		const watch = window.matchMedia("(max-width: 900px)");
+		setIsNarrow(watch.matches);
+		const handler = (e: MediaQueryListEvent) => {
+			const isNarrow = e.matches;
+			setIsNarrow(isNarrow);
+			// If it transitions to narrow, switch to list view
+			if (isNarrow) toLayout("list");
+		};
+		watch.addEventListener("change", handler);
+		return () => watch.removeEventListener("change", handler);
+	}, [toLayout]);
+
+	// Toggle show details panel
+	const showDetail = isNarrow ? panels[0] !== "list" : panels.length > 1;
+	function toggleShowDetail() {
+		if (showDetail) {
+			toLayout(["list"]);
+		} else {
+			const prevPanels = prevLayout.split("-") as PanelKey[];
+			const panel = prevPanels.find((p) => p !== "list") || "detail";
+			if (isNarrow) {
+				toLayout([panel]);
+			} else {
+				toLayout(["list", panel]);
+			}
+		}
+	}
+
+	// Toggle detail to full screen
+	let isFullscreen: boolean;
+	let toggleFullscreen: () => void;
+	if (isNarrow) {
+		isFullscreen = showDetail;
+		toggleFullscreen = toggleShowDetail;
+	} else {
+		isFullscreen = panels.length === 1 && panels[0] !== "list";
+		toggleFullscreen = () => {
+			if (isFullscreen) {
+				toLayout(["list", panels[0]]);
+			} else {
+				toLayout([panels[1]]);
+			}
+		};
+	}
+
+	// Toggle show PDF
+	const showPdf = panels.includes("pdf");
+	function toggleShowPdf() {
+		const i = panels.findIndex((p) => p === "pdf" || p === "detail");
+		if (i >= 0) {
+			const newPanels = [...panels];
+			newPanels[i] = newPanels[i] === "pdf" ? "detail" : "pdf";
+			toLayout(newPanels);
+		}
+	}
+
+	return {
+		layout,
+		prevLayout,
+		panels,
+		widths,
+		setWidths,
+		toLayout,
+		toSelected,
+		isNarrow,
+		isFullscreen,
+		toggleFullscreen,
+		showDetail,
+		toggleShowDetail,
+		showPdf,
+		toggleShowPdf
+	};
 }

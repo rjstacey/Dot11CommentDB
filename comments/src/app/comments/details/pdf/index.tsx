@@ -5,13 +5,13 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentsBallot } from "@/store/comments";
 import { openDraft } from "@/store/ballots";
 import { useCommentAnnotations } from "./useCommentAnnotations";
-import { PdfButton } from "../PdfButton";
-import { FullscreenButton } from "../FullscreenButton";
+import { ShowPDFButton } from "../../ShowPDFButton";
+import { FullscreenButton } from "../../FullscreenButton";
 
 function CustomButtons() {
 	return (
 		<div className="d-flex align-items-center justify-content-end gap-2">
-			<PdfButton />
+			<ShowPDFButton />
 			<FullscreenButton />
 		</div>
 	);
@@ -50,7 +50,6 @@ const layout = (layout: Layout) =>
 		.add("menu:document", { to: "main", section: "start", before: "zoom" })
 		.add("panel:outline", { to: "main", section: "start", before: "zoom" })
 		.add({ custom: "custom-buttons" }, { to: "main", section: "end" });
-//.add("view:fullscreen", { to: "main", section: "end" });
 
 const commands = [{ id: "menu:document", label: "Document", icon: "menu", menu: "menu" }];
 
@@ -76,7 +75,7 @@ const LazyPDFViewer = lazy(async () => {
 					<CustomButtons />
 				</ToolbarItem>
 			</PDFViewer>
-		),
+		)
 	};
 });
 

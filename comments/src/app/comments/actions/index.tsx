@@ -12,14 +12,13 @@ import { useCommentsLayout } from "@/hooks/commentsLayout";
 import ProjectBallotSelector from "@/components/ProjectBallotSelector";
 import { CommentsListColumnSelector } from "../list";
 import { refresh } from "../loader";
+import { ShowDetailButton } from "./ShowDetailButton";
 
 export function CommentsActions() {
 	const isOnline = useAppSelector(selectIsOnline);
 	const access = useAppSelector(selectCommentsAccess);
 	const { loading } = useAppSelector(selectCommentsState);
-	const { panels, toLayout } = useCommentsLayout();
-	const isSplit = panels.length > 1;
-	const toggleSplit = () => toLayout(isSplit ? ["list"] : ["list", "detail"]);
+	const { panels } = useCommentsLayout();
 
 	// If the comment list is not present, don't render actions
 	if (!panels.includes("list")) return null;
@@ -30,17 +29,7 @@ export function CommentsActions() {
 
 			<div className="d-flex align-items-center gap-2">
 				<CommentsListColumnSelector />
-				<Button
-					variant="outline-secondary"
-					title={isSplit ? "Hide detail" : "Show detail"}
-					aria-label={isSplit ? "Hide detail" : "Show detail"}
-					aria-pressed={isSplit}
-					active={isSplit}
-					onClick={toggleSplit}
-				>
-					<i className="bi-book me-1" />
-					<span className="button-label-responsive">Detail</span>
-				</Button>
+				<ShowDetailButton />
 			</div>
 
 			<div className="d-flex align-items-center gap-2">

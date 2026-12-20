@@ -2,7 +2,6 @@ import { panelKeys, type PanelKey, useCommentsLayout } from "@/hooks/commentsLay
 
 import { CommentsListFilters, CommentsList } from "./list";
 import { CommentsDetail } from "./details";
-import { CommentsPdf } from "./pdf";
 import { Panels, Panel } from "./panels";
 
 import "./comments.css";
@@ -10,10 +9,8 @@ import "./comments.css";
 function getPanelContent(key: PanelKey) {
 	if (key === "list") {
 		return <CommentsList />;
-	} else if (key === "detail") {
-		return <CommentsDetail />;
-	} else if (key === "pdf") {
-		return <CommentsPdf />;
+	} else if (key === "detail" || key === "pdf") {
+		return <CommentsDetail show={key} />;
 	}
 }
 

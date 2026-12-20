@@ -13,7 +13,7 @@ import { useCommentsEdit } from "@/hooks/commentsEdit";
 
 import { ShowAccess } from "@/components/ShowAccess";
 import { FullscreenButton } from "../../FullscreenButton";
-import { PdfButton } from "../../PdfButton";
+import { ShowPDFButton } from "../../ShowPDFButton";
 import { ShowHistoryButton } from "../ShowHistoryButton";
 import { CommentBasics } from "./CommentBasics";
 import { CommentDiscussion } from "./CommentDiscussion";
@@ -194,7 +194,7 @@ export function CommentEditDetail({
 				</div>
 				<div className="d-flex align-items-center gap-2">
 					<ShowHistoryButton key="show-history" showHistory={showHistory} setShowHistory={setShowHistory} />
-					<PdfButton />
+					<ShowPDFButton />
 					<FullscreenButton />
 				</div>
 			</div>

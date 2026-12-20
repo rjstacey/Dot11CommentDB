@@ -1,11 +1,10 @@
+import { useRef } from "react";
 import { Button } from "react-bootstrap";
 
 import { useCommentsLayout } from "@/hooks/commentsLayout";
 
 export function FullscreenButton() {
-	const { panels, toLayout } = useCommentsLayout();
-	const isFullscreen = panels.length === 1 && panels[0] !== "list";
-	const toggleFullscreen = () => toLayout(isFullscreen ? ["list", panels[0]] : [panels[panels.length - 1]]);
+	const { isFullscreen, toggleFullscreen } = useCommentsLayout();
 
 	return (
 		<Button
