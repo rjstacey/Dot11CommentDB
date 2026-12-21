@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect, type FormEvent, type ChangeEvent } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { Row, Col, Form, Dropdown } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
@@ -21,7 +21,7 @@ export function VotersImportForm({ ballot, close }: { ballot: Ballot; close: () 
 		setFormValid(formValid);
 	});
 
-	async function onSubmit(e: FormEvent<HTMLFormElement>) {
+	async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
 		setBusy(true);
 		await dispatch(
@@ -74,7 +74,7 @@ export function VotersImportForm({ ballot, close }: { ballot: Ballot; close: () 
 						id="voters-import-upload-file"
 						type="file"
 						accept=".csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-						onChange={(e: ChangeEvent<HTMLInputElement>) =>
+						onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 							setFile(e.target.files ? e.target.files[0] : null)
 						}
 						required={source === "upload"}

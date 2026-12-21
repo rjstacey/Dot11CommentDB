@@ -114,7 +114,7 @@ function CommentsExportDropdown({ ballot, close }: { ballot: Ballot; close: () =
 	let errorText: string | undefined;
 	if (format === "myproject" && !file) errorText = "Select MyProject comment spreadsheet file";
 
-	async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+	async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (errorText) return;
 
