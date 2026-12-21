@@ -1,8 +1,7 @@
 import { setUiProperties, selectUiProperties } from "@/store/epolls";
-import { useBasicLayout } from "./useBasicLayout";
+import { useBasicLayout, panelKeys, type PanelKey } from "./useBasicLayout";
 
-export const panelKeys = ["list", "detail"] as const;
-export type PanelKey = (typeof panelKeys)[number];
+export { panelKeys, type PanelKey };
 
 export function useEpollsLayout() {
 	return useBasicLayout({ setUiProperties, selectUiProperties });
