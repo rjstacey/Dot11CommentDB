@@ -17,7 +17,9 @@ export function BallotsMain() {
 		<>
 			<BallotsActions />
 
-			<ShowFilters selectors={ballotsSelectors} actions={ballotsActions} fields={fields} />
+			{panels.includes("list") && (
+				<ShowFilters selectors={ballotsSelectors} actions={ballotsActions} fields={fields} />
+			)}
 
 			<Panels widths={widths} setWidths={setWidths}>
 				<Panel key="list" isVisible={panels.includes("list")}>

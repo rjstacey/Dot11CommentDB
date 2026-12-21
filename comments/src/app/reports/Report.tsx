@@ -28,10 +28,10 @@ function renderTable(data: Counts[]) {
 	);
 	return (
 		<table
-			className="reports-table"
+			className="report-table"
 			style={{
 				gridTemplateColumns: `repeat(${nCol}, auto)`,
-				borderCollapse: "collapse",
+				borderCollapse: "collapse"
 			}}
 			cellPadding="5"
 			border={1}
@@ -46,9 +46,5 @@ export function Report() {
 	const { report } = useParams();
 	const data = useReportData(report);
 
-	return (
-		<Container className="d-flex flex-grow overflow-auto">
-			{renderTable(data)}
-		</Container>
-	);
+	return <div className="report-container">{renderTable(data)}</div>;
 }

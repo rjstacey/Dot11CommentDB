@@ -11,7 +11,9 @@ export function VotersMain() {
 
 	return (
 		<>
-			<ShowFilters fields={fields} selectors={votersSelectors} actions={votersActions} />
+			{panels.includes("list") && (
+				<ShowFilters fields={fields} selectors={votersSelectors} actions={votersActions} />
+			)}
 
 			<Panels widths={widths} setWidths={setWidths}>
 				<Panel key="list" isVisible={panels.includes("list")}>

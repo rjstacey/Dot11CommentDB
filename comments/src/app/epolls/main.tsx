@@ -11,21 +11,19 @@ export function EpollsMain() {
 	const { panels, widths, setWidths } = useEpollsLayout();
 
 	return (
-		<div className="table-container" style={{ alignItems: "unset" }}>
-			<Panels widths={widths} setWidths={setWidths}>
-				<Panel key="list" isVisible={panels.includes("list")}>
-					<AppTable
-						columns={tableColumns}
-						estimatedRowHeight={64}
-						selectors={epollsSelectors}
-						actions={epollsActions}
-						defaultTablesConfig={defaultTablesConfig}
-					/>
-				</Panel>
-				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
-					<EpollsDetail />
-				</Panel>
-			</Panels>
-		</div>
+		<Panels widths={widths} setWidths={setWidths}>
+			<Panel key="list" isVisible={panels.includes("list")}>
+				<AppTable
+					columns={tableColumns}
+					estimatedRowHeight={64}
+					selectors={epollsSelectors}
+					actions={epollsActions}
+					defaultTablesConfig={defaultTablesConfig}
+				/>
+			</Panel>
+			<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
+				<EpollsDetail />
+			</Panel>
+		</Panels>
 	);
 }

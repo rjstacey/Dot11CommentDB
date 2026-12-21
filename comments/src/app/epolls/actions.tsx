@@ -19,14 +19,12 @@ export function EpollsActions() {
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
 			<BallotsSubmenu />
-			<div className="d-flex align-items-center">
-				<Spinner hidden={!loading} />
-			</div>
 			<div className="d-flex align-items-center gap-2">
 				<TableColumnSelector columns={tableColumns} selectors={epollsSelectors} actions={epollsActions} />
 				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</div>
 			<div className="d-flex justify-content-end gap-2">
+				<Spinner hidden={!loading} />
 				<Button
 					variant="outline-secondary"
 					title="Load more ePolls"

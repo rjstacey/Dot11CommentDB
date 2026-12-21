@@ -51,7 +51,14 @@ export function ResultsMain() {
 
 	return (
 		<>
-			<ShowFilters style={{ maxWidth }} selectors={resultsSelectors} actions={resultsActions} fields={fields} />
+			{panels.includes("list") && (
+				<ShowFilters
+					style={{ maxWidth }}
+					selectors={resultsSelectors}
+					actions={resultsActions}
+					fields={fields}
+				/>
+			)}
 
 			<Panels widths={widths} setWidths={setWidths}>
 				<Panel key="list" isVisible={panels.includes("list")}>

@@ -12,9 +12,9 @@ export function ReportsMainLayout() {
 	const selectedReport = reports.find((r) => r === report) ?? "";
 
 	return (
-		<Container fluid className="reports-layout d-flex flex-grow overflow-hidden">
+		<div className="reports-layout">
 			<Form.Select
-				className="reports-navigation-select"
+				className="reports-nav-select"
 				aria-label="Select a report"
 				value={selectedReport}
 				onChange={(event) => navigate(event.target.value)}
@@ -28,8 +28,8 @@ export function ReportsMainLayout() {
 					</option>
 				))}
 			</Form.Select>
-			<Nav variant="underline" aria-label="Reports" className="reports-desktop-nav flex-column me-3">
-				<h3>Select a report:</h3>
+			<Nav className="reports-nav-panel" variant="underline" aria-label="Reports">
+				<h3>Select a report</h3>
 				{reports.map((r) => (
 					<Nav.Link key={r} as={NavLink} to={r} active={r === report}>
 						{commentReports[r].label}
@@ -37,6 +37,6 @@ export function ReportsMainLayout() {
 				))}
 			</Nav>
 			<Outlet />
-		</Container>
+		</div>
 	);
 }
