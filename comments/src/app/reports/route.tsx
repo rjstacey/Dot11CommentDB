@@ -1,5 +1,5 @@
 import { RouteObject } from "react-router";
-import { indexLoader, ballotIdLoader } from "../comments/loader";
+import { indexLoader, ballotLabelLoader } from "../comments/loader";
 import { AppErrorPage } from "../errorPage";
 import { ReportsRootLayout } from "./layout";
 import { ReportsMainLayout } from "./main";
@@ -11,21 +11,21 @@ const route: RouteObject = {
 		{
 			index: true,
 			loader: indexLoader,
-			element: null,
+			element: null
 		},
 		{
-			path: ":ballotId",
-			loader: ballotIdLoader,
+			path: ":ballotLabel",
+			loader: ballotLabelLoader,
 			element: <ReportsMainLayout />,
 			errorElement: <AppErrorPage />,
 			children: [
 				{
 					path: ":report",
-					element: <Report />,
-				},
-			],
-		},
-	],
+					element: <Report />
+				}
+			]
+		}
+	]
 };
 
 export default route;

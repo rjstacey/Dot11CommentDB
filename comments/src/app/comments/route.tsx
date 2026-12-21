@@ -14,7 +14,7 @@ const route: RouteObject = {
 			element: null
 		},
 		{
-			path: ":ballotId",
+			path: ":ballotLabel",
 			loader: commentsLoader,
 			element: <CommentsMain />,
 			errorElement: <AppErrorPage />

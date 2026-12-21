@@ -225,9 +225,9 @@ export const selectBallots = createSelector(selectBallotIds, selectBallotEntitie
 	ids.map((id) => entities[id]!)
 );
 
-export const selectBallotByBallotID = (state: RootState, ballotId: string) => {
+export const selectBallotByLabel = (state: RootState, ballotLabel: string) => {
 	const ballots = selectBallots(state);
-	let m = ballotId.match(/(CC|LB)(\d+)/);
+	let m = ballotLabel.match(/(CC|LB)(\d+)/);
 	if (m) {
 		const label = m[1];
 		const entry = Object.entries(BallotTypeLabels).find(([, value]) => value === label);
@@ -236,14 +236,14 @@ export const selectBallotByBallotID = (state: RootState, ballotId: string) => {
 		const n = Number(m[2]);
 		return ballots.find((b) => b.Type === type && b.number === n);
 	}
-	m = ballotId.match(/(.+)-(I|R)(\d*)/);
+	m = ballotLabel.match(/(.+)-(I|R)(\d*)/);
 	if (m) {
 		const project = m[1];
 		let stage = 0;
 		if (m[2] === "R") stage = Number(m[3]);
 		return ballots.find((b) => b.Type === BallotType.SA && b.Project === project && b.stage === stage);
 	}
-	m = ballotId.match(/\d+/);
+	m = ballotLabel.match(/\d+/);
 	if (m) {
 		const id = Number(m[0]);
 		return ballots.find((b) => b.id === id);

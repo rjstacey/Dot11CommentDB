@@ -9,14 +9,14 @@ const route: RouteObject = {
 		{
 			index: true,
 			loader: indexLoader,
-			element: null,
+			element: null
 		},
 		{
-			path: ":ballotId",
+			path: ":ballotLabel",
 			loader: votersLoader,
-			element: <VotersMain />,
-		},
-	],
+			element: <VotersMain />
+		}
+	]
 };
 
 export default route;

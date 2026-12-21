@@ -1,5 +1,5 @@
 import type { RouteObject } from "react-router";
-import { indexLoader, resultsLoader } from "./laoder";
+import { indexLoader, resultsLoader } from "./loader";
 import { AppErrorPage } from "../errorPage";
 import { ResultsLayout } from "./layout";
 import { ResultsMain } from "./main";
@@ -10,15 +10,15 @@ const route: RouteObject = {
 		{
 			index: true,
 			loader: indexLoader,
-			element: null,
+			element: null
 		},
 		{
-			path: ":ballotId",
+			path: ":ballotLabel",
 			loader: resultsLoader,
 			element: <ResultsMain />,
-			errorElement: <AppErrorPage />,
-		},
-	],
+			errorElement: <AppErrorPage />
+		}
+	]
 };
 
 export default route;

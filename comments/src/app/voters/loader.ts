@@ -2,7 +2,7 @@ import type { LoaderFunction } from "react-router";
 import { store } from "@/store";
 import { selectIsOnline } from "@/store/offline";
 import { selectGroup, AccessLevel } from "@/store/groups";
-import { loadBallots, selectBallotByBallotID, selectBallotSeriesId, setCurrentBallotId } from "@/store/ballots";
+import { loadBallots, selectBallotByLabel, selectBallotSeriesId, setCurrentBallotId } from "@/store/ballots";
 import { clearVoters, loadVoters, selectVotersState } from "@/store/voters";
 
 export function refresh() {
@@ -17,21 +17,21 @@ export const indexLoader: LoaderFunction = async () => {
 };
 
 export const votersLoader: LoaderFunction = async ({ params }) => {
-	const { groupName, ballotId } = params;
+	const { groupName, ballotLabel } = params;
 	if (!groupName) throw new Error("Route error: groupName not set");
-	if (!ballotId) throw new Error("Route error: ballotId not set");
+	if (!ballotLabel) throw new Error("Route error: ballotLabel not set");
 
 	const { dispatch, getState } = store;
 	const isOnline = selectIsOnline(getState());
 
 	if (isOnline) await dispatch(loadBallots(groupName));
 
-	const ballot = selectBallotByBallotID(getState(), ballotId);
+	const ballot = selectBallotByLabel(getState(), ballotLabel);
 	if (ballot) {
 		dispatch(setCurrentBallotId(ballot.id));
 
 		const group = selectGroup(getState(), ballot.groupId!);
-		if (!group) throw new Error(`Group for ${ballotId} not found`);
+		if (!group) throw new Error(`Group for ${ballotLabel} not found`);
 		const access = group.permissions.results || AccessLevel.none;
 		if (access < AccessLevel.ro) throw new Error("You do not have permission to view this data");
 
@@ -39,7 +39,7 @@ export const votersLoader: LoaderFunction = async ({ params }) => {
 		if (isOnline) dispatch(ballotSeries_id ? loadVoters(ballotSeries_id) : clearVoters());
 	} else {
 		dispatch(clearVoters());
-		throw new Error(`Ballot ${ballotId} not found`);
+		throw new Error(`Ballot ${ballotLabel} not found`);
 	}
 
 	return null;

@@ -3,7 +3,7 @@ import isEqual from "lodash.isequal";
 import { store } from "@/store";
 import { selectIsOnline } from "@/store/offline";
 import { selectGroup, AccessLevel } from "@/store/groups";
-import { loadBallots, selectBallotByBallotID, setCurrentBallotId, selectCurrentBallotId } from "@/store/ballots";
+import { loadBallots, selectBallotByLabel, setCurrentBallotId, selectCurrentBallotId } from "@/store/ballots";
 import { clearComments, loadComments, selectCommentsState, setSelected } from "@/store/comments";
 import { selectCommentsLayout, setCommentsLayout } from "@/hooks/commentsLayout";
 
@@ -17,21 +17,21 @@ export const indexLoader: LoaderFunction = async () => {
 	store.dispatch(clearComments());
 };
 
-export const ballotIdLoader = async ({ params }: LoaderFunctionArgs): Promise<number> => {
-	const { groupName, ballotId } = params;
+export const ballotLabelLoader = async ({ params }: LoaderFunctionArgs): Promise<number> => {
+	const { groupName, ballotLabel } = params;
 	if (!groupName) throw new Error("Route error: groupName not set");
-	if (!ballotId) throw new Error("Route error: ballotId not set");
+	if (!ballotLabel) throw new Error("Route error: ballotLabel not set");
 
 	const { dispatch, getState } = store;
 	const isOnline = selectIsOnline(getState());
 
 	if (isOnline) await dispatch(loadBallots(groupName));
 
-	const ballot = selectBallotByBallotID(getState(), ballotId);
+	const ballot = selectBallotByLabel(getState(), ballotLabel);
 	dispatch(setCurrentBallotId(ballot ? ballot.id : null));
 	if (ballot) {
 		const group = selectGroup(getState(), ballot.groupId!);
-		if (!group) throw new Error(`Group for ${ballotId} not found`);
+		if (!group) throw new Error(`Group for ${ballotLabel} not found`);
 		const access = group.permissions.comments || AccessLevel.none;
 		if (access < AccessLevel.ro) throw new Error("You do not have permission to view this data");
 
@@ -39,12 +39,12 @@ export const ballotIdLoader = async ({ params }: LoaderFunctionArgs): Promise<nu
 		return ballot.id;
 	} else {
 		dispatch(clearComments());
-		throw new Error(`Ballot ${ballotId} not found`);
+		throw new Error(`Ballot ${ballotLabel} not found`);
 	}
 };
 
 export const commentsLoader: LoaderFunction = async (args) => {
-	const ballotId = await ballotIdLoader(args);
+	const ballotId = await ballotLabelLoader(args);
 
 	const { dispatch, getState } = store;
 
