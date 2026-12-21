@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { Button } from "react-bootstrap";
 
 import { useCommentsLayout } from "@/hooks/commentsLayout";

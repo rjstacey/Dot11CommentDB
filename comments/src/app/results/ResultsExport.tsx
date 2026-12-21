@@ -57,7 +57,7 @@ function ResultsExportForm({ ballots, close }: { ballots: Ballot[]; close: () =>
 	);
 }
 
-export function ResultsExport({ ballot }: { ballot?: Ballot }) {
+export function ResultsExport() {
 	const [show, setShow] = useState(false);
 	const ballots = useAppSelector(selectCurrentBallotSeries);
 

@@ -47,7 +47,6 @@ export const commentsLoader: LoaderFunction = async (args) => {
 	const ballot_id = await ballotIdLoader(args);
 
 	const { dispatch, getState } = store;
-	const isOnline = selectIsOnline(getState());
 
 	const url = new URL(args.request.url);
 	const layout = url.searchParams.get("layout");

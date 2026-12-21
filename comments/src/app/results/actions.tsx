@@ -7,9 +7,8 @@ import { BallotSelectNav } from "@/components/BallotSelectNav";
 import { ShowDetailButton } from "@/components/ShowDetailButton";
 
 import { useAppSelector } from "@/store/hooks";
-import { selectResultsBallot_id, resultsSelectors, resultsActions } from "@/store/results";
+import { resultsSelectors, resultsActions } from "@/store/results";
 import { useResultsLayout } from "@/hooks/resultsLayout";
-import { selectBallot } from "@/store/ballots";
 import { selectIsOnline } from "@/store/offline";
 
 import { refresh } from "./laoder";
@@ -18,10 +17,6 @@ import { tableColumns } from "./tableColumns";
 export function ResultsActions() {
 	const isOnline = useAppSelector(selectIsOnline);
 
-	const resultsBallot_id = useAppSelector(selectResultsBallot_id);
-	const resultsBallot = useAppSelector((state) =>
-		resultsBallot_id ? selectBallot(state, resultsBallot_id) : undefined
-	);
 	const { isNarrow, showDetail, toggleShowDetail } = useResultsLayout();
 
 	return (
@@ -35,7 +30,7 @@ export function ResultsActions() {
 			</div>
 			<div className="d-flex justify-content-end align-items-center gap-2">
 				<ResultsSummary />
-				<ResultsExport ballot={resultsBallot} />
+				<ResultsExport />
 				<Button
 					variant="outline-secondary"
 					className="bi-arrow-repeat"

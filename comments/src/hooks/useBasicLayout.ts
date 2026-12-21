@@ -13,8 +13,8 @@ export function useBasicLayout({
 	selectUiProperties,
 	setUiProperties
 }: {
-	selectUiProperties: (state: RootState) => Record<string, any>;
-	setUiProperties: (properties: Record<string, any>) => Action;
+	selectUiProperties: (state: RootState) => Record<string, unknown>;
+	setUiProperties: (properties: { showDetail: boolean } | { panelWidths: Record<string, number> }) => Action;
 }) {
 	const dispatch = useAppDispatch();
 	const showDetail = useAppSelector((state) => (selectUiProperties(state).showDetail || false) as boolean);

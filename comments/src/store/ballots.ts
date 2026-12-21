@@ -12,7 +12,7 @@ import {
 } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import { selectGroupEntities, selectTopLevelGroupByName, AccessLevel, Group } from "./groups";
+import { selectGroupEntities, selectTopLevelGroupByName, AccessLevel } from "./groups";
 
 import { Ballot, ballotsSchema, BallotUpdate, BallotChange, BallotCreate, BallotType } from "@802tools/schemas/ballots";
 
@@ -132,7 +132,6 @@ const slice = createAppTableDataSlice({
 			const { entities } = state;
 			const ballot = id ? entities[id] : undefined;
 			const groupId = ballot?.groupId || null;
-			const project = ballot?.Project || null;
 			state.currentBallot_id = ballot ? ballot.id : null;
 			state.currentGroupId = groupId;
 		},
@@ -160,10 +159,8 @@ const slice = createAppTableDataSlice({
 					state.lastLoad = new Date().toISOString();
 					const { entities, currentBallot_id: id } = state;
 					const ballot = id ? entities[id] : undefined;
-					const groupId = ballot?.groupId || null;
-					const project = ballot?.Project || null;
-					state.currentBallot_id = ballot ? ballot.id : null;
-					state.currentGroupId = groupId;
+					state.currentBallot_id = ballot?.id ?? null;
+					state.currentGroupId = ballot?.groupId ?? null;
 				}
 			)
 			.addMatcher(
