@@ -4,10 +4,9 @@
 import ExcelJS from "exceljs";
 import type { Response } from "express";
 import type { UserContext } from "./users.js";
-import type { Ballot } from "@802tools/schemas/ballots.js";
+import { type Ballot, getBallotLabel } from "@802tools/schemas/ballots.js";
 import type { Result } from "@802tools/schemas/results.js";
 import { getSheetName } from "./commentsSpreadsheet.js";
-import { getBallotLabel } from "./ballots.js";
 
 function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 	let colNum = 1;

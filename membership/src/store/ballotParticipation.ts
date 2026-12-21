@@ -2,7 +2,7 @@ import { createSelector, createAction, createEntityAdapter, Action, PayloadActio
 import { DateTime } from "luxon";
 
 import { fetcher, createAppTableDataSlice, FieldType, getAppTableDataSelectors, Fields } from "@802tools/common";
-import { BallotType, type Ballot } from "@802tools/schemas/ballots";
+import { BallotType, type Ballot, getBallotLabel } from "@802tools/schemas/ballots";
 import {
 	type BallotSeries,
 	type BallotSeriesParticipationSummary,
@@ -16,6 +16,7 @@ import { setError } from ".";
 import { selectMemberEntities, Member, ExpectedStatusType, StatusType } from "./members";
 
 export type { Ballot, BallotSeries, BallotSeriesParticipationSummary, RecentBallotSeriesParticipation };
+export { getBallotLabel };
 
 export const fields: Fields = {
 	id: { label: "id", type: FieldType.NUMERIC },
@@ -39,18 +40,6 @@ export const BallotTypeLabels = {
 	[BallotType.WG]: "LB",
 	[BallotType.SA]: "SA"
 };
-
-export function getBallotLabel(ballot: Ballot) {
-	if (ballot.Type === BallotType.CC) {
-		return "CC" + (ballot.number || "(Blank)");
-	} else if (ballot.Type === BallotType.WG) {
-		return "LB" + (ballot.number || "(Blank)");
-	} else if (ballot.Type === BallotType.SA) {
-		return ballot.Project + "-" + (ballot.stage === 0 ? "I" : "R" + ballot.stage);
-	}
-
-	return ballot.id.toString();
-}
 
 export type SyncedBallotSeries = BallotSeries & {
 	ballotNames: string[];

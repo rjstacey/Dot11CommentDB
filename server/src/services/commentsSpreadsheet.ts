@@ -3,11 +3,10 @@
  */
 import ExcelJS from "exceljs";
 import { isCorrectSpreadsheetHeader } from "../utils/index.js";
-import type { Ballot } from "@802tools/schemas/ballots.js";
+import { type Ballot, BallotType, getBallotLabel } from "@802tools/schemas/ballots.js";
 import { getCommentStatus, type CommentResolution, type CommentsExportStyle } from "@802tools/schemas/comments.js";
 import type { UserContext } from "./users.js";
 import type { Response } from "express";
-import { BallotType, getBallotLabel } from "./ballots.js";
 import { getComments } from "./comments.js";
 import { getUserMembers } from "./members.js";
 import { type UserMember } from "@802tools/schemas/members.js";

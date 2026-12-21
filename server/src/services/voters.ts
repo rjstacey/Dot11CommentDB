@@ -10,8 +10,7 @@ import db from "../utils/database.js";
 import { getMembersSnapshot } from "./members.js";
 import type { UserContext } from "./users.js";
 import type { Voter, VoterQuery, VoterCreate, VoterUpdate } from "@802tools/schemas/voters.js";
-import { Ballot } from "@802tools/schemas/ballots.js";
-import { getBallotLabel } from "./ballots.js";
+import { type Ballot, getBallotLabel } from "@802tools/schemas/ballots.js";
 
 type VoterFromSpreadsheet = {
 	SAPIN: number;

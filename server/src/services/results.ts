@@ -8,11 +8,11 @@ import { getIeeeClientOrThrow, type UserContext } from "./users.js";
 import { parseEpollResults, parseEpollResultsHtml } from "./epoll.js";
 import { parseMyProjectResults } from "./myProjectSpreadsheets.js";
 import { genResultsSpreadsheet } from "./resultsSpreadsheet.js";
-import { getBallotSeries, getBallotLabel } from "./ballots.js";
+import { getBallotSeries } from "./ballots.js";
 import { getMember } from "./members.js";
 import type { Group } from "@802tools/schemas/groups.js";
 import type { Result, ResultUpdate } from "@802tools/schemas/results.js";
-import { type Ballot, type ResultsSummary, BallotType } from "@802tools/schemas/ballots.js";
+import { type Ballot, type ResultsSummary, BallotType, getBallotLabel } from "@802tools/schemas/ballots.js";
 
 export type ResultDB = {
 	id: string;

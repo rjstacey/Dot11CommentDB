@@ -14,10 +14,18 @@ import {
 import type { RootState, AppThunk } from ".";
 import { selectGroupEntities, selectTopLevelGroupByName, AccessLevel } from "./groups";
 
-import { Ballot, ballotsSchema, BallotUpdate, BallotChange, BallotCreate, BallotType } from "@802tools/schemas/ballots";
+import {
+	Ballot,
+	ballotsSchema,
+	BallotUpdate,
+	BallotChange,
+	BallotCreate,
+	BallotType,
+	getBallotLabel
+} from "@802tools/schemas/ballots";
 
 export type { Ballot, BallotUpdate, BallotChange, BallotCreate };
-export { AccessLevel, BallotType };
+export { AccessLevel, BallotType, getBallotLabel };
 
 export type SyncedBallot = Ballot & {
 	GroupName: string;
@@ -63,18 +71,6 @@ export const fields = {
 
 export function getStage(ballot: Ballot) {
 	return ballot.stage === 0 ? "Initial" : `Recirc ${ballot.stage}`;
-}
-
-export function getBallotLabel(ballot: Ballot) {
-	if (ballot.Type === BallotType.CC) {
-		return "CC" + (ballot.number || "(Blank)");
-	} else if (ballot.Type === BallotType.WG) {
-		return "LB" + (ballot.number || "(Blank)");
-	} else if (ballot.Type === BallotType.SA) {
-		return ballot.Project + "-" + (ballot.stage === 0 ? "I" : "R" + ballot.stage);
-	}
-
-	return ballot.id.toString();
 }
 
 export const getEncodedBallotLabel = (ballot: Ballot) => encodeURIComponent(getBallotLabel(ballot));
