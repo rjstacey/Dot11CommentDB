@@ -3,7 +3,7 @@ import { Button } from "react-bootstrap";
 import { useAppSelector } from "@/store/hooks";
 import { refresh } from "../comments/loader";
 import { selectIsOnline } from "@/store/offline";
-import ProjectBallotSelector from "@/components/ProjectBallotSelector";
+import { BallotSelectNav } from "@/components/BallotSelectNav";
 import { useReportData } from "./reportData";
 import { renderTableToClipboard } from "./clipboard";
 
@@ -15,7 +15,7 @@ export function ReportsActions() {
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
 			<div className="d-flex align-items-center gap-2">
-				<ProjectBallotSelector />
+				<BallotSelectNav />
 			</div>
 			<div className="d-flex justify-content-end gap-2">
 				<Button

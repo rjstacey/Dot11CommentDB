@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import { Select, SelectRendererProps } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
-import { selectGroupProjectOptions, GroupProjectOption } from "@/store/ballots";
+import { selectProjectOptions } from "@/store/ballots";
+
+type ProjectOption = {
+	value: string;
+	label: string;
+};
 
 function SelectProject({
 	value,
@@ -16,41 +21,30 @@ function SelectProject({
 	readOnly?: boolean;
 } & Pick<
 	React.ComponentProps<typeof Select>,
-	| "placeholder"
-	| "readOnly"
-	| "disabled"
-	| "style"
-	| "id"
-	| "className"
-	| "isInvalid"
+	"placeholder" | "readOnly" | "disabled" | "style" | "id" | "className" | "isInvalid"
 >) {
-	const existingOptions = useAppSelector(selectGroupProjectOptions);
-	const [options, setOptions] = useState<GroupProjectOption[]>([]);
+	const existingOptions: ProjectOption[] = useAppSelector((state) => selectProjectOptions(state, groupId));
+	const [options, setOptions] = useState<ProjectOption[]>([]);
 
 	useEffect(() => {
-		setOptions(existingOptions.filter((o) => o.groupId === groupId));
-	}, [existingOptions, groupId]);
+		setOptions(existingOptions);
+	}, [existingOptions]);
 
-	const values = options.filter((o) => value === o.project);
+	const values = options.filter((o) => value === o.value);
 	if (value && values.length === 0) {
-		const option: GroupProjectOption = {
-			groupId: groupId,
-			project: value,
-			label: value,
+		const option = {
+			value,
+			label: value
 		};
 		setOptions(options.concat(option));
 	}
 
-	const handleChange = (values: typeof options) =>
-		onChange((values.length > 0 && values[0].project) || "");
+	const handleChange = (values: typeof options) => onChange((values.length > 0 && values[0].value) || "");
 
-	async function createOption({
-		state,
-	}: SelectRendererProps<GroupProjectOption>) {
-		const option: GroupProjectOption = {
-			groupId: groupId,
-			project: state.search,
-			label: state.search,
+	async function createOption({ state }: SelectRendererProps<ProjectOption>) {
+		const option: ProjectOption = {
+			value: state.search,
+			label: state.search
 		};
 		setOptions(options.concat(option));
 		return option;
@@ -67,8 +61,8 @@ function SelectProject({
 			clearable
 			searchable
 			dropdownPosition="auto"
-			valueField="project"
-			labelField="project"
+			valueField="value"
+			labelField="label"
 			readOnly={readOnly || !groupId}
 			{...otherProps}
 		/>

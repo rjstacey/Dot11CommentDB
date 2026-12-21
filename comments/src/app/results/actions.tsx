@@ -1,9 +1,9 @@
 import { Button } from "react-bootstrap";
-import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
+import { TableColumnSelector } from "@802tools/common";
 
 import { ResultsSummary } from "./ResultsSummary";
 import { ResultsExport } from "./ResultsExport";
-import ProjectBallotSelector from "@/components/ProjectBallotSelector";
+import { BallotSelectNav } from "@/components/BallotSelectNav";
 import { ShowDetailButton } from "@/components/ShowDetailButton";
 
 import { useAppSelector } from "@/store/hooks";
@@ -27,7 +27,7 @@ export function ResultsActions() {
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
 			<div className="d-flex align-items-center gap-2">
-				<ProjectBallotSelector />
+				<BallotSelectNav />
 			</div>
 			<div className="d-flex align-items-center gap-2">
 				<TableColumnSelector columns={tableColumns} selectors={resultsSelectors} actions={resultsActions} />

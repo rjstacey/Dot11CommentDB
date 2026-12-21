@@ -10,7 +10,7 @@ import { useVotersLayout } from "@/hooks/votersLayout";
 import { refresh } from "./loader";
 import { VotersImport } from "./VotersImport";
 import { VotersExport } from "./VotersExport";
-import ProjectBallotSelector from "@/components/ProjectBallotSelector";
+import { BallotSelectNav } from "@/components/BallotSelectNav";
 import { ShowDetailButton } from "@/components/ShowDetailButton";
 
 import { tableColumns } from "./tableColumns";
@@ -38,7 +38,7 @@ export function VotersActions() {
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
 			<div className="d-flex align-items-center gap-2">
-				<ProjectBallotSelector />
+				<BallotSelectNav />
 			</div>
 			{isWgBallot && (
 				<div className="d-flex justify-content-end gap-2">

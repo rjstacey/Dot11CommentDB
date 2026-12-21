@@ -9,7 +9,7 @@ import { selectCommentsState, selectCommentsAccess, AccessLevel } from "@/store/
 import { selectIsOnline } from "@/store/offline";
 import { useCommentsLayout } from "@/hooks/commentsLayout";
 
-import ProjectBallotSelector from "@/components/ProjectBallotSelector";
+import { BallotSelectNav } from "@/components/BallotSelectNav";
 import { CommentsListColumnSelector } from "../list";
 import { refresh } from "../loader";
 import { ShowDetailButton } from "./ShowDetailButton";
@@ -25,7 +25,7 @@ export function CommentsActions() {
 
 	return (
 		<div className="d-flex w-100 justify-content-between align-items-center gap-2">
-			<ProjectBallotSelector />
+			<BallotSelectNav />
 
 			<div className="d-flex align-items-center gap-2">
 				<CommentsListColumnSelector />

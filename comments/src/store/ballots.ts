@@ -95,15 +95,10 @@ export function getField(entity: SyncedBallot, dataKey: string) {
 	return entity[dataKey as keyof SyncedBallot];
 }
 
-export type GroupProject = {
-	groupId: string | null;
-	project: string | null;
-};
-
 type ExtraState = {
 	groupName: string | null;
 	lastLoad: string | null;
-	currentGroupProject: GroupProject;
+	currentGroupId: string | null;
 	currentBallot_id: number | null;
 	chooseFromActiveGroups?: boolean;
 };
@@ -111,7 +106,7 @@ type ExtraState = {
 const initialState: ExtraState = {
 	groupName: null,
 	lastLoad: null,
-	currentGroupProject: { groupId: null, project: null },
+	currentGroupId: null,
 	currentBallot_id: null,
 	chooseFromActiveGroups: true
 };
@@ -127,11 +122,10 @@ const slice = createAppTableDataSlice({
 	sortComparer,
 	initialState,
 	reducers: {
-		setCurrentGroupProject(state, action: PayloadAction<GroupProject>) {
-			const { groupId, project } = action.payload;
+		setCurrentGroupId(state, action: PayloadAction<string | null>) {
+			const groupId = action.payload;
 			state.currentBallot_id = null;
-			state.currentGroupProject.groupId = groupId;
-			state.currentGroupProject.project = project;
+			state.currentGroupId = groupId;
 		},
 		setCurrentBallot_id(state, action: PayloadAction<number | null>) {
 			const id = action.payload;
@@ -140,8 +134,7 @@ const slice = createAppTableDataSlice({
 			const groupId = ballot?.groupId || null;
 			const project = ballot?.Project || null;
 			state.currentBallot_id = ballot ? ballot.id : null;
-			state.currentGroupProject.groupId = groupId;
-			state.currentGroupProject.project = project;
+			state.currentGroupId = groupId;
 		},
 		setChooseFromActiveGroups(state, action: PayloadAction<boolean>) {
 			state.chooseFromActiveGroups = action.payload;
@@ -170,8 +163,7 @@ const slice = createAppTableDataSlice({
 					const groupId = ballot?.groupId || null;
 					const project = ballot?.Project || null;
 					state.currentBallot_id = ballot ? ballot.id : null;
-					state.currentGroupProject.groupId = groupId;
-					state.currentGroupProject.project = project;
+					state.currentGroupId = groupId;
 				}
 			)
 			.addMatcher(
@@ -181,8 +173,7 @@ const slice = createAppTableDataSlice({
 					state.valid = false;
 					state.lastLoad = null;
 					state.currentBallot_id = null;
-					state.currentGroupProject.groupId = null;
-					state.currentGroupProject.project = null;
+					state.currentGroupId = null;
 				}
 			);
 	}
@@ -200,7 +191,7 @@ const {
 	updateMany,
 	setOne,
 	removeMany,
-	setCurrentGroupProject: setCurrentGroupProjectLocal,
+	setCurrentGroupId: setCurrentGroupIdLocal,
 	setCurrentBallot_id: setCurrentBallotIdLocal,
 	setUiProperties,
 	setSelected: setSelectedBallots,
@@ -224,7 +215,7 @@ const selectBallotsAge = (state: RootState) => {
 export const selectBallotIds = (state: RootState) => selectBallotsState(state).ids;
 export const selectBallotEntities = (state: RootState) => selectBallotsState(state).entities;
 export const selectCurrentBallot_id = (state: RootState) => selectBallotsState(state).currentBallot_id;
-export const selectCurrentGroupProject = (state: RootState) => selectBallotsState(state).currentGroupProject;
+export const selectCurrentGroupId = (state: RootState) => selectBallotsState(state).currentGroupId;
 export const selectCurrentBallotID = (state: RootState) => {
 	const { currentBallot_id, entities } = selectBallotsState(state);
 	if (currentBallot_id === null) return;
@@ -297,68 +288,23 @@ export const selectBallotsAccess = (state: RootState) => {
 	return group?.permissions.ballots || AccessLevel.none;
 };
 
-export type GroupProjectOption = GroupProject & {
-	label: string;
-};
-
-function renderGroupName(group: Group, entities: ReturnType<typeof selectGroupEntities>) {
-	let label: string;
-	if (group.type === "wg") {
-		label = group.name;
-	} else {
-		const groups = [group];
-		let g: Group | undefined = group;
-		do {
-			g = g.parent_id ? entities[g.parent_id] : undefined;
-			if (g && g.type !== "wg") groups.unshift(g);
-		} while (g && g.type !== "wg");
-		label = groups.map((g) => g.name).join(" / ");
-	}
-
-	return label;
-}
-
-/* Generate project list from the ballot pool */
-export const selectGroupProjectOptions = createSelector(
+/* Generate list of project options for a given group */
+export const selectProjectOptions = createSelector(
 	selectBallotIds,
 	selectBallotEntities,
-	selectGroupEntities,
-	selectChooseFromActiveGroups,
-	(ballotIds, ballotEntities, groupEntities, chooseFromActiveGroups) => {
-		const options: GroupProjectOption[] = [];
+	(state: RootState, groupId: string | null) => groupId,
+	(ballotIds, ballotEntities, groupId) => {
+		const options: { value: string; label: string }[] = [];
 		for (const id of ballotIds) {
 			const ballot = ballotEntities[id]!;
-			const group = groupEntities[ballot.groupId];
-			if (group) {
-				if (chooseFromActiveGroups && !group.status) continue;
-				if (options.find((o) => o.groupId === ballot.groupId && o.project === ballot.Project)) continue;
-				const label = renderGroupName(group, groupEntities) + " / " + ballot.Project;
-				options.push({
-					groupId: ballot.groupId,
-					project: ballot.Project,
-					label
-				});
-			}
+			if (groupId && ballot.groupId !== groupId) continue;
+			if (options.find((o) => o.value === ballot.Project)) continue;
+			options.push({
+				value: ballot.Project,
+				label: ballot.Project
+			});
 		}
 		return options.sort((o1, o2) => o1.label.localeCompare(o2.label));
-	}
-);
-
-/* Generate ballot list for current project or all ballots if current project not set */
-export const selectBallotOptions = createSelector(
-	selectBallotIds,
-	selectBallotEntities,
-	selectCurrentGroupProject,
-	(ids, entities, groupProject) => {
-		let ballots = ids.map((id) => entities[id]!);
-		if (groupProject.groupId || groupProject.project) {
-			ballots = ballots.filter((b) => b.groupId === groupProject.groupId && b.Project === groupProject.project);
-		}
-		return ballots.map((b) => {
-			let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotId(b);
-			label += ` on ${b.Project}/${b.Document}`;
-			return { value: b.id, label };
-		});
 	}
 );
 
@@ -425,24 +371,19 @@ export const updateBallotsLocal =
 		dispatch(updateMany(updates));
 	};
 
-export const setCurrentGroupProject =
-	(groupProject: GroupProject): AppThunk<Ballot | undefined> =>
+export const setCurrentGroupId =
+	(groupId: string | null): AppThunk<Ballot | undefined> =>
 	async (dispatch, getState) => {
 		// See if the current ballot matches
 		const currentBallot = selectCurrentBallot(getState());
-		if (
-			currentBallot &&
-			currentBallot.groupId === groupProject.groupId &&
-			currentBallot.Project === groupProject.project
-		)
-			return currentBallot;
+		if (currentBallot && currentBallot.groupId === groupId) return currentBallot;
 
 		// Find newest ballot for this project
 		const ballots = selectBallots(getState())
-			.filter((b) => b.groupId === groupProject.groupId && b.Project === groupProject.project)
+			.filter((b) => b.groupId === groupId)
 			.sort((b1, b2) => new Date(b1.End || "").valueOf() - new Date(b2.End || "").valueOf());
 		const ballot = ballots[ballots.length - 1];
-		dispatch(ballot ? setCurrentBallotIdLocal(ballot.id) : setCurrentGroupProjectLocal(groupProject));
+		dispatch(ballot ? setCurrentBallotIdLocal(ballot.id) : setCurrentGroupIdLocal(groupId));
 		return ballot;
 	};
 
