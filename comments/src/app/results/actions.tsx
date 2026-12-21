@@ -11,7 +11,7 @@ import { resultsSelectors, resultsActions } from "@/store/results";
 import { useResultsLayout } from "@/hooks/resultsLayout";
 import { selectIsOnline } from "@/store/offline";
 
-import { refresh } from "./laoder";
+import { refresh } from "./loader";
 import { tableColumns } from "./tableColumns";
 
 export function ResultsActions() {
