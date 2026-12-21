@@ -119,7 +119,7 @@ const ballotsStageFieldsSQL = `
 `;
 
 /**
- * Get all ballots.
+ * Get a list of ballots.
  *
  * @param query Query constraints
  * @returns An array of ballot objects.
@@ -160,19 +160,6 @@ export async function getBallot(id: number) {
 	const [ballot] = await getBallots({ id });
 	if (!ballot) throw new NotFoundError(`No such ballot: ${id}`);
 	return ballot;
-}
-
-/** Derive BallotID from other fields */
-export function getBallotLabel(ballot: Ballot) {
-	if (ballot.Type === BallotType.CC) {
-		return "CC" + (ballot.number || "(Blank)");
-	} else if (ballot.Type === BallotType.WG) {
-		return "LB" + (ballot.number || "(Blank)");
-	} else if (ballot.Type === BallotType.SA) {
-		return ballot.Project + "-" + (ballot.stage === 0 ? "I" : "R" + ballot.stage);
-	}
-
-	return ballot.id.toString();
 }
 
 export async function getBallotWithNewResultsSummary(
