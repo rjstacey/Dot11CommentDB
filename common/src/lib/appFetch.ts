@@ -16,10 +16,7 @@ export class ResponseError extends Error {
 }
 
 function isMessageObject(obj: unknown): obj is { message: string } {
-	return (
-		typeof obj === "object" &&
-		typeof (obj as { message: unknown }).message === "string"
-	);
+	return typeof obj === "object" && typeof (obj as { message: unknown }).message === "string";
 }
 
 function urlParams(params: Record<string, any>) {
@@ -51,11 +48,7 @@ class AppFetch {
 		} else {
 			let s: unknown;
 			try {
-				if (
-					res.headers
-						.get("content-type")
-						?.includes("application/json")
-				) {
+				if (res.headers.get("content-type")?.includes("application/json")) {
 					s = await res.json();
 				} else {
 					s = await res.text();
@@ -76,7 +69,7 @@ class AppFetch {
 
 		options.headers = {
 			Accept: "application/json, text/plain",
-			Authorization: `Bearer ${this.token}`,
+			Authorization: `Bearer ${this.token}`
 		};
 
 		if (params) {
@@ -118,7 +111,7 @@ class AppFetch {
 
 		const options: RequestInit = {
 			method: "GET",
-			headers: { Authorization: `Bearer ${this.token}` },
+			headers: { Authorization: `Bearer ${this.token}` }
 		};
 
 		const res = await fetch(url, options);
@@ -126,8 +119,8 @@ class AppFetch {
 			let filename = "download";
 			const d = res.headers.get("content-disposition");
 			if (d) {
-				const m = d.match(/filename="(.*)"/i);
-				if (m) filename = m[1];
+				const m = d.match(/filename=(?:"([^"]*)"|([^;\s]*))/i);
+				if (m) filename = m[1] ?? m[2];
 			}
 			saveAs(await res.blob(), filename);
 			return filename;
@@ -145,15 +138,13 @@ class AppFetch {
 
 		options.headers = {
 			Authorization: `Bearer ${this.token}`,
-			Accept: "application/octet-stream",
+			Accept: "application/octet-stream"
 		};
 
 		if (file) {
 			options.body = file;
 			options.headers["Content-Type"] = "application/octet-stream";
-			options.headers[
-				"Content-Disposition"
-			] = `attachment; filename="${file.name}"`;
+			options.headers["Content-Disposition"] = `attachment; filename="${file.name}"`;
 		}
 
 		const res = await fetch(url, options);
@@ -161,8 +152,8 @@ class AppFetch {
 			let filename = "download";
 			const d = res.headers.get("content-disposition");
 			if (d) {
-				const m = d.match(/filename="(.*)"/i);
-				if (m) filename = m[1];
+				const m = d.match(/filename=(?:"([^"]*)"|([^;\s]*))/i);
+				if (m) filename = m[1] ?? m[2];
 			}
 			saveAs(await res.blob(), filename);
 			return filename;
@@ -180,7 +171,7 @@ class AppFetch {
 			Authorization: `Bearer ${this.token}`,
 			Accept: "application/json",
 			"Content-Type": "application/octet-stream",
-			"Content-Disposition": `attachment; filename="${file.name}"`,
+			"Content-Disposition": `attachment; filename="${file.name}"`
 		};
 		options.body = file;
 
