@@ -4,13 +4,13 @@
  */
 import { Request, Response, NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import { ForbiddenError, BadRequestError } from "@/utils/index.js";
+import { ForbiddenError, BadRequestError, fileBufferOrThrow } from "@/utils/index.js";
 import {
 	sessionAttendanceSummaryCreatesSchema,
 	sessionAttendanceSummaryUpdatesSchema,
 	sessionAttendanceSummaryIdsSchema,
 	sessionAttendanceSummaryQuerySchema,
-	sessionAttendeesExportQuerySchema,
+	sessionAttendeesExportQuerySchema
 } from "@802tools/schemas/attendances.js";
 import {
 	getAttendances,
@@ -21,27 +21,12 @@ import {
 	loadRegistration,
 	exportAttendeesForMinutes,
 	deleteAllSessionAttendances,
-	exportAttendeesForDVL,
+	exportAttendeesForDVL
 } from "@/services/attendances.js";
-
-function fileBufferOrThrow(req: Request): { filename: string; buffer: Buffer } {
-	if (!req.body) throw new BadRequestError("Missing file");
-	let filename: string;
-	const d = req.headers["content-disposition"];
-	if (d) {
-		const m = d.match(/filename="(.*)"/i);
-		if (m) {
-			filename = m[1];
-			return { filename, buffer: req.body };
-		}
-	}
-	throw new BadRequestError("Missing filename");
-}
 
 function sessionIdOrThrow(req: Request): number {
 	const session_id = Number(req.params.session_id);
-	if (isNaN(session_id))
-		throw new BadRequestError("Bad path parameter :session_id");
+	if (isNaN(session_id)) throw new BadRequestError("Bad path parameter :session_id");
 	return session_id;
 }
 
@@ -53,8 +38,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 		const grant =
 			(req.method === "GET" && access >= AccessLevel.ro) ||
 			(req.method === "PATCH" && access >= AccessLevel.rw) ||
-			((req.method === "DELETE" || req.method === "POST") &&
-				access >= AccessLevel.admin);
+			((req.method === "DELETE" || req.method === "POST") && access >= AccessLevel.admin);
 
 		if (grant) {
 			next();
@@ -67,18 +51,13 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
-async function getSessionIdExport(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function getSessionIdExport(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
 		const group = req.group!;
 		const session_id = sessionIdOrThrow(req);
 		const params = sessionAttendeesExportQuerySchema.parse(req.query);
-		if (params.format === "minutes")
-			await exportAttendeesForMinutes(user, group, session_id, res);
+		if (params.format === "minutes") await exportAttendeesForMinutes(user, group, session_id, res);
 		else await exportAttendeesForDVL(user, group, session_id, res);
 		res.end();
 	} catch (error) {
@@ -86,11 +65,7 @@ async function getSessionIdExport(
 	}
 }
 
-async function postSessionIdImport(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function postSessionIdImport(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
 		const group = req.group!;
@@ -104,26 +79,15 @@ async function postSessionIdImport(
 	}
 }
 
-async function postSessionIdLoad(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function postSessionIdLoad(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
 		const group = req.group!;
 		const session_id = sessionIdOrThrow(req);
 		const format = req.query.format;
-		if (format && format !== "registration")
-			throw new BadRequestError("Invalid format parameter");
+		if (format && format !== "registration") throw new BadRequestError("Invalid format parameter");
 		const { filename, buffer } = fileBufferOrThrow(req);
-		const data = await loadRegistration(
-			user,
-			group,
-			session_id,
-			filename,
-			buffer,
-		);
+		const data = await loadRegistration(user, group, session_id, filename, buffer);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -141,11 +105,7 @@ async function get(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
-async function removeSessionId(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function removeSessionId(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupId = req.group!.id;
 		const session_id = sessionIdOrThrow(req);
@@ -159,9 +119,7 @@ async function removeSessionId(
 async function addMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupId = req.group!.id;
-		const attendances = sessionAttendanceSummaryCreatesSchema.parse(
-			req.body,
-		);
+		const attendances = sessionAttendanceSummaryCreatesSchema.parse(req.body);
 		const data = await addAttendances(groupId, attendances);
 		res.json(data);
 	} catch (error) {

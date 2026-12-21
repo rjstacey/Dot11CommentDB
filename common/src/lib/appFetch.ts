@@ -1,4 +1,5 @@
-import { saveAs } from "file-saver";
+import saveAs from "file-saver";
+import { create as createContentDisposition, parse as parseContentDisposition } from "content-disposition";
 import { loginAndReturn } from "./user";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -16,7 +17,7 @@ export class ResponseError extends Error {
 }
 
 function isMessageObject(obj: unknown): obj is { message: string } {
-	return typeof obj === "object" && typeof (obj as { message: unknown }).message === "string";
+	return obj !== null && typeof obj === "object" && typeof (obj as { message: unknown }).message === "string";
 }
 
 function urlParams(params: Record<string, any>) {
@@ -119,15 +120,13 @@ class AppFetch {
 			let filename = "download";
 			const d = res.headers.get("content-disposition");
 			if (d) {
-				const m = d.match(/filename=(?:"([^"]*)"|([^;\s]*))/i);
-				if (m) filename = m[1] ?? m[2];
+				filename = parseContentDisposition(d).parameters.filename || filename;
 			}
 			saveAs(await res.blob(), filename);
 			return filename;
 		}
 
-		this.responseError(res);
-		return "";
+		return this.responseError(res);
 	}
 
 	/** PATCH that sends a file and returns a modified version of the file */
@@ -144,7 +143,7 @@ class AppFetch {
 		if (file) {
 			options.body = file;
 			options.headers["Content-Type"] = "application/octet-stream";
-			options.headers["Content-Disposition"] = `attachment; filename="${file.name}"`;
+			options.headers["Content-Disposition"] = createContentDisposition(file.name);
 		}
 
 		const res = await fetch(url, options);
@@ -152,8 +151,7 @@ class AppFetch {
 			let filename = "download";
 			const d = res.headers.get("content-disposition");
 			if (d) {
-				const m = d.match(/filename=(?:"([^"]*)"|([^;\s]*))/i);
-				if (m) filename = m[1] ?? m[2];
+				filename = parseContentDisposition(d).parameters.filename || filename;
 			}
 			saveAs(await res.blob(), filename);
 			return filename;
@@ -171,7 +169,7 @@ class AppFetch {
 			Authorization: `Bearer ${this.token}`,
 			Accept: "application/json",
 			"Content-Type": "application/octet-stream",
-			"Content-Disposition": `attachment; filename="${file.name}"`
+			"Content-Disposition": createContentDisposition(file.name)
 		};
 		options.body = file;
 

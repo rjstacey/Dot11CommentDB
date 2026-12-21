@@ -2,18 +2,14 @@
  * Voters API
  */
 import { Request, Response, NextFunction, Router } from "express";
-import {
-	BadRequestError,
-	ForbiddenError,
-	NotFoundError,
-} from "@/utils/index.js";
+import { ForbiddenError, NotFoundError, fileBufferOrThrow } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { selectWorkingGroup } from "@/services/groups.js";
 import {
 	voterCreatesSchema,
 	voterUpdatesSchema,
 	voterIdsSchema,
-	voterMemberSnapshotParamsSchema,
+	voterMemberSnapshotParamsSchema
 } from "@802tools/schemas/voters.js";
 import {
 	getVoters,
@@ -22,31 +18,15 @@ import {
 	deleteVoters,
 	uploadVoters,
 	votersFromMembersSnapshot,
-	exportVoters,
+	exportVoters
 } from "@/services/voters.js";
 
 function workingGroupOrThrow(req: Request) {
 	const workingGroup = selectWorkingGroup(req.groups!);
 	if (!workingGroup) {
-		throw new NotFoundError(
-			`Can't find working group for ${req.groups![0].id}`
-		);
+		throw new NotFoundError(`Can't find working group for ${req.groups![0].id}`);
 	}
 	return workingGroup;
-}
-
-function fileBufferOrThrow(req: Request): { filename: string; buffer: Buffer } {
-	if (!req.body) throw new BadRequestError("Missing file");
-	let filename: string;
-	const d = req.headers["content-disposition"];
-	if (d) {
-		const m = d.match(/filename="(.*)"/i);
-		if (m) {
-			filename = m[1];
-			return { filename, buffer: req.body };
-		}
-	}
-	throw new BadRequestError("Missing filename");
 }
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
@@ -118,35 +98,21 @@ async function postUpload(req: Request, res: Response, next: NextFunction) {
 		const ballot = req.ballot!;
 		const { filename, buffer } = fileBufferOrThrow(req);
 
-		const data = await uploadVoters(
-			workingGroup.id,
-			ballot.id,
-			filename,
-			buffer
-		);
+		const data = await uploadVoters(workingGroup.id, ballot.id, filename, buffer);
 		res.json(data);
 	} catch (error) {
 		next(error);
 	}
 }
 
-async function postMembersnapshot(
-	req: Request,
-	res: Response,
-	next: NextFunction
-) {
+async function postMembersnapshot(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
 		const workingGroup = workingGroupOrThrow(req);
 		const ballot = req.ballot!;
 		const params = voterMemberSnapshotParamsSchema.parse(req.body);
 		const { date } = params;
-		const data = await votersFromMembersSnapshot(
-			user,
-			workingGroup.id,
-			ballot.id,
-			date
-		);
+		const data = await votersFromMembersSnapshot(user, workingGroup.id, ballot.id, date);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -157,9 +123,6 @@ const router = Router();
 
 router.all(/(.*)/, validatePermissions);
 router.route("/").get(get).patch(updateMany).post(addMany).delete(removeMany);
-router
-	.get("/export", getExport)
-	.post("/upload", postUpload)
-	.post("/membersSnapshot", postMembersnapshot);
+router.get("/export", getExport).post("/upload", postUpload).post("/membersSnapshot", postMembersnapshot);
 
 export default router;

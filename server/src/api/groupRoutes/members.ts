@@ -4,14 +4,14 @@
  * Maintain the members roster.
  */
 import { Request, Response, NextFunction, Router } from "express";
-import { BadRequestError, ForbiddenError } from "@/utils/index.js";
+import { BadRequestError, ForbiddenError, fileBufferOrThrow } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	memberCreatesSchema,
 	memberUpdatesSchema,
 	memberIdsSchema,
 	UpdateRosterOptions,
-	membersExportQuerySchema,
+	membersExportQuerySchema
 } from "@802tools/schemas/members.js";
 import {
 	getMembers,
@@ -32,22 +32,8 @@ import {
 	updateMyProjectRosterWithMemberStatus,
 	exportMembersPublic,
 	exportVotingMembers,
-	membersExport,
+	membersExport
 } from "@/services/members.js";
-
-function fileBufferOrThrow(req: Request): { filename: string; buffer: Buffer } {
-	if (!req.body) throw new BadRequestError("Missing file");
-	let filename: string;
-	const d = req.headers["content-disposition"];
-	if (d) {
-		const m = d.match(/filename="(.*)"/i);
-		if (m) {
-			filename = m[1];
-			return { filename, buffer: req.body };
-		}
-	}
-	throw new BadRequestError("Missing filename");
-}
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {
@@ -57,15 +43,12 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 		const access = group.permissions.members || AccessLevel.none;
 		const grant =
 			// Getting a list of user members requires ro access */
-			(req.method === "GET" &&
-				req.path === "/user" &&
-				access >= AccessLevel.ro) ||
+			(req.method === "GET" && req.path === "/user" && access >= AccessLevel.ro) ||
 			(req.method === "GET" && access >= AccessLevel.rw) ||
 			// Need read-write privileges to update resolutions
 			(req.method === "PATCH" && access >= AccessLevel.rw) ||
 			// Need admin privileges to add or delete resolutions
-			((req.method === "DELETE" || req.method === "POST") &&
-				access >= AccessLevel.admin);
+			((req.method === "DELETE" || req.method === "POST") && access >= AccessLevel.admin);
 
 		if (grant) return next();
 		throw new ForbiddenError();
@@ -114,8 +97,7 @@ async function updateOne(req: Request, res: Response, next: NextFunction) {
 		const group = req.group!;
 		const id = Number(req.params.id);
 		const changes = req.body;
-		if (typeof changes !== "object")
-			throw new BadRequestError("Bad or missing body; expected object");
+		if (typeof changes !== "object") throw new BadRequestError("Bad or missing body; expected object");
 		const data = await updateMembers(group.id, [{ id, changes }]);
 		res.json(data);
 	} catch (error) {
@@ -135,11 +117,7 @@ async function removeMany(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
-async function statusChangeHistory_addMany(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function statusChangeHistory_addMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { body, params } = req;
 		const group = req.group!;
@@ -151,11 +129,7 @@ async function statusChangeHistory_addMany(
 	}
 }
 
-async function statusChangeHistory_updateMany(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function statusChangeHistory_updateMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { body, params } = req;
 		const group = req.group!;
@@ -167,11 +141,7 @@ async function statusChangeHistory_updateMany(
 	}
 }
 
-async function statusChangeHistory_removeMany(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function statusChangeHistory_removeMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { body, params } = req;
 		const group = req.group!;
@@ -183,19 +153,12 @@ async function statusChangeHistory_removeMany(
 	}
 }
 
-async function contactEmails_addOne(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function contactEmails_addOne(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { body, params } = req;
 		const group = req.group!;
 		const id = Number(params.id);
-		if (typeof body !== "object")
-			throw new BadRequestError(
-				"Missing or bad ContactEmails row object",
-			);
+		if (typeof body !== "object") throw new BadRequestError("Missing or bad ContactEmails row object");
 		const data = await addMemberContactEmail(group.id, id, body);
 		res.json(data);
 	} catch (error) {
@@ -203,11 +166,7 @@ async function contactEmails_addOne(
 	}
 }
 
-async function contactEmails_updateOne(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function contactEmails_updateOne(req: Request, res: Response, next: NextFunction) {
 	const group = req.group!;
 	const id = Number(req.params.id);
 	if (isNaN(id)) {
@@ -216,10 +175,7 @@ async function contactEmails_updateOne(
 	}
 	const entry = req.body;
 	try {
-		if (typeof entry !== "object")
-			throw new BadRequestError(
-				"Missing or bad ContactEmails row object",
-			);
+		if (typeof entry !== "object") throw new BadRequestError("Missing or bad ContactEmails row object");
 		const data = await updateMemberContactEmail(group.id, id, entry);
 		res.json(data);
 	} catch (error) {
@@ -227,19 +183,12 @@ async function contactEmails_updateOne(
 	}
 }
 
-async function contactEmails_removeOne(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function contactEmails_removeOne(req: Request, res: Response, next: NextFunction) {
 	try {
 		const group = req.group!;
 		const id = Number(req.params.id);
 		const entry = req.body;
-		if (typeof entry !== "object")
-			throw new BadRequestError(
-				"Missing or bad ContactEmails row object",
-			);
+		if (typeof entry !== "object") throw new BadRequestError("Missing or bad ContactEmails row object");
 		const data = await deleteMemberContactEmail(group.id, id, entry);
 		res.json(data);
 	} catch (error) {
@@ -270,11 +219,7 @@ async function postUpload(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
-async function postMyProjectRoster(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function postMyProjectRoster(req: Request, res: Response, next: NextFunction) {
 	try {
 		const group = req.group!;
 		const { filename, buffer } = fileBufferOrThrow(req);
@@ -285,11 +230,7 @@ async function postMyProjectRoster(
 	}
 }
 
-async function patchMyProjectRoster(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function patchMyProjectRoster(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user, query } = req;
 		const group = req.group!;
@@ -297,25 +238,14 @@ async function patchMyProjectRoster(
 		if (query.appendNew === "true") options.appendNew = true;
 		if (query.removeUnchanged === "true") options.removeUnchanged = true;
 		const { filename, buffer } = fileBufferOrThrow(req);
-		await updateMyProjectRosterWithMemberStatus(
-			user,
-			group.id,
-			options,
-			filename,
-			buffer,
-			res,
-		);
+		await updateMyProjectRosterWithMemberStatus(user, group.id, options, filename, buffer, res);
 		res.end();
 	} catch (error) {
 		next(error);
 	}
 }
 
-async function getMyProjectRoster(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function getMyProjectRoster(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user } = req;
 		const group = req.group!;
@@ -366,11 +296,7 @@ async function getSnapshot(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
-async function getExportMembers(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function getExportMembers(req: Request, res: Response, next: NextFunction) {
 	try {
 		const group = req.group!;
 		const access = group.permissions.members || AccessLevel.none;

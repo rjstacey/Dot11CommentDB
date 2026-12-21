@@ -2,7 +2,7 @@ import { Request, Response, NextFunction, Router } from "express";
 import {
 	membershipEventCreatesSchema,
 	membershipEventUpdatesSchema,
-	membershipEventIdsSchema,
+	membershipEventIdsSchema
 } from "@802tools/schemas/membershipOverTime.js";
 import {
 	getMembershipOverTime,
@@ -10,23 +10,9 @@ import {
 	addMembershipOverTimeEvents,
 	removeMembershipOverTimeEvents,
 	uploadMembershipOverTime,
-	exportMembershipOverTime,
+	exportMembershipOverTime
 } from "@/services/membershipOverTime.js";
-import { BadRequestError } from "@/utils/index.js";
-
-function fileBufferOrThrow(req: Request): { filename: string; buffer: Buffer } {
-	if (!req.body) throw new BadRequestError("Missing file");
-	let filename: string;
-	const d = req.headers["content-disposition"];
-	if (d) {
-		const m = d.match(/filename="(.*)"/i);
-		if (m) {
-			filename = m[1];
-			return { filename, buffer: req.body };
-		}
-	}
-	throw new BadRequestError("Missing filename");
-}
+import { fileBufferOrThrow } from "@/utils/index.js";
 
 async function getAll(req: Request, res: Response, next: NextFunction) {
 	try {

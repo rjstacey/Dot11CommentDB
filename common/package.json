@@ -24,5 +24,8 @@
 	"devDependencies": {
 		"@types/jest": "^30.0.0",
 		"jest": "^30.2.0"
+	},
+	"dependencies": {
+		"content-disposition": "^2.0.1"
 	}
 }
