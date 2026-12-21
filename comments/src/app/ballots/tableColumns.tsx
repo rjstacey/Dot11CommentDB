@@ -10,15 +10,15 @@ import {
 	TableConfig,
 	HeaderCellRendererProps,
 	displayDate,
-	CellRendererProps,
+	CellRendererProps
 } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectGroupEntities } from "@/store/groups";
 import {
 	fields,
-	getBallotId,
-	getEncodedBallotId,
+	getBallotLabel,
+	getEncodedBallotLabel,
 	selectBallotsAccess,
 	ballotsSelectors,
 	ballotsActions,
@@ -26,7 +26,7 @@ import {
 	SyncedBallot,
 	Ballot,
 	AccessLevel,
-	selectBallotEntities,
+	selectBallotEntities
 } from "@/store/ballots";
 
 import { BallotResults } from "./BallotResults";
@@ -34,19 +34,12 @@ import { BallotComments } from "./BallotComments";
 
 const renderHeaderGroupProject = (props: HeaderCellRendererProps) => (
 	<>
-		<TableColumnHeader
-			{...props}
-			dataKey="GroupName"
-			{...fields.GroupName}
-		/>
+		<TableColumnHeader {...props} dataKey="GroupName" {...fields.GroupName} />
 		<TableColumnHeader {...props} dataKey="Project" {...fields.Project} />
 	</>
 );
 
-function CellGroupProject({
-	prevRowId,
-	rowData: ballot,
-}: CellRendererProps<Ballot>) {
+function CellGroupProject({ prevRowId, rowData: ballot }: CellRendererProps<Ballot>) {
 	const ballotEntities = useAppSelector(selectBallotEntities);
 	const groupEntities = useAppSelector(selectGroupEntities);
 	let groupName = "(Blank)";
@@ -57,10 +50,7 @@ function CellGroupProject({
 	let project = ballot.Project;
 	const prevRowBallot = prevRowId ? ballotEntities[prevRowId] : undefined;
 	if (prevRowBallot) {
-		if (
-			ballot.groupId === prevRowBallot.groupId &&
-			ballot.Project === prevRowBallot.Project
-		) {
+		if (ballot.groupId === prevRowBallot.groupId && ballot.Project === prevRowBallot.Project) {
 			groupName = "";
 			project = "";
 		}
@@ -86,7 +76,7 @@ const renderCellStartEnd = ({ rowData }: { rowData: SyncedBallot }) =>
 const lineTruncStyle: React.CSSProperties = {
 	overflow: "hidden",
 	whiteSpace: "nowrap",
-	textOverflow: "ellipses",
+	textOverflow: "ellipses"
 };
 
 const renderHeaderTypeStage = (props: HeaderCellRendererProps) => (
@@ -98,12 +88,8 @@ const renderHeaderTypeStage = (props: HeaderCellRendererProps) => (
 
 const renderCellTypeStage = ({ rowData }: { rowData: SyncedBallot }) => (
 	<>
-		<div style={lineTruncStyle}>
-			{fields.Type.dataRenderer(rowData.Type)}
-		</div>
-		<div style={lineTruncStyle}>
-			{ballotsSelectors.getField(rowData, "Stage") as string}
-		</div>
+		<div style={lineTruncStyle}>{fields.Type.dataRenderer(rowData.Type)}</div>
+		<div style={lineTruncStyle}>{ballotsSelectors.getField(rowData, "Stage") as string}</div>
 	</>
 );
 
@@ -113,14 +99,11 @@ function BallotVoters({ ballot }: { ballot: Ballot }) {
 
 	// Find initial ballot
 	let ballotInitial = ballot;
-	while (ballotInitial.prev_id && entities[ballotInitial.prev_id])
-		ballotInitial = entities[ballotInitial.prev_id]!;
+	while (ballotInitial.prev_id && entities[ballotInitial.prev_id]) ballotInitial = entities[ballotInitial.prev_id]!;
 
 	if (ballotInitial.Type === BallotType.WG && !ballotInitial.prev_id) {
 		return access >= AccessLevel.admin ? (
-			<Link to={`../voters/${getEncodedBallotId(ballot)}`}>
-				{ballotInitial.Voters}
-			</Link>
+			<Link to={`../voters/${getEncodedBallotLabel(ballot)}`}>{ballotInitial.Voters}</Link>
 		) : (
 			<>{ballotInitial.Voters}</>
 		);
@@ -135,13 +118,7 @@ export const tableColumns: ColumnProperties[] = [
 		flexGrow: 0,
 		flexShrink: 0,
 		headerRenderer: (p) => <SelectHeaderCell {...p} />,
-		cellRenderer: (p) => (
-			<SelectCell
-				selectors={ballotsSelectors}
-				actions={ballotsActions}
-				{...p}
-			/>
-		),
+		cellRenderer: (p) => <SelectCell selectors={ballotsSelectors} actions={ballotsActions} {...p} />
 	},
 	{
 		key: "BallotID",
@@ -150,9 +127,7 @@ export const tableColumns: ColumnProperties[] = [
 		flexShrink: 1,
 		flexGrow: 1,
 		dropdownWidth: 200,
-		cellRenderer: ({ rowData: ballot }) => (
-			<span>{getBallotId(ballot)}</span>
-		),
+		cellRenderer: ({ rowData: ballot }) => <span>{getBallotLabel(ballot)}</span>
 	},
 	{
 		key: "Group/Project",
@@ -161,14 +136,14 @@ export const tableColumns: ColumnProperties[] = [
 		cellRenderer: (props) => <CellGroupProject {...props} />,
 		width: 130,
 		flexShrink: 1,
-		flexGrow: 1,
+		flexGrow: 1
 	},
 	{
 		key: "GroupName",
 		label: "Group",
 		width: 100,
 		flexShrink: 1,
-		flexGrow: 1,
+		flexGrow: 1
 	},
 	{
 		key: "GroupActive",
@@ -176,9 +151,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 70,
 		flexShrink: 1,
 		flexGrow: 1,
-		cellRenderer: ({ rowData: ballot }) => (
-			<span>{ballot.GroupActive ? "Yes" : "No"}</span>
-		),
+		cellRenderer: ({ rowData: ballot }) => <span>{ballot.GroupActive ? "Yes" : "No"}</span>
 	},
 	{
 		key: "Project",
@@ -186,7 +159,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 100,
 		flexShrink: 1,
 		flexGrow: 1,
-		dropdownWidth: 200,
+		dropdownWidth: 200
 	},
 	{
 		key: "Document",
@@ -194,7 +167,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 150,
 		flexShrink: 1,
 		flexGrow: 1,
-		dropdownWidth: 300,
+		dropdownWidth: 300
 	},
 	{
 		key: "Type/Stage",
@@ -203,7 +176,7 @@ export const tableColumns: ColumnProperties[] = [
 		cellRenderer: renderCellTypeStage,
 		width: 120,
 		flexShrink: 1,
-		flexGrow: 1,
+		flexGrow: 1
 	},
 	{ key: "Type", ...fields.Type, width: 100, flexShrink: 1, flexGrow: 1 },
 	{ key: "number", label: "Number", width: 100, flexShrink: 1, flexGrow: 1 },
@@ -216,7 +189,7 @@ export const tableColumns: ColumnProperties[] = [
 		cellRenderer: renderCellStartEnd,
 		width: 120,
 		flexGrow: 1,
-		flexShrink: 1,
+		flexShrink: 1
 	},
 	{
 		key: "Start",
@@ -225,7 +198,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 86,
 		flexGrow: 1,
 		flexShrink: 1,
-		dropdownWidth: 300,
+		dropdownWidth: 300
 	},
 	{
 		key: "End",
@@ -234,7 +207,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 86,
 		flexGrow: 1,
 		flexShrink: 1,
-		dropdownWidth: 300,
+		dropdownWidth: 300
 	},
 
 	{
@@ -243,7 +216,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 80,
 		flexGrow: 1,
 		flexShrink: 1,
-		dropdownWidth: 200,
+		dropdownWidth: 200
 	},
 	{
 		key: "Voters",
@@ -251,7 +224,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 100,
 		flexShrink: 1,
 		flexGrow: 1,
-		cellRenderer: ({ rowData }) => <BallotVoters ballot={rowData} />,
+		cellRenderer: ({ rowData }) => <BallotVoters ballot={rowData} />
 	},
 	{
 		key: "Results",
@@ -259,7 +232,7 @@ export const tableColumns: ColumnProperties[] = [
 		width: 150,
 		flexShrink: 1,
 		flexGrow: 1,
-		cellRenderer: ({ rowData }) => <BallotResults ballot={rowData} />,
+		cellRenderer: ({ rowData }) => <BallotResults ballot={rowData} />
 	},
 	{
 		key: "Comments",
@@ -267,20 +240,12 @@ export const tableColumns: ColumnProperties[] = [
 		width: 100,
 		flexShrink: 1,
 		flexGrow: 1,
-		cellRenderer: ({ rowData }) => <BallotComments ballot={rowData} />,
-	},
+		cellRenderer: ({ rowData }) => <BallotComments ballot={rowData} />
+	}
 ];
 
 export const quickSelect = {
-	Basic: [
-		"__ctrl__",
-		"BallotID",
-		"Group/Project",
-		"Document",
-		"Start/End",
-		"Results",
-		"Comments",
-	],
+	Basic: ["__ctrl__", "BallotID", "Group/Project", "Document", "Start/End", "Results", "Comments"],
 	Detailed: [
 		"__ctrl__",
 		"BallotID",
@@ -291,8 +256,8 @@ export const quickSelect = {
 		"EpollNum",
 		"Voters",
 		"Results",
-		"Comments",
-	],
+		"Comments"
+	]
 };
 
 const defaultTableColumns = quickSelect.Basic;
@@ -300,15 +265,14 @@ const defaultTableColumns = quickSelect.Basic;
 export const defaultTablesConfig: TablesConfig = {};
 const tableConfig: TableConfig = {
 	fixed: false,
-	columns: {},
+	columns: {}
 };
 for (const column of tableColumns) {
 	const key = column.key;
 	tableConfig.columns[key] = {
 		unselectable: key.startsWith("__"),
 		shown: defaultTableColumns.includes(key),
-		width: column.width || 200,
+		width: column.width || 200
 	};
 }
 defaultTablesConfig["default"] = tableConfig;
-

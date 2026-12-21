@@ -1,12 +1,5 @@
 import { useState, useRef, useLayoutEffect } from "react";
-import {
-	Row,
-	Col,
-	Form,
-	Button,
-	DropdownButton,
-	Spinner,
-} from "react-bootstrap";
+import { Row, Col, Form, Button, DropdownButton, Spinner } from "react-bootstrap";
 import { ConfirmModal } from "@802tools/common";
 
 import { BallotComments } from "../BallotComments";
@@ -19,23 +12,15 @@ import {
 	deleteAllComments,
 	setStartCommentId,
 	uploadUserComments,
-	uploadPublicReviewComments,
+	uploadPublicReviewComments
 } from "@/store/comments";
-import { getBallotId, Ballot, BallotType } from "@/store/ballots";
+import { getBallotLabel, Ballot, BallotType } from "@/store/ballots";
 import { SubmitCancelRow } from "@/components/SubmitCancelRow";
 
-function ChangeStartCIDForm({
-	ballot,
-	close = () => { },
-}: {
-	ballot: Ballot;
-	close?: () => void;
-}) {
+function ChangeStartCIDForm({ ballot, close = () => {} }: { ballot: Ballot; close?: () => void }) {
 	const dispatch = useAppDispatch();
 	const [busy, setBusy] = useState(false);
-	const [startCID, setStartCID] = useState<string>(
-		"" + (ballot.Comments?.CommentIDMin || 1),
-	);
+	const [startCID, setStartCID] = useState<string>("" + (ballot.Comments?.CommentIDMin || 1));
 
 	const onSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -48,12 +33,7 @@ function ChangeStartCIDForm({
 	const formValid = Number(startCID) > 0;
 
 	return (
-		<Form
-			noValidate
-			onSubmit={onSubmit}
-			className="p-4"
-			style={{ minWidth: 250 }}
-		>
+		<Form noValidate onSubmit={onSubmit} className="p-4" style={{ minWidth: 250 }}>
 			<Form.Group as={Row} className="mb-2">
 				<Form.Label>Start CID:</Form.Label>
 				<Col className="position-relative">
@@ -69,12 +49,7 @@ function ChangeStartCIDForm({
 					</Form.Control.Feedback>
 				</Col>
 			</Form.Group>
-			<SubmitCancelRow
-				submitLabel="Change"
-				cancel={close}
-				disabled={!formValid}
-				busy={busy}
-			/>
+			<SubmitCancelRow submitLabel="Change" cancel={close} disabled={!formValid} busy={busy} />
 		</Form>
 	);
 }
@@ -104,11 +79,7 @@ function DeleteComments({ ballot }: { ballot: Ballot }) {
 	const [busy, setBusy] = useState(false);
 
 	async function onDelete() {
-		const ok = await ConfirmModal.show(
-			`Are you sure you want to delete comments for ${getBallotId(
-				ballot,
-			)}?`,
-		);
+		const ok = await ConfirmModal.show(`Are you sure you want to delete comments for ${getBallotLabel(ballot)}?`);
 		if (!ok) return;
 		setBusy(true);
 		await dispatch(deleteAllComments(ballot.id));
@@ -116,11 +87,7 @@ function DeleteComments({ ballot }: { ballot: Ballot }) {
 	}
 
 	return (
-		<Button
-			variant="light"
-			onClick={onDelete}
-			disabled={ballot.Comments && ballot.Comments.Count === 0}
-		>
+		<Button variant="light" onClick={onDelete} disabled={ballot.Comments && ballot.Comments.Count === 0}>
 			{"Delete"}
 			<Spinner size="sm" hidden={!busy} className="ms-2" />
 		</Button>
@@ -133,9 +100,7 @@ function ImportComments({ ballot }: { ballot: Ballot }) {
 
 	const onImport = async () => {
 		if (ballot.Comments.Count) {
-			const ok = await ConfirmModal.show(
-				"Are you sure you want to replace the existing comments?",
-			);
+			const ok = await ConfirmModal.show("Are you sure you want to replace the existing comments?");
 			if (!ok) return;
 		}
 		setBusy(true);
@@ -143,14 +108,9 @@ function ImportComments({ ballot }: { ballot: Ballot }) {
 		setBusy(false);
 	};
 
-	if (
-		(ballot.Type !== BallotType.WG && ballot.Type !== BallotType.CC) ||
-		!ballot.EpollNum
-	)
-		return null;
+	if ((ballot.Type !== BallotType.WG && ballot.Type !== BallotType.CC) || !ballot.EpollNum) return null;
 
-	const title =
-		(ballot.Comments?.Count ? "Reimport" : "Import") + " from ePoll";
+	const title = (ballot.Comments?.Count ? "Reimport" : "Import") + " from ePoll";
 
 	return (
 		<Button variant="light" onClick={onImport}>
@@ -171,9 +131,7 @@ function UploadComments({ ballot }: { ballot: Ballot }) {
 		const file = e.target.files?.[0];
 		if (!file) return;
 		if (ballot.Comments.Count) {
-			const ok = await ConfirmModal.show(
-				"Are you sure you want to replace the existing comments?",
-			);
+			const ok = await ConfirmModal.show("Are you sure you want to replace the existing comments?");
 			if (!ok) return;
 		}
 		setBusy(true);
@@ -184,11 +142,7 @@ function UploadComments({ ballot }: { ballot: Ballot }) {
 
 	return (
 		<>
-			<Button
-				variant="light"
-				title=""
-				onClick={() => inputRef.current?.click()}
-			>
+			<Button variant="light" title="" onClick={() => inputRef.current?.click()}>
 				{"Upload comments"}
 				<Spinner size="sm" hidden={!busy} className="ms-2" />
 			</Button>
@@ -204,13 +158,7 @@ function UploadComments({ ballot }: { ballot: Ballot }) {
 	);
 }
 
-function AddMemberCommentsForm({
-	ballot,
-	close = () => { },
-}: {
-	ballot: Ballot;
-	close?: () => void;
-}) {
+function AddMemberCommentsForm({ ballot, close = () => {} }: { ballot: Ballot; close?: () => void }) {
 	const dispatch = useAppDispatch();
 	const [busy, setBusy] = useState(false);
 	const [commenterSAPIN, setCommenterSAPIN] = useState<number | null>(null);
@@ -247,9 +195,7 @@ function AddMemberCommentsForm({
 			className="p-4"
 		>
 			<Form.Group as={Row} className="mb-4">
-				<Form.Label htmlFor="add-comments-commenter">
-					Commenter:
-				</Form.Label>
+				<Form.Label htmlFor="add-comments-commenter">Commenter:</Form.Label>
 				<Col className="position-relative">
 					<MemberSelect
 						id="add-comments-commenter"
@@ -277,12 +223,7 @@ function AddMemberCommentsForm({
 					</Form.Control.Feedback>
 				</Col>
 			</Form.Group>
-			<SubmitCancelRow
-				submitLabel="Add"
-				cancel={close}
-				disabled={!formValid}
-				busy={busy}
-			/>
+			<SubmitCancelRow submitLabel="Add" cancel={close} disabled={!formValid} busy={busy} />
 		</Form>
 	);
 }
@@ -297,10 +238,7 @@ function AddMemberComments({ ballot }: { ballot: Ballot }) {
 			show={show}
 			onToggle={() => setShow(!show)}
 		>
-			<AddMemberCommentsForm
-				ballot={ballot}
-				close={() => setShow(false)}
-			/>
+			<AddMemberCommentsForm ballot={ballot} close={() => setShow(false)} />
 		</DropdownButton>
 	);
 }
@@ -346,13 +284,7 @@ function AddPublicReviewComments({ ballot }: { ballot: Ballot }) {
 	);
 }
 
-function CommentsActions({
-	ballot,
-	readOnly,
-}: {
-	ballot: Ballot;
-	readOnly?: boolean;
-}) {
+function CommentsActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boolean }) {
 	return (
 		<Row className="align-items-center mb-2">
 			<Form.Label column xs="auto">
@@ -362,10 +294,7 @@ function CommentsActions({
 				<BallotComments ballot={ballot} />
 			</Col>
 			{!readOnly && (
-				<Col
-					xs={12}
-					className="d-flex flex-row flex-wrap justify-content-start gap-2"
-				>
+				<Col xs={12} className="d-flex flex-row flex-wrap justify-content-start gap-2">
 					<DeleteComments ballot={ballot} />
 					<ChangeStartCID ballot={ballot} />
 					<ImportComments ballot={ballot} />

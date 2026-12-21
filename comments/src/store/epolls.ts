@@ -17,7 +17,7 @@ import { Epoll, epollsSchema } from "@802tools/schemas/epolls";
 export type { Epoll };
 
 export type SyncedEpoll = Epoll & {
-	ballot_id: number | null;
+	ballotId: number | null;
 };
 
 export const fields: Fields = {
@@ -35,7 +35,7 @@ export const fields: Fields = {
 };
 
 export function getField(entity: SyncedEpoll, dataKey: string) {
-	if (dataKey === "present") return entity.ballot_id ? "Yes" : "No";
+	if (dataKey === "present") return entity.ballotId ? "Yes" : "No";
 	return entity[dataKey as keyof SyncedEpoll];
 }
 
@@ -106,10 +106,10 @@ export const selectSyncedEntities = createSelector(
 	(ballotIds, ballotEntities, epollIds, epollEntities) => {
 		const syncedEntities: Record<EntityId, SyncedEpoll> = {};
 		for (const epollNum of epollIds) {
-			const ballot_id = (ballotIds as number[]).find((id) => ballotEntities[id]!.EpollNum === epollNum) || null;
+			const ballotId = (ballotIds as number[]).find((id) => ballotEntities[id]!.EpollNum === epollNum) || null;
 			syncedEntities[epollNum] = {
 				...epollEntities[epollNum]!,
-				ballot_id
+				ballotId
 			};
 		}
 		return syncedEntities;

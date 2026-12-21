@@ -1,7 +1,14 @@
 import { v4 as uuid } from "uuid";
 import { createSelector, createAction } from "@reduxjs/toolkit";
 import type { Action, EntityId, PayloadAction, ThunkAction } from "@reduxjs/toolkit";
-import { fetcher, setError, createAppTableDataSlice, getAppTableDataSelectors, FieldType, Fields } from "@802tools/common";
+import {
+	fetcher,
+	setError,
+	createAppTableDataSlice,
+	getAppTableDataSelectors,
+	FieldType,
+	Fields
+} from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import {
@@ -198,7 +205,7 @@ function getResolutionCountUpdates(
 }
 
 const initialState = {
-	ballot_id: null as number | null,
+	ballotId: null as number | null,
 	lastLoad: null as string | null,
 	roleGroupId: undefined as string | null | undefined
 };
@@ -222,13 +229,13 @@ const slice = createAppTableDataSlice({
 			.addMatcher(
 				(action: Action) => action.type === getPending.toString(),
 				(state, action: ReturnType<typeof getPending>) => {
-					const { ballot_id } = action.payload;
-					if (ballot_id !== state.ballot_id) {
+					const { ballotId } = action.payload;
+					if (ballotId !== state.ballotId) {
 						dataAdapter.removeAll(state);
 						state.valid = false;
 						state.roleGroupId = undefined;
 					}
-					state.ballot_id = ballot_id;
+					state.ballotId = ballotId;
 					state.lastLoad = new Date().toISOString();
 				}
 			)
@@ -308,8 +315,8 @@ const {
 	setRoleGroupId
 } = slice.actions;
 
-// Overload getPending() with one that sets ballot_id
-const getPending = createAction<{ ballot_id: number | null }>(dataSet + "/getPending");
+// Overload getPending() with one that sets ballotId
+const getPending = createAction<{ ballotId: number | null }>(dataSet + "/getPending");
 export const clearComments = createAction(dataSet + "/clear");
 
 const getCommit = createAction<CommentResolution[]>(dataSet + "/getCommit");
@@ -330,12 +337,12 @@ const selectCommentsAge = (state: RootState) => {
 };
 export const selectCommentIds = (state: RootState) => selectCommentsState(state).ids;
 export const selectCommentEntities = (state: RootState) => selectCommentsState(state).entities;
-export const selectCommentsBallot_id = (state: RootState) => selectCommentsState(state).ballot_id;
+export const selectCommentsBallotId = (state: RootState) => selectCommentsState(state).ballotId;
 export const selectRoleGroupId = (state: RootState) => selectCommentsState(state).roleGroupId;
 
 export const selectCommentsBallot = (state: RootState) => {
-	const ballot_id = selectCommentsBallot_id(state);
-	return ballot_id ? selectBallot(state, ballot_id) : undefined;
+	const ballotId = selectCommentsBallotId(state);
+	return ballotId ? selectBallot(state, ballotId) : undefined;
 };
 
 export const selectCommentsAccess = (state: RootState) => {
@@ -411,31 +418,31 @@ const baseResolutionsUrl = "/api/resolutions";
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
 let loadingPromise: Promise<void> | undefined;
 export const loadComments =
-	(ballot_id: number, force = false): AppThunk =>
+	(ballotId: number, force = false): AppThunk =>
 	async (dispatch, getState) => {
 		const state = getState();
-		const currentBallot_id = selectCommentsState(state).ballot_id;
-		if (currentBallot_id === ballot_id) {
+		const currentBallotId = selectCommentsState(state).ballotId;
+		if (currentBallotId === ballotId) {
 			if (loadingPromise) return loadingPromise;
 			const age = selectCommentsAge(state);
 			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
-		dispatch(getPending({ ballot_id }));
+		dispatch(getPending({ ballotId }));
 		// Default role groupId is the ballot group
 		if (selectRoleGroupId(getState()) === undefined) {
-			const ballot = selectBallot(state, ballot_id);
+			const ballot = selectBallot(state, ballotId);
 			dispatch(setRoleGroupId(ballot?.groupId || null));
 		}
-		const url = `${baseCommentsUrl}/${ballot_id}`;
+		const url = `${baseCommentsUrl}/${ballotId}`;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
-				if (selectCommentsBallot_id(getState()) !== ballot_id) return;
+				if (selectCommentsBallotId(getState()) !== ballotId) return;
 				const comments = commentResolutionsSchema.parse(response);
 				dispatch(getSuccess(comments));
 			})
 			.catch((error: unknown) => {
-				if (selectCommentsBallot_id(getState()) !== ballot_id) return;
+				if (selectCommentsBallotId(getState()) !== ballotId) return;
 				dispatch(getFailure());
 				dispatch(setError("GET " + url, error));
 			})
@@ -447,10 +454,10 @@ export const loadComments =
 
 export const getCommentUpdates = (): AppThunk => async (dispatch, getState) => {
 	const state = getState();
-	const ballot_id = selectCommentsBallot_id(state);
-	if (!ballot_id) return;
+	const ballotId = selectCommentsBallotId(state);
+	if (!ballotId) return;
 	const modifiedSince = selectCommentsLastModified(state);
-	const url = `${baseCommentsUrl}/${ballot_id}`;
+	const url = `${baseCommentsUrl}/${ballotId}`;
 	const effect: Effect = {
 		url,
 		method: "GET",
@@ -464,7 +471,7 @@ export const updateComments =
 	(updates: CommentUpdate[]): AppThunk =>
 	async (dispatch, getState) => {
 		const state = getState();
-		const { ids, entities, ballot_id } = selectCommentsState(state);
+		const { ids, entities, ballotId } = selectCommentsState(state);
 		const lastModified = selectCommentsLastModified(state);
 
 		const localUpdates: CommentResolutionUpdate[] = [],
@@ -484,7 +491,7 @@ export const updateComments =
 			}
 		}
 		dispatch(localUpdateMany(localUpdates));
-		const url = `${baseCommentsUrl}/${ballot_id}?modifiedSince=${lastModified}`;
+		const url = `${baseCommentsUrl}/${ballotId}?modifiedSince=${lastModified}`;
 		const effect: Effect = { url, method: "PATCH", params: updates };
 		//const commit: Action = { type: updateCommit.toString() };
 		const rollback: Action = localUpdateMany(rollbackUpdates);
@@ -492,12 +499,12 @@ export const updateComments =
 	};
 
 export const deleteAllComments =
-	(ballot_id: number): AppThunk =>
+	(ballotId: number): AppThunk =>
 	async (dispatch, getState) => {
-		if (selectCommentsBallot_id(getState()) === ballot_id) dispatch(clearComments());
+		if (selectCommentsBallotId(getState()) === ballotId) dispatch(clearComments());
 		const summary = { Count: 0, CommentIDMin: 0, CommentIDMax: 0 };
-		dispatch(updateBallotsLocal([{ id: ballot_id, Comments: summary }]));
-		const url = `${baseCommentsUrl}/${ballot_id}/removeAll`;
+		dispatch(updateBallotsLocal([{ id: ballotId, Comments: summary }]));
+		const url = `${baseCommentsUrl}/${ballotId}/removeAll`;
 		try {
 			await fetcher.delete(url);
 		} catch (error) {
@@ -508,7 +515,7 @@ export const deleteAllComments =
 export const deleteComments =
 	(comment_ids: number[]): AppThunk =>
 	async (dispatch, getState) => {
-		const ballot_id = selectCommentsBallot_id(getState())!;
+		const ballotId = selectCommentsBallotId(getState())!;
 		const { ids, entities } = selectCommentsState(getState());
 		const commentResolution_ids = [];
 		for (const id of ids) {
@@ -516,84 +523,84 @@ export const deleteComments =
 		}
 		dispatch(localRemoveMany(commentResolution_ids));
 		//const summary = { Count: 0, CommentIDMin: 0, CommentIDMax: 0 };
-		//dispatch(updateBallotsLocal([{ id: ballot_id, Comments: summary }]));
-		const url = `${baseCommentsUrl}/${ballot_id}`;
+		//dispatch(updateBallotsLocal([{ id: ballotId, Comments: summary }]));
+		const url = `${baseCommentsUrl}/${ballotId}`;
 		try {
 			await fetcher.delete(url, comment_ids);
 		} catch (error) {
 			dispatch(setError("DELETE " + url, error));
 		}
 		// Get update for ballot comment stats
-		await dispatch(updateBallots([{ id: ballot_id, changes: {} }]));
+		await dispatch(updateBallots([{ id: ballotId, changes: {} }]));
 	};
 
 export const importComments =
-	(ballot_id: number, startCommentId: number): AppThunk =>
+	(ballotId: number, startCommentId: number): AppThunk =>
 	async (dispatch, getState) => {
-		const url = `${baseCommentsUrl}/${ballot_id}/import`;
+		const url = `${baseCommentsUrl}/${ballotId}/import`;
 		try {
 			const response = await fetcher.post(url, { startCommentId });
 			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
+			if (ballotId === selectCommentsBallotId(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
 	};
 
 export const uploadComments =
-	(ballot_id: number, file: File): AppThunk =>
+	(ballotId: number, file: File): AppThunk =>
 	async (dispatch, getState) => {
-		const url = `${baseCommentsUrl}/${ballot_id}/upload`;
+		const url = `${baseCommentsUrl}/${ballotId}/upload`;
 		const params = { startCommentId: 1 };
 		try {
 			const response = await fetcher.postFile(url, file, params);
 			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
+			if (ballotId === selectCommentsBallotId(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
 	};
 
 export const uploadUserComments =
-	(ballot_id: number, sapin: number, file: File): AppThunk =>
+	(ballotId: number, sapin: number, file: File): AppThunk =>
 	async (dispatch, getState) => {
-		const url = `${baseCommentsUrl}/${ballot_id}/userUpload`;
+		const url = `${baseCommentsUrl}/${ballotId}/userUpload`;
 		const params = { SAPIN: sapin };
 		try {
 			const response = await fetcher.postFile(url, file, params);
 			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
+			if (ballotId === selectCommentsBallotId(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
 	};
 
 export const uploadPublicReviewComments =
-	(ballot_id: number, file: File): AppThunk =>
+	(ballotId: number, file: File): AppThunk =>
 	async (dispatch, getState) => {
-		const url = `${baseCommentsUrl}/${ballot_id}/publicReviewUpload`;
+		const url = `${baseCommentsUrl}/${ballotId}/publicReviewUpload`;
 		try {
 			const response = await fetcher.postFile(url, file);
 			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
+			if (ballotId === selectCommentsBallotId(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 		}
 	};
 
 export const setStartCommentId =
-	(ballot_id: number, startCommentId: number): AppThunk =>
+	(ballotId: number, startCommentId: number): AppThunk =>
 	async (dispatch, getState) => {
-		const url = `${baseCommentsUrl}/${ballot_id}/startCommentId`;
+		const url = `${baseCommentsUrl}/${ballotId}/startCommentId`;
 		try {
 			const response = await fetcher.patch(url, { startCommentId });
 			const { comments, ballot } = uploadCommentsResponseSchema.parse(response);
 			dispatch(updateBallotsLocal([ballot]));
-			if (ballot_id === selectCommentsBallot_id(getState())) dispatch(localAddMany(comments));
+			if (ballotId === selectCommentsBallotId(getState())) dispatch(localAddMany(comments));
 		} catch (error) {
 			dispatch(setError("PATCH " + url, error));
 		}
@@ -616,7 +623,7 @@ const updateMany =
 	(updates: Update<CommentResolution>[]): AppThunk =>
 	async (dispatch, getState) => {
 		const state = getState();
-		const { entities, ballot_id } = selectCommentsState(state);
+		const { entities, ballotId } = selectCommentsState(state);
 		const lastModified = selectCommentsLastModified(state);
 
 		const rollbackUpdates = updates.map((u) => {
@@ -630,7 +637,7 @@ const updateMany =
 			return { id, changes };
 		});
 		dispatch(localUpdateMany(updates));
-		const url = `${baseResolutionsUrl}/${ballot_id}?modifiedSince=${lastModified}`;
+		const url = `${baseResolutionsUrl}/${ballotId}?modifiedSince=${lastModified}`;
 		const effect: Effect = { url, method: "PATCH", params: updates };
 		// When updates are slow, the commit might overwrite later changes
 		//const commit: Action = { type: updateCommit.toString() };
@@ -642,12 +649,12 @@ const removeMany =
 	(ids: EntityId[]): AppThunk =>
 	async (dispatch, getState) => {
 		const state = getState();
-		const { entities, ballot_id } = selectCommentsState(state);
+		const { entities, ballotId } = selectCommentsState(state);
 		const lastModified = selectCommentsLastModified(state);
 
 		const comments = ids.map((id) => entities[id]!);
 		dispatch(localRemoveMany(ids));
-		const url = `${baseResolutionsUrl}/${ballot_id}?modifiedSince=${lastModified}`;
+		const url = `${baseResolutionsUrl}/${ballotId}?modifiedSince=${lastModified}`;
 		const effect: Effect = { url, method: "DELETE", params: ids };
 		const commit: Action = { type: updateCommit.toString() };
 		const rollback: Action = removeManyRollback(comments);
@@ -658,7 +665,7 @@ export const addResolutions =
 	(resolutions: ResolutionCreate[]): AppThunk =>
 	async (dispatch, getState) => {
 		const state = getState();
-		const { ids, entities, ballot_id } = selectCommentsState(state);
+		const { ids, entities, ballotId } = selectCommentsState(state);
 		const lastModified = selectCommentsLastModified(state);
 
 		const selected: EntityId[] = [],
@@ -724,7 +731,7 @@ export const addResolutions =
 		}
 		dispatch(localUpdateMany(updates));
 		dispatch(localAddMany(adds));
-		const url = `${baseResolutionsUrl}/${ballot_id}?modifiedSince=${lastModified}`;
+		const url = `${baseResolutionsUrl}/${ballotId}?modifiedSince=${lastModified}`;
 		const effect: Effect = { url, method: "POST", params: remoteAdds };
 		const commit: Action = { type: updateCommit.toString() };
 		const rollback: Action = addManyRollback(adds.map((c) => c.id));
@@ -816,7 +823,7 @@ export type UploadResult = {
 
 export const uploadResolutions =
 	(
-		ballot_id: number,
+		ballotId: number,
 		toUpdate: FieldToUpdate[],
 		matchAlgorithm: MatchAlgo,
 		matchUpdate: MatchUpdate,
@@ -824,7 +831,7 @@ export const uploadResolutions =
 		file: File
 	): AppThunk<UploadResult | undefined> =>
 	async (dispatch) => {
-		const url = `${baseResolutionsUrl}/${ballot_id}/upload`;
+		const url = `${baseResolutionsUrl}/${ballotId}/upload`;
 		const params: ResolutionsUploadParams = {
 			toUpdate,
 			matchAlgorithm,
@@ -840,7 +847,7 @@ export const uploadResolutions =
 			return;
 		}
 		const { comments, ballot, matched, unmatched, added, remaining, updated } = r;
-		dispatch(getPending({ ballot_id }));
+		dispatch(getPending({ ballotId }));
 		dispatch(getSuccess(comments));
 		dispatch(updateBallotsLocal([ballot]));
 		return { matched, unmatched, added, remaining, updated };
@@ -848,7 +855,7 @@ export const uploadResolutions =
 
 export const exportCommentsSpreadsheet =
 	(
-		ballot_id: number,
+		ballotId: number,
 		format: CommentsExportFormat,
 		style: CommentsExportStyle,
 		file?: File,
@@ -860,7 +867,7 @@ export const exportCommentsSpreadsheet =
 			style,
 			appendSheets: appendSheets ? "true" : "false"
 		};
-		const url = `${baseCommentsUrl}/${ballot_id}/export`;
+		const url = `${baseCommentsUrl}/${ballotId}/export`;
 		try {
 			await fetcher.patchFile(url, file, params);
 		} catch (error) {

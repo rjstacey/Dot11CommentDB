@@ -82,7 +82,7 @@ function BallotSelect({
 export function BallotSelectNav({ readOnly }: { readOnly?: boolean }) {
 	const isOnline = useAppSelector(selectIsOnline);
 	const { loading, valid } = useAppSelector(selectBallotsState);
-	const { onGroupChange, onBallotChange, groupId, ballot_id } = useBallotSelectNav();
+	const { onGroupChange, onBallotChange, groupId, ballotId } = useBallotSelectNav();
 	if (!isOnline) readOnly = true;
 
 	return (
@@ -105,7 +105,7 @@ export function BallotSelectNav({ readOnly }: { readOnly?: boolean }) {
 				</label>
 				<BallotSelect
 					id="ballot-select"
-					value={ballot_id}
+					value={ballotId}
 					onChange={onBallotChange}
 					loading={loading && !valid}
 					readOnly={readOnly}

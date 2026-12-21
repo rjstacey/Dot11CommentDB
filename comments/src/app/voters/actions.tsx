@@ -3,8 +3,8 @@ import { TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
-import { Ballot, BallotType, selectBallot, getBallotId } from "@/store/ballots";
-import { selectVotersState, selectVotersBallot_id, votersActions, votersSelectors } from "@/store/voters";
+import { Ballot, BallotType, selectBallot, getBallotLabel } from "@/store/ballots";
+import { selectVotersState, selectVotersBallotId, votersActions, votersSelectors } from "@/store/voters";
 import { useVotersLayout } from "@/hooks/votersLayout";
 
 import { refresh } from "./loader";
@@ -17,7 +17,7 @@ import { tableColumns } from "./tableColumns";
 
 function BallotInfo({ ballot }: { ballot: Ballot | undefined }) {
 	const descr =
-		ballot?.Type === BallotType.WG ? `${getBallotId(ballot)} on ${ballot.Document}` : "This is not a WG ballot";
+		ballot?.Type === BallotType.WG ? `${getBallotLabel(ballot)} on ${ballot.Document}` : "This is not a WG ballot";
 
 	return (
 		<div className="d-flex flex-column">
@@ -29,8 +29,8 @@ function BallotInfo({ ballot }: { ballot: Ballot | undefined }) {
 
 export function VotersActions() {
 	const isOnline = useAppSelector(selectIsOnline);
-	const votersBallot_id = useAppSelector(selectVotersBallot_id);
-	const b = useAppSelector((state) => (votersBallot_id ? selectBallot(state, votersBallot_id) : undefined));
+	const votersBallotId = useAppSelector(selectVotersBallotId);
+	const b = useAppSelector((state) => (votersBallotId ? selectBallot(state, votersBallotId) : undefined));
 	const isWgBallot = b?.Type === BallotType.WG;
 	const { loading } = useAppSelector(selectVotersState);
 	const { isNarrow, showDetail, toggleShowDetail } = useVotersLayout();

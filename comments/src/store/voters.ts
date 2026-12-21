@@ -35,7 +35,7 @@ export const fields: Fields = {
 };
 
 const initialState = {
-	ballot_id: null as number | null,
+	ballotId: null as number | null,
 	lastLoad: null as string | null
 };
 const sortComparer = (v1: Voter, v2: Voter) => v1.SAPIN - v2.SAPIN;
@@ -51,11 +51,11 @@ const slice = createAppTableDataSlice({
 			.addMatcher(
 				(action: Action) => action.type === getPending.toString(),
 				(state, action: ReturnType<typeof getPending>) => {
-					const { ballot_id } = action.payload;
-					if (ballot_id !== state.ballot_id) {
+					const { ballotId } = action.payload;
+					if (ballotId !== state.ballotId) {
 						dataAdapter.removeAll(state);
 						state.valid = false;
-						state.ballot_id = ballot_id;
+						state.ballotId = ballotId;
 					}
 					state.lastLoad = new Date().toISOString();
 				}
@@ -65,7 +65,7 @@ const slice = createAppTableDataSlice({
 				(state) => {
 					dataAdapter.removeAll(state);
 					state.valid = false;
-					state.ballot_id = null;
+					state.ballotId = null;
 				}
 			);
 	}
@@ -79,8 +79,8 @@ export const votersActions = slice.actions;
 const { getSuccess, getFailure, removeMany, setMany, setSelected, setUiProperties } = slice.actions;
 export { setSelected, setUiProperties };
 
-// Overload getPending() with one that sets ballot_id
-const getPending = createAction<{ ballot_id: number }>(dataSet + "/getPending");
+// Overload getPending() with one that sets ballotId
+const getPending = createAction<{ ballotId: number }>(dataSet + "/getPending");
 export const clearVoters = createAction(dataSet + "/clear");
 
 /* Selectors */
@@ -90,7 +90,7 @@ const selectVotersAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectVotersBallot_id = (state: RootState) => selectVotersState(state).ballot_id;
+export const selectVotersBallotId = (state: RootState) => selectVotersState(state).ballotId;
 
 export const votersSelectors = getAppTableDataSelectors(selectVotersState);
 export const { selectUiProperties } = votersSelectors;
@@ -102,27 +102,27 @@ const AGE_STALE = 60 * 60 * 1000; // 1 hour
 let loading = false;
 let loadingPromise: Promise<void>;
 export const loadVoters =
-	(ballot_id: number, force = false): AppThunk =>
+	(ballotId: number, force = false): AppThunk =>
 	(dispatch, getState) => {
 		const state = getState();
-		const currentBallot_id = selectVotersState(state).ballot_id;
-		if (currentBallot_id === ballot_id) {
+		const currentBallotId = selectVotersState(state).ballotId;
+		if (currentBallotId === ballotId) {
 			if (loading) return loadingPromise;
 			const age = selectVotersAge(state);
 			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
-		dispatch(getPending({ ballot_id }));
-		const url = `${baseUrl}/${ballot_id}`;
+		dispatch(getPending({ ballotId }));
+		const url = `${baseUrl}/${ballotId}`;
 		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
-				if (selectVotersBallot_id(getState()) !== ballot_id) return;
+				if (selectVotersBallotId(getState()) !== ballotId) return;
 				const voters = votersSchema.parse(response);
 				dispatch(getSuccess(voters));
 			})
 			.catch((error: unknown) => {
-				if (selectVotersBallot_id(getState()) !== ballot_id) return;
+				if (selectVotersBallotId(getState()) !== ballotId) return;
 				dispatch(getFailure());
 				dispatch(setError("GET " + url, error));
 			})
@@ -135,8 +135,8 @@ export const loadVoters =
 export const deleteVoters =
 	(ids: EntityId[]): AppThunk =>
 	async (dispatch, getState) => {
-		const ballot_id = selectVotersBallot_id(getState());
-		const url = `${baseUrl}/${ballot_id}`;
+		const ballotId = selectVotersBallotId(getState());
+		const url = `${baseUrl}/${ballotId}`;
 		dispatch(removeMany(ids));
 		try {
 			await fetcher.delete(url, ids);
@@ -146,10 +146,10 @@ export const deleteVoters =
 	};
 
 export const votersFromSpreadsheet =
-	(ballot_id: number, file: File): AppThunk =>
+	(ballotId: number, file: File): AppThunk =>
 	async (dispatch) => {
-		dispatch(getPending({ ballot_id }));
-		const url = `${baseUrl}/${ballot_id}/upload`;
+		dispatch(getPending({ ballotId }));
+		const url = `${baseUrl}/${ballotId}/upload`;
 		try {
 			const response = await fetcher.postFile(url, file);
 			const { voters, ballots } = votersResponseSchema.parse(response);
@@ -162,10 +162,10 @@ export const votersFromSpreadsheet =
 	};
 
 export const votersFromMembersSnapshot =
-	(ballot_id: number, date: string): AppThunk =>
+	(ballotId: number, date: string): AppThunk =>
 	async (dispatch) => {
-		dispatch(getPending({ ballot_id }));
-		const url = `${baseUrl}/${ballot_id}/membersSnapshot`;
+		dispatch(getPending({ ballotId }));
+		const url = `${baseUrl}/${ballotId}/membersSnapshot`;
 		try {
 			const response = await fetcher.post(url, { date });
 			const { voters, ballots } = votersResponseSchema.parse(response);
@@ -180,8 +180,8 @@ export const votersFromMembersSnapshot =
 export const addVoter =
 	(voterIn: VoterCreate): AppThunk<Voter | undefined> =>
 	async (dispatch, getState) => {
-		const ballot_id = selectVotersBallot_id(getState());
-		const url = `${baseUrl}/${ballot_id}`;
+		const ballotId = selectVotersBallotId(getState());
+		const url = `${baseUrl}/${ballotId}`;
 		let voter: Voter | undefined;
 		try {
 			const response = await fetcher.post(url, [voterIn]);
@@ -198,8 +198,8 @@ export const addVoter =
 export const updateVoter =
 	(id: string, changes: Partial<Voter>): AppThunk =>
 	async (dispatch, getState) => {
-		const ballot_id = selectVotersBallot_id(getState());
-		const url = `${baseUrl}/${ballot_id}`;
+		const ballotId = selectVotersBallotId(getState());
+		const url = `${baseUrl}/${ballotId}`;
 		try {
 			const response = await fetcher.patch(url, [{ id, changes }]);
 			const { voters } = votersResponseSchema.parse(response);
@@ -210,9 +210,9 @@ export const updateVoter =
 	};
 
 export const exportVoters =
-	(ballot_id: number): AppThunk =>
+	(ballotId: number): AppThunk =>
 	async (dispatch) => {
-		const url = `${baseUrl}/${ballot_id}/export`;
+		const url = `${baseUrl}/${ballotId}/export`;
 		try {
 			await fetcher.getFile(url);
 		} catch (error) {

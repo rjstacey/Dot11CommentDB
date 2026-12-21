@@ -6,38 +6,18 @@ import { ConfirmModal } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectTopLevelGroupId } from "@/store/groups";
-import {
-	selectEpollsState,
-	selectSyncedEntities,
-	setSelected,
-	type SyncedEpoll,
-} from "@/store/epolls";
-import {
-	selectBallotIds,
-	selectBallotEntities,
-	BallotType,
-	type Ballot,
-} from "@/store/ballots";
-import {
-	getDefaultBallot,
-	useBallotsUpdate,
-	INIT,
-	type BallotsEditState,
-	type BallotsEditAction,
-} from "./ballotsEdit";
+import { selectEpollsState, selectSyncedEntities, setSelected, type SyncedEpoll } from "@/store/epolls";
+import { selectBallotIds, selectBallotEntities, BallotType, type Ballot } from "@/store/ballots";
+import { getDefaultBallot, useBallotsUpdate, INIT, type BallotsEditState, type BallotsEditAction } from "./ballotsEdit";
 
-function ePollToBallot(
-	epoll: SyncedEpoll,
-	groupId: string,
-	ballotEntities: Record<EntityId, Ballot>,
-): Partial<Ballot> {
+function ePollToBallot(epoll: SyncedEpoll, groupId: string, ballotEntities: Record<EntityId, Ballot>): Partial<Ballot> {
 	const ballot: Partial<Ballot> = {
 		EpollNum: epoll.id,
 		Start: epoll.start,
 		End: epoll.end,
 		Document: epoll.document,
 		Topic: epoll.topic,
-		groupId,
+		groupId
 	};
 	// Get ballot type and number; see if the ePoll name has something like "CC53" or "LB245"
 	const m1 = epoll.name.match(/(CC|LB)(\d+)/);
@@ -74,66 +54,55 @@ function useEpollsEditReducer() {
 			return {
 				action: null,
 				message: "Loading...",
-				ballots: [],
+				ballots: []
 			} satisfies BallotsEditState;
 		} else if (epolls.length === 0) {
 			return {
 				action: null,
 				message: "Nothing selected",
-				ballots: [],
+				ballots: []
 			} satisfies BallotsEditState;
 		} else if (epolls.length === 1) {
 			const epoll = epolls[0];
-			const ballot = epoll.ballot_id
-				? ballotEntities[epoll.ballot_id]
-				: undefined;
+			const ballot = epoll.ballotId ? ballotEntities[epoll.ballotId] : undefined;
 			if (ballot) {
 				const edited = {
 					...ballot,
-					...ePollToBallot(epoll, groupId, ballotEntities),
+					...ePollToBallot(epoll, groupId, ballotEntities)
 				};
-				if (
-					new Date(edited.Start || "").getTime() ===
-					new Date(ballot.Start || "").getTime()
-				)
+				if (new Date(edited.Start || "").getTime() === new Date(ballot.Start || "").getTime())
 					edited.Start = ballot.Start;
-				if (
-					new Date(edited.End || "").getTime() ===
-					new Date(ballot.End || "").getTime()
-				)
+				if (new Date(edited.End || "").getTime() === new Date(ballot.End || "").getTime())
 					edited.End = ballot.End;
 				return {
 					action: "update",
 					edited,
 					saved: edited,
-					ballots: [ballot],
+					ballots: [ballot]
 				};
 			} else {
 				const edited = {
 					...getDefaultBallot(ballotIds, ballotEntities),
-					...ePollToBallot(epoll, groupId, ballotEntities),
+					...ePollToBallot(epoll, groupId, ballotEntities)
 				};
 				return {
 					action: "add",
 					edited,
 					saved: undefined,
-					ballots: [],
+					ballots: []
 				};
 			}
 		} else {
 			return {
 				action: null,
 				message: "Multiple selected",
-				ballots: [],
+				ballots: []
 			} satisfies BallotsEditState;
 		}
 	}, [selected, entities, loading, valid, ballotIds, ballotEntities]);
 
 	const reducer = useCallback(
-		(
-			state: BallotsEditState,
-			action: BallotsEditAction,
-		): BallotsEditState => {
+		(state: BallotsEditState, action: BallotsEditAction): BallotsEditState => {
 			if (action.type === "INIT") {
 				return initState();
 			}
@@ -154,7 +123,7 @@ function useEpollsEditReducer() {
 			}
 			throw new Error("Unknown action:" + action);
 		},
-		[initState],
+		[initState]
 	);
 
 	return useReducer(reducer, undefined, initState);
@@ -173,9 +142,7 @@ export function useEpollsEdit(readOnly: boolean) {
 			}
 			const ids = state.ballots.map((s) => s.id);
 			if (!isEqual(selected, ids)) {
-				ConfirmModal.show(
-					"Changes not applied! Do you want to discard changes?",
-				).then((ok) => {
+				ConfirmModal.show("Changes not applied! Do you want to discard changes?").then((ok) => {
 					if (ok) dispatchStateAction(INIT);
 					else dispatch(setSelected(ids));
 				});
@@ -185,17 +152,13 @@ export function useEpollsEdit(readOnly: boolean) {
 		}
 	}, [selected]);
 
-	const { hasChanges, onChange, submit, cancel } = useBallotsUpdate(
-		readOnly,
-		state,
-		dispatchStateAction,
-	);
+	const { hasChanges, onChange, submit, cancel } = useBallotsUpdate(readOnly, state, dispatchStateAction);
 
 	return {
 		state,
 		onChange,
 		hasChanges,
 		submit,
-		cancel,
+		cancel
 	};
 }

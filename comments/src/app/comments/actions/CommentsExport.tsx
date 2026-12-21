@@ -6,9 +6,9 @@ import {
 	exportCommentsSpreadsheet,
 	CommentsExportFormat,
 	CommentsExportStyle,
-	selectCommentsBallot_id
+	selectCommentsBallotId
 } from "@/store/comments";
-import { getBallotId, Ballot, selectBallot } from "@/store/ballots";
+import { getBallotLabel, Ballot, selectBallot } from "@/store/ballots";
 
 const spreadsheetFormatOptions: {
 	value: CommentsExportFormat;
@@ -127,7 +127,7 @@ function CommentsExportDropdown({ ballot, close }: { ballot: Ballot; close: () =
 		}
 	}
 
-	const title = <span>Export comments for {getBallotId(ballot)} to Excel spreadsheet</span>;
+	const title = <span>Export comments for {getBallotLabel(ballot)} to Excel spreadsheet</span>;
 
 	return (
 		<Form style={{ width: 450 }} onSubmit={handleSubmit} className="p-3">
@@ -197,8 +197,8 @@ function CommentsExportDropdown({ ballot, close }: { ballot: Ballot; close: () =
 
 function CommentsExport({ disabled }: { disabled?: boolean }) {
 	const [show, setShow] = useState(false);
-	const ballot_id = useAppSelector(selectCommentsBallot_id);
-	const ballot = useAppSelector((state) => (ballot_id ? selectBallot(state, ballot_id) : undefined));
+	const ballotId = useAppSelector(selectCommentsBallotId);
+	const ballot = useAppSelector((state) => (ballotId ? selectBallot(state, ballotId) : undefined));
 
 	return (
 		<Dropdown show={show} onToggle={() => setShow(!show)}>

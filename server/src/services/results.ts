@@ -8,15 +8,11 @@ import { getIeeeClientOrThrow, type UserContext } from "./users.js";
 import { parseEpollResults, parseEpollResultsHtml } from "./epoll.js";
 import { parseMyProjectResults } from "./myProjectSpreadsheets.js";
 import { genResultsSpreadsheet } from "./resultsSpreadsheet.js";
-import { getBallotSeries, getBallotId } from "./ballots.js";
+import { getBallotSeries, getBallotLabel } from "./ballots.js";
 import { getMember } from "./members.js";
 import type { Group } from "@802tools/schemas/groups.js";
 import type { Result, ResultUpdate } from "@802tools/schemas/results.js";
-import {
-	type Ballot,
-	type ResultsSummary,
-	BallotType,
-} from "@802tools/schemas/ballots.js";
+import { type Ballot, type ResultsSummary, BallotType } from "@802tools/schemas/ballots.js";
 
 export type ResultDB = {
 	id: string;
@@ -71,7 +67,7 @@ const zeroResultsSummary: ResultsSummary = {
 	TotalReturns: 0,
 	BallotReturns: 0,
 	VotingPoolSize: 0,
-	Commenters: 0,
+	Commenters: 0
 };
 
 function summarizeWGResults(results: Result[]): ResultsSummary {
@@ -100,9 +96,7 @@ function summarizeWGResults(results: Result[]): ResultsSummary {
 			) {
 				summary.ReturnsPoolSize++;
 			}
-			summary.VotingPoolSize = summary.VotingPoolSize
-				? summary.VotingPoolSize + 1
-				: 1;
+			summary.VotingPoolSize = summary.VotingPoolSize ? summary.VotingPoolSize + 1 : 1;
 		} else {
 			summary.InvalidVote++;
 		}
@@ -112,13 +106,10 @@ function summarizeWGResults(results: Result[]): ResultsSummary {
 		}
 
 		if (r.totalCommentCount) {
-			summary.Commenters = summary.Commenters
-				? summary.Commenters + 1
-				: 1;
+			summary.Commenters = summary.Commenters ? summary.Commenters + 1 : 1;
 		}
 	}
-	summary.TotalReturns =
-		summary.Approve + summary.Disapprove + summary.Abstain;
+	summary.TotalReturns = summary.Approve + summary.Disapprove + summary.Abstain;
 
 	return summary;
 }
@@ -141,20 +132,14 @@ function summarizeSAResults(results: Result[]) {
 		}
 
 		if (r.commentCount) {
-			summary.Commenters = summary.Commenters
-				? summary.Commenters + 1
-				: 1;
+			summary.Commenters = summary.Commenters ? summary.Commenters + 1 : 1;
 		}
 	});
 
 	summary.ReturnsPoolSize = results.length;
 	summary.VotingPoolSize = results.length;
 
-	summary.TotalReturns =
-		summary.Approve +
-		summary.Disapprove +
-		summary.InvalidDisapprove +
-		summary.Abstain;
+	summary.TotalReturns = summary.Approve + summary.Disapprove + summary.InvalidDisapprove + summary.Abstain;
 
 	return summary;
 }
@@ -169,14 +154,11 @@ function summarizeCCResults(results: Result[]) {
 
 		// Count the number of commenters
 		if (r.commentCount) {
-			summary.Commenters = summary.Commenters
-				? summary.Commenters + 1
-				: 1;
+			summary.Commenters = summary.Commenters ? summary.Commenters + 1 : 1;
 		}
 	});
 
-	summary.TotalReturns =
-		summary.Approve + summary.Disapprove + summary.Abstain;
+	summary.TotalReturns = summary.Approve + summary.Disapprove + summary.Abstain;
 
 	summary.BallotReturns = results.length;
 
@@ -333,10 +315,7 @@ export async function getResultsCoalesced(ballot: Ballot): Promise<Result[]> {
 
 	/* Update results summary in ballots table if different */
 	if (!ballot.Results || !isEqual(summary, ballot.Results)) {
-		await db.query("UPDATE ballots SET ResultsSummary=? WHERE id=?", [
-			JSON.stringify(summary),
-			ballot.id,
-		]);
+		await db.query("UPDATE ballots SET ResultsSummary=? WHERE id=?", [JSON.stringify(summary), ballot.id]);
 		ballot = { ...ballot, Results: summary };
 	}
 
@@ -349,22 +328,13 @@ export async function getResults(ballot: Ballot) {
 	return { ballots, results };
 }
 
-async function updateResult(
-	workingGroupId: string,
-	ballot: Ballot,
-	{ id, changes }: ResultUpdate,
-) {
+async function updateResult(workingGroupId: string, ballot: Ballot, { id, changes }: ResultUpdate) {
 	if (ballot.Type === BallotType.WG) {
 		const m = id.match(/(\d+)-(\d+)/); // id has format "{ballot_id}-{SAPIN}"
-		if (!m)
-			throw new TypeError(
-				`Invalid id=${id}; expected format "{ballot_id}-{SAPIN}"`,
-			);
+		if (!m) throw new TypeError(`Invalid id=${id}; expected format "{ballot_id}-{SAPIN}"`);
 		const ballot_id = Number(m[1]);
 		if (ballot_id !== ballot.id)
-			throw new TypeError(
-				`Invalid id=${id}; first number must match ballot_id=${ballot.id}`,
-			);
+			throw new TypeError(`Invalid id=${id}; first number must match ballot_id=${ballot.id}`);
 		const sapin = Number(m[2]);
 		const sql = `
 			UPDATE results
@@ -374,8 +344,7 @@ async function updateResult(
 		const { affectedRows } = await db.query<ResultSetHeader>(sql);
 		if (affectedRows === 0) {
 			const member = await getMember(workingGroupId, sapin);
-			if (!member)
-				throw new TypeError(`Invalid SAPIN=${sapin}; not a member`);
+			if (!member) throw new TypeError(`Invalid SAPIN=${sapin}; not a member`);
 			const sql = `
 				INSERT INTO results
 				SET
@@ -401,14 +370,8 @@ async function updateResult(
 	}
 }
 
-export async function updateResults(
-	workingGroupId: string,
-	ballot: Ballot,
-	updates: ResultUpdate[],
-) {
-	await Promise.all(
-		updates.map((update) => updateResult(workingGroupId, ballot, update)),
-	);
+export async function updateResults(workingGroupId: string, ballot: Ballot, updates: ResultUpdate[]) {
+	await Promise.all(updates.map((update) => updateResult(workingGroupId, ballot, update)));
 	return getResults(ballot);
 }
 
@@ -429,47 +392,35 @@ async function insertResults(ballot: Ballot, results: Partial<Result>[]) {
 			`INSERT INTO results 
 				(ballot_id, ${Object.keys(results[0]).join(", ")}) 
 				VALUES ` +
-			results
-				.map((c) => `(${ballot.id}, ${db.escape(Object.values(c))})`)
-				.join(",") +
+			results.map((c) => `(${ballot.id}, ${db.escape(Object.values(c))})`).join(",") +
 			";";
 	}
 	await db.query(sql);
 	return getResults(ballot);
 }
 
-export async function importEpollResults(
-	user: UserContext,
-	workingGroup: Group,
-	ballot: Ballot,
-) {
-	if (!ballot.EpollNum)
-		throw new TypeError("Ballot does not have an ePoll number");
+export async function importEpollResults(user: UserContext, workingGroup: Group, ballot: Ballot) {
+	if (!ballot.EpollNum) throw new TypeError("Ballot does not have an ePoll number");
 
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const [buffer, page] = await Promise.all([
-		ieeeClient.getCsv(
-			`https://mentor.ieee.org/${workingGroup.name}/poll-results.csv?p=${ballot.EpollNum}`,
-		),
-		ieeeClient.getHtml(
-			`https://mentor.ieee.org/${workingGroup.name}/poll-status?p=${ballot.EpollNum}`,
-		),
+		ieeeClient.getCsv(`https://mentor.ieee.org/${workingGroup.name}/poll-results.csv?p=${ballot.EpollNum}`),
+		ieeeClient.getHtml(`https://mentor.ieee.org/${workingGroup.name}/poll-status?p=${ballot.EpollNum}`)
 	]);
 
 	const pollResults = await parseEpollResults("poll-results.csv", buffer);
 	const pollResults2 = parseEpollResultsHtml(page);
 
 	// Update poll results with Name and Affiliation from HTML (not present in .csv)
-	const results: Omit<ResultDB, "id" | "ballot_id" | "Notes">[] =
-		pollResults.map((r) => {
-			const h = pollResults2.find((h) => h.Email === r.Email);
-			return {
-				...r,
-				Name: h ? h.Name : "",
-				Affiliation: h ? h.Affiliation : "",
-			};
-		});
+	const results: Omit<ResultDB, "id" | "ballot_id" | "Notes">[] = pollResults.map((r) => {
+		const h = pollResults2.find((h) => h.Email === r.Email);
+		return {
+			...r,
+			Name: h ? h.Name : "",
+			Affiliation: h ? h.Affiliation : ""
+		};
+	});
 
 	return insertResults(ballot, results);
 }
@@ -481,11 +432,7 @@ export async function importEpollResults(
  * For SA ballot, the MyProject spreadsheet format is expected.
  * For WG ballot, the ePoll .xlsx or .csv format is expected.
  */
-export async function uploadResults(
-	ballot: Ballot,
-	filename: string,
-	buffer: Buffer,
-) {
+export async function uploadResults(ballot: Ballot, filename: string, buffer: Buffer) {
 	let results: Partial<ResultDB>[];
 	if (ballot.Type === BallotType.SA) {
 		results = await parseMyProjectResults(filename, buffer);
@@ -495,25 +442,18 @@ export async function uploadResults(
 	return insertResults(ballot, results);
 }
 
-export const sanitize = (name: string) =>
-	name.slice(0, 30).replace(/[*.?:\\/[\]]/g, "_");
+export const sanitize = (name: string) => name.slice(0, 30).replace(/[*.?:\\/[\]]/g, "_");
 
-export async function exportResults(
-	user: UserContext,
-	ballot: Ballot,
-	forBallotSeries: boolean,
-	res: Response,
-) {
+export async function exportResults(user: UserContext, ballot: Ballot, forBallotSeries: boolean, res: Response) {
 	if (forBallotSeries) {
 		const ballots = await getBallotSeries(ballot.id);
-		if (ballots.length === 0)
-			throw new NotFoundError(`No such ballot: ${ballot.id}`);
+		if (ballots.length === 0) throw new NotFoundError(`No such ballot: ${ballot.id}`);
 		const resultsArr = await Promise.all(ballots.map(getResultsCoalesced));
 		res.attachment(sanitize(ballot.Project) + "_results.xlsx");
 		return genResultsSpreadsheet(user, ballots, resultsArr, res);
 	} else {
 		const results = await getResultsCoalesced(ballot);
-		res.attachment(sanitize(getBallotId(ballot)) + "_results.xlsx");
+		res.attachment(sanitize(getBallotLabel(ballot)) + "_results.xlsx");
 		return genResultsSpreadsheet(user, [ballot], [results], res);
 	}
 }

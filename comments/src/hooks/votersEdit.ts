@@ -10,14 +10,14 @@ import {
 	updateVoter,
 	type VoterCreate,
 	type VoterChange,
-	type Voter,
+	type Voter
 } from "@/store/voters";
 
 function getDefaultVoter(ballot_id: number): VoterCreate {
 	return {
 		ballot_id,
 		SAPIN: 0,
-		Status: "Voter",
+		Status: "Voter"
 	} satisfies VoterCreate;
 }
 
@@ -53,8 +53,7 @@ const SUBMIT = { type: "SUBMIT" } as const;
 const CHANGE = (changes: VoterChange) => ({ type: "CHANGE", changes }) as const;
 
 function useVotersEditReducer() {
-	const { selected, entities, loading, valid, ballot_id } =
-		useAppSelector(selectVotersState);
+	const { selected, entities, loading, valid, ballotId: ballot_id } = useAppSelector(selectVotersState);
 
 	const initState = useCallback((): VotersEditState => {
 		const voters = selected.map((id) => entities[id]!).filter(Boolean);
@@ -69,7 +68,7 @@ function useVotersEditReducer() {
 				action: "update",
 				edited,
 				saved: edited,
-				voters,
+				voters
 			};
 		} else {
 			message = "Multiple selected";
@@ -77,7 +76,7 @@ function useVotersEditReducer() {
 		return {
 			action: null,
 			message,
-			voters,
+			voters
 		};
 	}, [selected, entities, loading, valid]);
 
@@ -93,13 +92,13 @@ function useVotersEditReducer() {
 				return {
 					...state,
 					action: "add",
-					edited: getDefaultVoter(ballot_id),
+					edited: getDefaultVoter(ballot_id)
 				};
 			} else if (action.type === "CHANGE") {
 				if (state.action === "add") {
 					return {
 						...state,
-						edited: { ...state.edited, ...action.changes },
+						edited: { ...state.edited, ...action.changes }
 					};
 				} else if (state.action === "update") {
 					let edited = { ...state.edited, ...action.changes };
@@ -112,7 +111,7 @@ function useVotersEditReducer() {
 					return {
 						...state,
 						action: null,
-						message: "Added",
+						message: "Added"
 					};
 				} else if (state.action === "update") {
 					return { ...state, saved: state.edited };
@@ -121,7 +120,7 @@ function useVotersEditReducer() {
 			}
 			throw new Error("Unknown action: " + action);
 		},
-		[initState],
+		[initState]
 	);
 
 	return useReducer(reducer, undefined, initState);
@@ -135,9 +134,7 @@ export function useVotersEdit(readOnly: boolean) {
 	useEffect(() => {
 		if (state.action === "add") {
 			if (selected.length > 0) {
-				ConfirmModal.show(
-					"Changes not applied! Do you want to discard changes?",
-				).then((ok) => {
+				ConfirmModal.show("Changes not applied! Do you want to discard changes?").then((ok) => {
 					if (ok) dispatchStateAction(INIT);
 					else dispatch(setSelected([]));
 				});
@@ -149,9 +146,7 @@ export function useVotersEdit(readOnly: boolean) {
 			}
 			const ids = state.voters.map((v) => v.id);
 			if (!isEqual(selected, ids)) {
-				ConfirmModal.show(
-					"Changes not applied! Do you want to discard changes?",
-				).then((ok) => {
+				ConfirmModal.show("Changes not applied! Do you want to discard changes?").then((ok) => {
 					if (ok) dispatchStateAction(INIT);
 					else dispatch(setSelected(ids));
 				});
@@ -162,10 +157,8 @@ export function useVotersEdit(readOnly: boolean) {
 	}, [selected]);
 
 	const hasChanges = useCallback(
-		() =>
-			state.action === "add" ||
-			(state.action === "update" && state.edited !== state.saved),
-		[state],
+		() => state.action === "add" || (state.action === "update" && state.edited !== state.saved),
+		[state]
 	);
 
 	const onChange = useCallback(
@@ -176,7 +169,7 @@ export function useVotersEdit(readOnly: boolean) {
 			}
 			dispatchStateAction(CHANGE(changes));
 		},
-		[readOnly, state.action],
+		[readOnly, state.action]
 	);
 
 	const submit = useCallback(async () => {
@@ -218,9 +211,7 @@ export function useVotersEdit(readOnly: boolean) {
 		}
 		const list = state.voters.map((v) => v.SAPIN).join(", ");
 		const ids = state.voters.map((v) => v.id);
-		const ok = await ConfirmModal.show(
-			`Are you sure you want to delete ${list}?`,
-		);
+		const ok = await ConfirmModal.show(`Are you sure you want to delete ${list}?`);
 		if (ok) {
 			dispatchStateAction(SUBMIT);
 			await dispatch(deleteVoters(ids));
@@ -236,6 +227,6 @@ export function useVotersEdit(readOnly: boolean) {
 		addDisabled,
 		onAdd,
 		deleteDisabled,
-		onDelete,
+		onDelete
 	};
 }

@@ -5,18 +5,14 @@ import { ConfirmModal } from "@802tools/common";
 import { BallotResults } from "../BallotResults";
 import { useAppDispatch } from "@/store/hooks";
 import { importResults, uploadResults, deleteResults } from "@/store/results";
-import { getBallotId, Ballot } from "@/store/ballots";
+import { getBallotLabel, Ballot } from "@/store/ballots";
 
 function DeleteResults({ ballot }: { ballot: Ballot }) {
 	const dispatch = useAppDispatch();
 	const [busy, setBusy] = useState(false);
 
 	async function onClick() {
-		const ok = await ConfirmModal.show(
-			`Are you sure you want to delete results for ${getBallotId(
-				ballot,
-			)}?`,
-		);
+		const ok = await ConfirmModal.show(`Are you sure you want to delete results for ${getBallotLabel(ballot)}?`);
 		if (!ok) return;
 		setBusy(true);
 		await dispatch(deleteResults(ballot.id as number));
@@ -38,9 +34,7 @@ function ImportResults({ ballot }: { ballot: Ballot }) {
 
 	async function onClick() {
 		if (isReimport) {
-			const ok = await ConfirmModal.show(
-				"Are you sure you want to replace the existing results?",
-			);
+			const ok = await ConfirmModal.show("Are you sure you want to replace the existing results?");
 			if (!ok) return;
 		}
 		setBusy(true);
@@ -70,9 +64,7 @@ function UploadResults({ ballot }: { ballot: Ballot }) {
 		const file = e.target.files?.[0];
 		if (!file) return;
 		if (isReimport) {
-			const ok = await ConfirmModal.show(
-				"Are you sure you want to replace the existing results?",
-			);
+			const ok = await ConfirmModal.show("Are you sure you want to replace the existing results?");
 			if (!ok) return;
 		}
 		setBusy(true);
@@ -99,13 +91,7 @@ function UploadResults({ ballot }: { ballot: Ballot }) {
 	);
 }
 
-function ResultsActions({
-	ballot,
-	readOnly,
-}: {
-	ballot: Ballot;
-	readOnly?: boolean;
-}) {
+function ResultsActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boolean }) {
 	return (
 		<>
 			<Row className="align-items-center mb-2">
@@ -116,10 +102,7 @@ function ResultsActions({
 					<BallotResults ballot={ballot} />
 				</Col>
 				{!readOnly && (
-					<Col
-						xs={12}
-						className="d-flex flex-row flex-wrap justify-content-start gap-2"
-					>
+					<Col xs={12} className="d-flex flex-row flex-wrap justify-content-start gap-2">
 						<DeleteResults ballot={ballot} />
 						<ImportResults ballot={ballot} />
 						<UploadResults ballot={ballot} />

@@ -5,7 +5,7 @@ import { Panels, Panel } from "@/components/panels";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	fields,
-	selectResultsBallot_id,
+	selectResultsBallotId,
 	resultsSelectors,
 	resultsActions,
 	setTableColumnsShown,
@@ -32,9 +32,9 @@ export function ResultsMain() {
 	const dispatch = useAppDispatch();
 
 	const access = useAppSelector(selectResultsAccess);
-	const resultsBallot_id = useAppSelector(selectResultsBallot_id);
+	const resultsBallotId = useAppSelector(selectResultsBallotId);
 	const resultsBallot = useAppSelector((state) =>
-		resultsBallot_id ? selectBallot(state, resultsBallot_id) : undefined
+		resultsBallotId ? selectBallot(state, resultsBallotId) : undefined
 	);
 
 	const defaultTablesConfig = useMemo(() => {

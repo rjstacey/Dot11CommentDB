@@ -4,11 +4,11 @@ import { displayDateRange } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {
-	getBallotId,
+	getBallotLabel,
 	selectMemberBallotParticipationCount,
 	selectSyncedBallotSeriesEntities,
 	selectBallotEntities,
-	BallotSeriesParticipationSummary,
+	BallotSeriesParticipationSummary
 } from "@/store/ballotParticipation";
 
 import { EditTable as Table, TableColumn } from "@/components/Table";
@@ -23,9 +23,9 @@ const ballotSeriesParticipationColumns: TableColumn[] = [
 	{
 		key: "excused",
 		label: "Excused",
-		styleCell: { justifyContent: "center" },
+		styleCell: { justifyContent: "center" }
 	},
-	{ key: "SAPIN", label: "SA PIN" },
+	{ key: "SAPIN", label: "SA PIN" }
 ];
 
 export function MemberBallotParticipationTable({
@@ -34,22 +34,13 @@ export function MemberBallotParticipationTable({
 	onChange,
 	ballotEntities,
 	ballotSeriesEntities,
-	readOnly,
+	readOnly
 }: {
 	series_ids: number[];
 	edited: Record<number, BallotSeriesParticipationSummary>;
-	onChange: (
-		series_id: number,
-		changes: Partial<BallotSeriesParticipationSummary>,
-	) => void;
-	ballotEntities: Record<
-		number,
-		ReturnType<typeof selectBallotEntities>[number]
-	>;
-	ballotSeriesEntities: Record<
-		number,
-		ReturnType<typeof selectSyncedBallotSeriesEntities>[number]
-	>;
+	onChange: (series_id: number, changes: Partial<BallotSeriesParticipationSummary>) => void;
+	ballotEntities: Record<number, ReturnType<typeof selectBallotEntities>[number]>;
+	ballotSeriesEntities: Record<number, ReturnType<typeof selectSyncedBallotSeriesEntities>[number]>;
 	readOnly?: boolean;
 }) {
 	const columns = useMemo(() => {
@@ -61,25 +52,15 @@ export function MemberBallotParticipationTable({
 		function renderVoteSummary(entity: BallotSeriesParticipationSummary) {
 			if (!entity.lastBallotId) return "Did not vote";
 			const ballot = ballotEntities[entity.lastBallotId];
-			const ballotName = ballot ? getBallotId(ballot) : "?";
-			return (
-				`${ballotName}/${entity.vote}` +
-				(entity.commentCount ? `/${entity.commentCount}` : "")
-			);
+			const ballotName = ballot ? getBallotLabel(ballot) : "?";
+			return `${ballotName}/${entity.vote}` + (entity.commentCount ? `/${entity.commentCount}` : "");
 		}
 
 		return ballotSeriesParticipationColumns.map((col) => {
-			let renderCell:
-				| ((entry: BallotSeriesParticipationSummary) => ReactNode)
-				| undefined;
-			if (col.key === "project")
-				renderCell = (entry) =>
-					ballotSeriesEntities[entry.series_id]?.project || "?";
+			let renderCell: ((entry: BallotSeriesParticipationSummary) => ReactNode) | undefined;
+			if (col.key === "project") renderCell = (entry) => ballotSeriesEntities[entry.series_id]?.project || "?";
 			if (col.key === "ballotIds")
-				renderCell = (entry) =>
-					ballotSeriesEntities[entry.series_id]?.ballotNames.join(
-						", ",
-					) || "?";
+				renderCell = (entry) => ballotSeriesEntities[entry.series_id]?.ballotNames.join(", ") || "?";
 			if (col.key === "period") renderCell = renderDateRange;
 			if (col.key === "excused") {
 				renderCell = (entry) => (
@@ -88,7 +69,7 @@ export function MemberBallotParticipationTable({
 						checked={entry.excused}
 						onChange={(e) =>
 							onChange(entry.series_id, {
-								excused: e.target.checked,
+								excused: e.target.checked
 							})
 						}
 						disabled={readOnly}
@@ -99,8 +80,7 @@ export function MemberBallotParticipationTable({
 				renderCell = renderVoteSummary;
 			}
 			if (col.key === "SAPIN") {
-				renderCell = (entry) =>
-					(entry.SAPIN !== entry.lastSAPIN && entry.lastSAPIN) || "";
+				renderCell = (entry) => (entry.SAPIN !== entry.lastSAPIN && entry.lastSAPIN) || "";
 			}
 
 			if (renderCell) return { ...col, renderCell };
@@ -123,32 +103,20 @@ export function MemberBallotParticipationEdit({
 	series_ids,
 	edited,
 	onChange,
-	readOnly,
+	readOnly
 }: {
 	SAPIN: number;
 	series_ids: number[];
 	edited: Record<number, BallotSeriesParticipationSummary>;
-	onChange: (
-		series_id: number,
-		changes: Partial<BallotSeriesParticipationSummary>,
-	) => void;
+	onChange: (series_id: number, changes: Partial<BallotSeriesParticipationSummary>) => void;
 	readOnly?: boolean;
 }) {
 	const ballotEntities = useAppSelector(selectBallotEntities);
-	const ballotSeriesEntities = useAppSelector(
-		selectSyncedBallotSeriesEntities,
-	);
-	const { count, total } = useAppSelector((state) =>
-		selectMemberBallotParticipationCount(state, SAPIN),
-	);
+	const ballotSeriesEntities = useAppSelector(selectSyncedBallotSeriesEntities);
+	const { count, total } = useAppSelector((state) => selectMemberBallotParticipationCount(state, SAPIN));
 
 	function copyToClipboard() {
-		const html = renderBallotParticipation(
-			series_ids,
-			edited,
-			ballotEntities,
-			ballotSeriesEntities,
-		);
+		const html = renderBallotParticipation(series_ids, edited, ballotEntities, ballotSeriesEntities);
 		const type = "text/html";
 		const blob = new Blob([html], { type });
 		const data = [new ClipboardItem({ [type]: blob })];

@@ -3,15 +3,15 @@ import { useLocation, useNavigate } from "react-router";
 import { createSelector } from "@reduxjs/toolkit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
-	getEncodedBallotId,
-	setCurrentBallot_id,
+	getEncodedBallotLabel,
+	setCurrentBallotId,
 	setCurrentGroupId,
 	selectBallotIds,
 	selectBallotEntities,
 	selectChooseFromActiveGroups,
 	selectCurrentGroupId,
 	selectCurrentBallot,
-	getBallotId,
+	getBallotLabel,
 	getStage,
 	BallotType
 } from "@/store/ballots";
@@ -50,7 +50,7 @@ export const selectBallotOptions = createSelector(
 			ballots = ballots.filter((b) => b.groupId === groupId);
 		}
 		return ballots.map((b) => {
-			let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotId(b);
+			let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotLabel(b);
 			label += ` on ${b.Project}/${b.Document}`;
 			return { value: b.id, label };
 		});
@@ -88,14 +88,14 @@ export function useBallotSelectNav() {
 	const dispatch = useAppDispatch();
 
 	const ballot = useAppSelector(selectCurrentBallot);
-	const ballot_id = ballot?.id || null;
+	const ballotId = ballot?.id || null;
 	let groupId = useAppSelector(selectCurrentGroupId);
 	if (ballot && groupId !== ballot.groupId) groupId = ballot.groupId;
 
 	const onGroupChange = useCallback(
 		async (groupId: string | null) => {
 			const ballot = await dispatch(setCurrentGroupId(groupId));
-			const ballotId = ballot ? getEncodedBallotId(ballot) : "";
+			const ballotId = ballot ? getEncodedBallotLabel(ballot) : "";
 			const search = new URLSearchParams(location.search);
 			search.delete("cid");
 			navigate({ pathname: ballotId, search: search.toString() });
@@ -105,8 +105,8 @@ export function useBallotSelectNav() {
 
 	const onBallotChange = useCallback(
 		async (value: number | null) => {
-			const ballot = await dispatch(setCurrentBallot_id(value));
-			const ballotId = ballot ? getEncodedBallotId(ballot) : "";
+			const ballot = await dispatch(setCurrentBallotId(value));
+			const ballotId = ballot ? getEncodedBallotLabel(ballot) : "";
 			const search = new URLSearchParams(location.search);
 			search.delete("cid");
 			navigate({ pathname: ballotId, search: search.toString() });
@@ -117,7 +117,7 @@ export function useBallotSelectNav() {
 	return {
 		onGroupChange,
 		onBallotChange,
-		ballot_id,
+		ballotId,
 		groupId
 	};
 }

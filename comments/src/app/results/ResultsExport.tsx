@@ -3,14 +3,14 @@ import { Button, Form, Row, Col, Spinner, Dropdown } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { exportResults } from "@/store/results";
-import { getBallotId, Ballot, selectCurrentBallotSeries } from "@/store/ballots";
+import { getBallotLabel, Ballot, selectCurrentBallotSeries } from "@/store/ballots";
 
 function ResultsExportForm({ ballots, close }: { ballots: Ballot[]; close: () => void }) {
 	const [forSeries, setForSeries] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const ballot = ballots[ballots.length - 1];
-	const ballotLabel = "Ballot " + getBallotId(ballot);
-	const ballotSeriesLabel = "Ballot series " + ballots.map(getBallotId).join(", ");
+	const ballotLabel = "Ballot " + getBallotLabel(ballot);
+	const ballotSeriesLabel = "Ballot series " + ballots.map(getBallotLabel).join(", ");
 
 	const dispatch = useAppDispatch();
 

@@ -7,10 +7,10 @@ import {
 	type FieldToUpdate,
 	type MatchAlgo,
 	type MatchUpdate,
-	selectCommentsBallot_id,
+	selectCommentsBallotId,
 	uploadResolutions
 } from "@/store/comments";
-import { getBallotId, Ballot, selectBallot } from "@/store/ballots";
+import { getBallotLabel, Ballot, selectBallot } from "@/store/ballots";
 
 const importFieldOptions: {
 	value: FieldToUpdate;
@@ -252,7 +252,7 @@ function CommentsImportDropdown({ ballot, close }: { ballot: Ballot; close: () =
 		setAlgo(algo);
 	};
 
-	const title = <span>Import fields for {getBallotId(ballot)} from Excel spreadsheet</span>;
+	const title = <span>Import fields for {getBallotLabel(ballot)} from Excel spreadsheet</span>;
 
 	return (
 		<Form style={{ width: 600 }} onSubmit={handleSubmit} className="p-3">
@@ -308,8 +308,8 @@ function CommentsImportDropdown({ ballot, close }: { ballot: Ballot; close: () =
 
 function CommentsImport({ disabled }: { disabled?: boolean }) {
 	const [show, setShow] = useState(false);
-	const ballot_id = useAppSelector(selectCommentsBallot_id);
-	const ballot = useAppSelector((state) => (ballot_id ? selectBallot(state, ballot_id) : undefined));
+	const ballotId = useAppSelector(selectCommentsBallotId);
+	const ballot = useAppSelector((state) => (ballotId ? selectBallot(state, ballotId) : undefined));
 
 	return (
 		<Dropdown show={show} onToggle={() => setShow(!show)}>

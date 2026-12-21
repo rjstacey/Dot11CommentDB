@@ -4,14 +4,10 @@
 import ExcelJS from "exceljs";
 import { isCorrectSpreadsheetHeader } from "../utils/index.js";
 import type { Ballot } from "@802tools/schemas/ballots.js";
-import {
-	getCommentStatus,
-	type CommentResolution,
-	type CommentsExportStyle,
-} from "@802tools/schemas/comments.js";
+import { getCommentStatus, type CommentResolution, type CommentsExportStyle } from "@802tools/schemas/comments.js";
 import type { UserContext } from "./users.js";
 import type { Response } from "express";
-import { BallotType, getBallotId } from "./ballots.js";
+import { BallotType, getBallotLabel } from "./ballots.js";
 import { getComments } from "./comments.js";
 import { getUserMembers } from "./members.js";
 import { type UserMember } from "@802tools/schemas/members.js";
@@ -20,11 +16,7 @@ type CommentResolutionModified = CommentResolution & {
 	LastModifiedName: string;
 };
 
-type ColSet = (
-	b: Ballot,
-	c: CommentResolutionModified,
-	v: ExcelJS.Cell
-) => void;
+type ColSet = (b: Ballot, c: CommentResolutionModified, v: ExcelJS.Cell) => void;
 type ColGet = (v: ExcelJS.CellValue, c: Partial<CommentResolution>) => void;
 
 type Col = {
@@ -57,10 +49,7 @@ function getResolution(v: ExcelJS.CellValue, c: Partial<CommentResolution>) {
 		else if (v.search(/^\s*(REJECT|REJECTED)/i) >= 0) c.ResnStatus = "J";
 
 		// Remove the resolution status if it exists. And leading whitespace or dash.
-		c.Resolution = v.replace(
-			/^\s*(ACCEPTED|ACCEPT|REVISED|REVISE|REJECTED|REJECT)[:-\s\n]*/i,
-			""
-		);
+		c.Resolution = v.replace(/^\s*(ACCEPTED|ACCEPT|REVISED|REVISE|REJECTED|REJECT)[:-\s\n]*/i, "");
 		c.Resolution = toHtml(c.Resolution);
 	}
 }
@@ -68,7 +57,7 @@ function getResolution(v: ExcelJS.CellValue, c: Partial<CommentResolution>) {
 const mapResnStatus = {
 	A: "ACCEPTED",
 	J: "REJECTED",
-	V: "REVISED",
+	V: "REVISED"
 };
 
 function setResolution(b: Ballot, c: CommentResolution, cell: ExcelJS.Cell) {
@@ -116,10 +105,7 @@ const getEditStatus: ColGet = (v, c) => {
  * If it looks like a DCN then link to mentor.
  * gg-yy-nnnn-rr or yy-nnnn-rr or gg-yy-nnnn"r"rr or yy-nnnn"r"rr
  */
-export const submissionHref = (
-	groupName: string | null,
-	submission: string | null
-) => {
+export const submissionHref = (groupName: string | null, submission: string | null) => {
 	if (!submission) return null;
 	if (!groupName) return null;
 	let gg: string | null = null,
@@ -131,9 +117,7 @@ export const submissionHref = (
 	m = groupName.match(/\.\d{1,2}$/);
 	if (m) gg = ("0" + m[0].slice(1)).slice(-2);
 	// gg-yy-nnnn-rr or gg-yy-nnnn"r"rr or yy-nnnn-rr or yy-nnnn"r"rr or yy-nnnn
-	m = submission.match(
-		/^((\d{1,2})-){0,1}(\d{2})[-/](\d{1,4})([r-](\d{1,2}))*$/
-	);
+	m = submission.match(/^((\d{1,2})-){0,1}(\d{2})[-/](\d{1,4})([r-](\d{1,2}))*$/);
 	if (m) {
 		if (m[2]) gg = ("0" + m[2]).slice(-2);
 		yy = ("0" + m[3]).slice(-2);
@@ -154,7 +138,7 @@ const setSubmission: ColSet = (b, c, cell) => {
 		cell.value = {
 			text: c.Submission,
 			hyperlink,
-			tooltip: hyperlink,
+			tooltip: hyperlink
 		};
 		cell.style.font = { color: { argb: "7f0011e0" }, underline: true };
 	} else {
@@ -168,7 +152,7 @@ const legacyColumns: Record<string, Col> = {
 		set: setCID,
 		get: (v, c) => {
 			c.CID = parseString(v);
-		},
+		}
 	},
 	Commenter: {
 		width: 14,
@@ -178,21 +162,21 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.CommenterName = parseString(v);
-		},
+		}
 	},
 	LB: {
 		width: 8,
 		outlineLevel: 1,
 		set: (b, c, cell) => {
-			cell.value = getBallotId(b);
-		},
+			cell.value = getBallotLabel(b);
+		}
 	},
 	Draft: {
 		width: 8,
 		outlineLevel: 1,
 		set: (b, c, cell) => {
 			cell.value = b.Document;
-		},
+		}
 	},
 	"Clause Number(C)": {
 		width: 11,
@@ -202,7 +186,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.C_Clause = parseString(v);
-		},
+		}
 	},
 	"Page(C)": {
 		width: 8,
@@ -212,7 +196,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.C_Page = parseString(v);
-		},
+		}
 	},
 	"Line(C)": {
 		width: 8,
@@ -222,7 +206,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.C_Line = parseString(v);
-		},
+		}
 	},
 	"Type of Comment": {
 		width: 10,
@@ -234,7 +218,7 @@ const legacyColumns: Record<string, Col> = {
 			const cat = parseString(v);
 			if (cat === "T" || cat == "E" || cat === "G") c.Category = cat;
 			else c.Category = "T";
-		},
+		}
 	},
 	"Part of No Vote": {
 		width: 10,
@@ -244,7 +228,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.MustSatisfy = v === "Yes";
-		},
+		}
 	},
 	Page: {
 		width: 8,
@@ -252,14 +236,14 @@ const legacyColumns: Record<string, Col> = {
 		set: (b, c, cell) => {
 			cell.value = c.Page;
 		},
-		get: getPage,
+		get: getPage
 	},
 	Line: {
 		width: 7,
 		outlineLevel: 1,
 		set: (b, c, cell) => {
 			cell.value = c.C_Line || "";
-		},
+		}
 	},
 	Clause: {
 		width: 11,
@@ -269,13 +253,13 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Clause = parseString(v);
-		},
+		}
 	},
 	"Duplicate of CID": {
 		width: 10,
 		set: (b, c, cell) => {
 			cell.value = "";
-		},
+		}
 	},
 	"Resn Status": {
 		width: 8,
@@ -283,7 +267,7 @@ const legacyColumns: Record<string, Col> = {
 		set: (b, c, cell) => {
 			cell.value = c.ResnStatus || "";
 		},
-		get: getResnStatus,
+		get: getResnStatus
 	},
 	Assignee: {
 		width: 11,
@@ -294,7 +278,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.AssigneeName = parseString(v);
-		},
+		}
 	},
 	Submission: {
 		width: 12,
@@ -305,7 +289,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Submission = parseString(v);
-		},
+		}
 	},
 	"Motion Number": {
 		width: 9,
@@ -315,7 +299,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.ApprovedByMotion = parseString(v);
-		},
+		}
 	},
 	Comment: {
 		width: 25,
@@ -325,26 +309,23 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Comment = parseString(v);
-		},
+		}
 	},
 	"Proposed Change": {
 		width: 25,
 		numFmt: "@",
 		set: (b, c, cell) => {
-			cell.value = (c.ProposedChange || "").replace(
-				/[\u{0080}-\u{FFFF}]/gu,
-				""
-			);
+			cell.value = (c.ProposedChange || "").replace(/[\u{0080}-\u{FFFF}]/gu, "");
 		},
 		get: (v, c) => {
 			c.ProposedChange = parseString(v);
-		},
+		}
 	},
 	Resolution: {
 		width: 25,
 		numFmt: "@",
 		set: setResolution,
-		get: getResolution,
+		get: getResolution
 	},
 	"Owning Ad-hoc": {
 		width: 9,
@@ -354,7 +335,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.AdHoc = parseString(v);
-		},
+		}
 	},
 	"Comment Group": {
 		width: 10,
@@ -364,12 +345,12 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.CommentGroup = parseString(v);
-		},
+		}
 	},
 	"Ad-hoc Status": {
 		width: 10,
 		numFmt: "@",
-		set: setStatus,
+		set: setStatus
 	},
 	"Ad-hoc Notes": {
 		width: 25,
@@ -379,7 +360,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Notes = toHtml(parseString(v));
-		},
+		}
 	},
 	"Edit Status": {
 		width: 8,
@@ -387,7 +368,7 @@ const legacyColumns: Record<string, Col> = {
 		set: (b, c, cell) => {
 			cell.value = c.EditStatus || "";
 		},
-		get: getEditStatus,
+		get: getEditStatus
 	},
 	"Edit Notes": {
 		width: 25,
@@ -397,7 +378,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.EditNotes = toHtml(parseString(v));
-		},
+		}
 	},
 	"Edited in Draft": {
 		width: 9,
@@ -407,7 +388,7 @@ const legacyColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.EditInDraft = parseString(v);
-		},
+		}
 	},
 	"Last Updated": {
 		width: 15,
@@ -415,15 +396,15 @@ const legacyColumns: Record<string, Col> = {
 		numFmt: "yyyy-mm-dd hh:mm",
 		set: (b, c, cell) => {
 			cell.value = c.LastModifiedTime;
-		},
+		}
 	},
 	"Last Updated By": {
 		numFmt: "@",
 		outlineLevel: 1,
 		set: (b, c, cell) => {
 			cell.value = c.LastModifiedName;
-		},
-	},
+		}
+	}
 };
 
 const modernColumns: Record<string, Col> = {
@@ -432,7 +413,7 @@ const modernColumns: Record<string, Col> = {
 		set: setCID,
 		get: (v, c) => {
 			c.CID = parseString(v);
-		},
+		}
 	},
 	Commenter: {
 		width: 14,
@@ -442,7 +423,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.CommenterName = parseString(v);
-		},
+		}
 	},
 	"Must Be Satisfied": {
 		width: 10,
@@ -452,7 +433,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.MustSatisfy = v === "Yes";
-		},
+		}
 	},
 	"Clause Number(C)": {
 		width: 11,
@@ -462,7 +443,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.C_Clause = parseString(v);
-		},
+		}
 	},
 	"Page(C)": {
 		width: 8,
@@ -472,7 +453,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.C_Page = parseString(v);
-		},
+		}
 	},
 	"Line(C)": {
 		width: 8,
@@ -482,7 +463,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.C_Line = parseString(v);
-		},
+		}
 	},
 	Category: {
 		width: 10,
@@ -494,7 +475,7 @@ const modernColumns: Record<string, Col> = {
 			const cat = parseString(v);
 			if (cat === "T" || cat == "E" || cat === "G") c.Category = cat;
 			else c.Category = "T";
-		},
+		}
 	},
 	Clause: {
 		width: 11,
@@ -504,7 +485,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Clause = parseString(v);
-		},
+		}
 	},
 	Page: {
 		width: 8,
@@ -512,7 +493,7 @@ const modernColumns: Record<string, Col> = {
 		set: (b, c, cell) => {
 			cell.value = c.Page;
 		},
-		get: getPage,
+		get: getPage
 	},
 	Comment: {
 		width: 25,
@@ -522,20 +503,17 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Comment = parseString(v);
-		},
+		}
 	},
 	"Proposed Change": {
 		width: 25,
 		numFmt: "@",
 		set: (b, c, cell) => {
-			cell.value = (c.ProposedChange || "").replace(
-				/[\u{0080}-\u{FFFF}]/gu,
-				""
-			);
+			cell.value = (c.ProposedChange || "").replace(/[\u{0080}-\u{FFFF}]/gu, "");
 		},
 		get: (v, c) => {
 			c.ProposedChange = parseString(v);
-		},
+		}
 	},
 	"Ad-hoc": {
 		width: 9,
@@ -546,7 +524,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.AdHoc = parseString(v);
-		},
+		}
 	},
 	"Comment Group": {
 		width: 10,
@@ -557,7 +535,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.CommentGroup = parseString(v);
-		},
+		}
 	},
 	"Ad-hoc Notes": {
 		width: 25,
@@ -568,12 +546,12 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.Notes = toHtml(parseString(v));
-		},
+		}
 	},
 	Status: {
 		width: 10,
 		numFmt: "@",
-		set: setStatus,
+		set: setStatus
 	},
 	Assignee: {
 		width: 11,
@@ -584,7 +562,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.AssigneeName = parseString(v);
-		},
+		}
 	},
 	Submission: {
 		width: 12,
@@ -593,7 +571,7 @@ const modernColumns: Record<string, Col> = {
 		set: setSubmission,
 		get: (v, c) => {
 			c.Submission = parseString(v);
-		},
+		}
 	},
 	"Resn Status": {
 		width: 8,
@@ -601,13 +579,13 @@ const modernColumns: Record<string, Col> = {
 		set: (b, c, cell) => {
 			cell.value = c.ResnStatus || "";
 		},
-		get: getResnStatus,
+		get: getResnStatus
 	},
 	Resolution: {
 		width: 25,
 		numFmt: "@",
 		set: setResolution,
-		get: getResolution,
+		get: getResolution
 	},
 	"Ready For Motion": {
 		width: 9,
@@ -617,7 +595,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.ReadyForMotion = parseString(v).search(/y|1/i) >= 0;
-		},
+		}
 	},
 	"Motion Number": {
 		width: 9,
@@ -627,7 +605,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.ApprovedByMotion = parseString(v);
-		},
+		}
 	},
 	"Edit Status": {
 		width: 8,
@@ -635,7 +613,7 @@ const modernColumns: Record<string, Col> = {
 		set: (b, c, cell) => {
 			cell.value = c.EditStatus || "";
 		},
-		get: getEditStatus,
+		get: getEditStatus
 	},
 	"Edited in Draft": {
 		width: 9,
@@ -645,7 +623,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.EditInDraft = parseString(v);
-		},
+		}
 	},
 	"Edit Notes": {
 		width: 25,
@@ -655,7 +633,7 @@ const modernColumns: Record<string, Col> = {
 		},
 		get: (v, c) => {
 			c.EditNotes = toHtml(parseString(v));
-		},
+		}
 	},
 	"Last Updated": {
 		width: 15,
@@ -663,15 +641,15 @@ const modernColumns: Record<string, Col> = {
 		numFmt: "yyyy-mm-dd hh:mm",
 		set: (b, c, cell) => {
 			cell.value = c.LastModifiedTime ? new Date(c.LastModifiedTime) : "";
-		},
+		}
 	},
 	"Last Updated By": {
 		numFmt: "@",
 		outlineLevel: 1,
 		set: (b, c, cell) => {
 			cell.value = c.LastModifiedName;
-		},
-	},
+		}
+	}
 };
 
 const commentColumns = [
@@ -690,13 +668,10 @@ const commentColumns = [
 	"Proposed Change",
 	"Ad-hoc",
 	"Comment Group",
-	"Ad-hoc Notes",
+	"Ad-hoc Notes"
 ];
 
-export async function parseCommentsSpreadsheet(
-	buffer: Buffer,
-	sheetName: string
-) {
+export async function parseCommentsSpreadsheet(buffer: Buffer, sheetName: string) {
 	const workbook = new ExcelJS.Workbook();
 	await workbook.xlsx.load(buffer as unknown as ExcelJS.Buffer);
 
@@ -731,9 +706,7 @@ export async function parseCommentsSpreadsheet(
 	const columns = isLegacy ? legacyColumns : modernColumns;
 	worksheet.eachRow((row) => {
 		const entry: Partial<CommentResolution> = {};
-		Object.values(columns).forEach(
-			(col, i) => col.get && col.get(row.getCell(i + 1).text, entry)
-		);
+		Object.values(columns).forEach((col, i) => col.get && col.get(row.getCell(i + 1).text, entry));
 		comments.push(entry as CommentResolution);
 	});
 	comments.shift(); // remove header
@@ -745,10 +718,7 @@ export async function parseCommentsSpreadsheet(
 export function fromHtml(html: string | null): string {
 	if (typeof html !== "string") return "";
 
-	html = html.replace(
-		/<p\w[^>]*>(.*)<\/p[^>]*>/g,
-		(match, entity) => `${entity}\n`
-	);
+	html = html.replace(/<p\w[^>]*>(.*)<\/p[^>]*>/g, (match, entity) => `${entity}\n`);
 	html = html.replace(/<[^>]+>/g, "");
 
 	const translate_re = /&(nbsp|amp|quot|lt|gt);/g;
@@ -757,7 +727,7 @@ export function fromHtml(html: string | null): string {
 		amp: "&",
 		quot: '"',
 		lt: "<",
-		gt: ">",
+		gt: ">"
 	};
 	html = html.replace(translate_re, (match, entity) => translate[entity]);
 
@@ -784,23 +754,12 @@ function toHtml(value: string | null | undefined) {
 
 // Convert column number into letter, e.g. 1 => A, 26 => Z, 27 => AA
 const getColRef = (n: number) =>
-	n
-		? getColRef(Math.floor((n - 1) / 26)) +
-			String.fromCharCode(65 + ((n - 1) % 26))
-		: "";
+	n ? getColRef(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26)) : "";
 
-function addResolutionFormatting(
-	sheet: ExcelJS.Worksheet,
-	columns: Record<string, Col>,
-	nRows: number
-) {
+function addResolutionFormatting(sheet: ExcelJS.Worksheet, columns: Record<string, Col>, nRows: number) {
 	// Add conditional formating for the "Resolution" column. Color the cell based on Resn Status
-	const resolutionColumn = getColRef(
-		Object.keys(columns).indexOf("Resolution") + 1
-	);
-	const resnStatusColumn = getColRef(
-		Object.keys(columns).indexOf("Resn Status") + 1
-	);
+	const resolutionColumn = getColRef(Object.keys(columns).indexOf("Resolution") + 1);
+	const resnStatusColumn = getColRef(Object.keys(columns).indexOf("Resn Status") + 1);
 	sheet.addConditionalFormatting({
 		ref: `$${resolutionColumn}$2:$${resolutionColumn}$${nRows - 1}`,
 		rules: [
@@ -811,10 +770,10 @@ function addResolutionFormatting(
 					fill: {
 						type: "pattern",
 						pattern: "solid",
-						bgColor: { argb: "FFd3ecd3" },
-					},
+						bgColor: { argb: "FFd3ecd3" }
+					}
 				},
-				priority: 0,
+				priority: 0
 			},
 			{
 				type: "expression",
@@ -823,10 +782,10 @@ function addResolutionFormatting(
 					fill: {
 						type: "pattern",
 						pattern: "solid",
-						bgColor: { argb: "FFf9ecb9" },
-					},
+						bgColor: { argb: "FFf9ecb9" }
+					}
 				},
-				priority: 0,
+				priority: 0
 			},
 			{
 				type: "expression",
@@ -835,12 +794,12 @@ function addResolutionFormatting(
 					fill: {
 						type: "pattern",
 						pattern: "solid",
-						bgColor: { argb: "FFf3c0c0" },
-					},
+						bgColor: { argb: "FFf3c0c0" }
+					}
 				},
-				priority: 0,
-			},
-		],
+				priority: 0
+			}
+		]
 	});
 }
 
@@ -891,7 +850,7 @@ function genWorksheet(
 	// Adjust column width, outlineLevel and style
 	const borderStyle: ExcelJS.Border = {
 		style: "thin",
-		color: { argb: "33333300" },
+		color: { argb: "33333300" }
 	};
 	const fontStyle = { name: "Arial", size: 10, family: 2 };
 
@@ -907,7 +866,7 @@ function genWorksheet(
 			top: borderStyle,
 			left: borderStyle,
 			bottom: borderStyle,
-			right: borderStyle,
+			right: borderStyle
 		};
 	});
 
@@ -959,13 +918,12 @@ function genWorksheet(
 	// Enable auto filter on heading row
 	sheet.autoFilter = {
 		from: { row: 1, column: 1 },
-		to: { row: 1, column: Object.keys(columns).length },
+		to: { row: 1, column: Object.keys(columns).length }
 	};
 }
 
 /** Generate sheet name; cannot be longer than 31 characters and cannot include: * ? : \ / [ ] */
-export const getSheetName = (name: string) =>
-	name.slice(0, 30).replace(/[*.?:\\/[\]]/g, "_");
+export const getSheetName = (name: string) => name.slice(0, 30).replace(/[*.?:\\/[\]]/g, "_");
 
 /** Add a worksheet, replacing existing worksheet of the same name if it exists */
 function addWorksheet(workbook: ExcelJS.Workbook, name: string) {
@@ -986,17 +944,14 @@ async function genCommentsSpreadsheet(
 ) {
 	const workbook = new ExcelJS.Workbook();
 	if (buffer) {
-		await workbook.xlsx
-			.load(buffer as unknown as ExcelJS.Buffer)
-			.catch((error) => {
-				throw new TypeError("Invalid workbook: " + error);
-			});
+		await workbook.xlsx.load(buffer as unknown as ExcelJS.Buffer).catch((error) => {
+			throw new TypeError("Invalid workbook: " + error);
+		});
 
 		if (!appendSheets) {
 			const sheetIds: number[] = [];
 			workbook.eachSheet((sheet) => {
-				if (sheet.name !== "Title" && sheet.name !== "Revision History")
-					sheetIds.push(sheet.id);
+				if (sheet.name !== "Title" && sheet.name !== "Revision History") sheetIds.push(sheet.id);
 			});
 			sheetIds.forEach((id) => workbook.removeWorksheet(id));
 		}
@@ -1014,21 +969,15 @@ async function genCommentsSpreadsheet(
 	genWorksheet(sheet, columns, ballot, comments);
 	if (style === "TabPerAdHoc") {
 		// List of unique AdHoc values
-		const adhocs = [
-			...new Set(comments.map((c) => c.AdHoc || "(Blank)")),
-		].sort();
+		const adhocs = [...new Set(comments.map((c) => c.AdHoc || "(Blank)"))].sort();
 		adhocs.forEach((adhoc) => {
 			sheet = addWorksheet(workbook, getSheetName(adhoc));
-			const selectComments = comments.filter((c) =>
-				adhoc === "(Blank)" ? !c.AdHoc : c.AdHoc === adhoc
-			);
+			const selectComments = comments.filter((c) => (adhoc === "(Blank)" ? !c.AdHoc : c.AdHoc === adhoc));
 			genWorksheet(sheet, columns, ballot, selectComments);
 		});
 	} else if (style === "TabPerCommentGroup") {
 		// List of unique CommentGroup values
-		const groups = [
-			...new Set(comments.map((c) => c.CommentGroup || "(Blank)")),
-		].sort();
+		const groups = [...new Set(comments.map((c) => c.CommentGroup || "(Blank)"))].sort();
 		groups.forEach((group) => {
 			sheet = addWorksheet(workbook, getSheetName(group));
 			const selectComments = comments.filter((c) =>
@@ -1059,18 +1008,9 @@ export async function exportCommentsSpreadsheet(
 	const users = await getUserMembers(0, ballot.groupId);
 	const commentsModified = comments.map((c) => ({
 		...c,
-		LastModifiedName: getUserName(c.LastModifiedBy, users),
+		LastModifiedName: getUserName(c.LastModifiedBy, users)
 	}));
 
 	res.attachment("comments.xlsx");
-	return genCommentsSpreadsheet(
-		user,
-		isLegacy,
-		style,
-		appendSheets,
-		ballot,
-		commentsModified,
-		buffer,
-		res
-	);
+	return genCommentsSpreadsheet(user, isLegacy, style, appendSheets, ballot, commentsModified, buffer, res);
 }

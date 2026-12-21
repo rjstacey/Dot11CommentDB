@@ -3,24 +3,19 @@ import { DateTime } from "luxon";
 import { Form, Row, Col, Button, Dropdown, Spinner } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-	updateMembers,
-	MemberUpdate,
-	StatusType,
-	ExpectedStatusType,
-} from "@/store/members";
+import { updateMembers, MemberUpdate, StatusType, ExpectedStatusType } from "@/store/members";
 import { selectMostRecentAttendedSession } from "@/store/sessions";
 import {
 	selectSessionParticipationSelected,
 	selectSessionParticipationIds,
-	selectSessionParticipationWithMembershipAndSummary,
+	selectSessionParticipationWithMembershipAndSummary
 } from "@/store/sessionParticipation";
 import {
-	getBallotId,
+	getBallotLabel,
 	selectMostRecentBallotSeries,
 	selectBallotParticipationState,
 	selectBallotParticipationWithMembershipAndSummary,
-	selectBallotEntities,
+	selectBallotEntities
 } from "@/store/ballotParticipation";
 
 type StatusFromParticipationType = {
@@ -34,7 +29,7 @@ function BulkStatusUpdateForm({
 	ids,
 	selected,
 	entities,
-	close,
+	close
 }: {
 	defaultReason: string;
 	defaultDate: string;
@@ -55,21 +50,19 @@ function BulkStatusUpdateForm({
 		.map((entity) => {
 			const { SAPIN, ExpectedStatus } = entity!;
 			const StatusChangeDate = DateTime.fromISO(date, {
-				zone: "America/New_York",
+				zone: "America/New_York"
 			}).toISO()!;
 			return {
 				id: SAPIN,
 				changes: {
 					Status: ExpectedStatus as StatusType,
 					StatusChangeReason: reason,
-					StatusChangeDate,
-				},
+					StatusChangeDate
+				}
 			} satisfies MemberUpdate;
 		});
 
-	const warning = `${updates.length} update${
-		updates.length !== 1 ? "s" : ""
-	}`;
+	const warning = `${updates.length} update${updates.length !== 1 ? "s" : ""}`;
 
 	async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -80,25 +73,16 @@ function BulkStatusUpdateForm({
 	}
 
 	return (
-		<Form
-			title="Bulk status update"
-			onSubmit={handleSubmit}
-			className="p-3"
-		>
+		<Form title="Bulk status update" onSubmit={handleSubmit} className="p-3">
 			<Row>
-				<p className="text-primary">
-					Updated status to expected status
-				</p>
+				<p className="text-primary">Updated status to expected status</p>
 			</Row>
 			<Form.Group as={Row} className="mb-3 align-items-center">
 				<Form.Label column sm={8}>
 					Only selected entries:
 				</Form.Label>
 				<Col>
-					<Form.Check
-						checked={selectedOnly}
-						onChange={() => setSelectedOnly(!selectedOnly)}
-					/>
+					<Form.Check checked={selectedOnly} onChange={() => setSelectedOnly(!selectedOnly)} />
 				</Col>
 			</Form.Group>
 			<Form.Group as={Row} className="mb-3">
@@ -106,11 +90,7 @@ function BulkStatusUpdateForm({
 					Reason:
 				</Form.Label>
 				<Col>
-					<Form.Control
-						type="text"
-						value={reason}
-						onChange={(e) => setReason(e.target.value)}
-					/>
+					<Form.Control type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
 				</Col>
 			</Form.Group>
 			<Form.Group as={Row} className="mb-3">
@@ -118,11 +98,7 @@ function BulkStatusUpdateForm({
 					Date:
 				</Form.Label>
 				<Col>
-					<Form.Control
-						type="date"
-						value={date}
-						onChange={(e) => setDate(e.target.value)}
-					/>
+					<Form.Control type="date" value={date} onChange={(e) => setDate(e.target.value)} />
 				</Col>
 			</Form.Group>
 			<Row className="mb-3">
@@ -142,18 +118,13 @@ function BulkStatusUpdateForm({
 
 function BulkStatusUpdateFormSession({ close }: { close: () => void }) {
 	const recentSession = useAppSelector(selectMostRecentAttendedSession);
-	const defaultReason = `Session ${
-		recentSession.number || `id=${recentSession.id}`
-	} update`;
+	const defaultReason = `Session ${recentSession.number || `id=${recentSession.id}`} update`;
 	const defaultDate =
-		DateTime.fromISO(recentSession.endDate, { zone: "America/New_York" })
-			.plus({ days: 1 })
-			.toISODate() || recentSession.endDate;
+		DateTime.fromISO(recentSession.endDate, { zone: "America/New_York" }).plus({ days: 1 }).toISODate() ||
+		recentSession.endDate;
 	const selected = useAppSelector(selectSessionParticipationSelected);
 	const ids = useAppSelector(selectSessionParticipationIds);
-	const entities = useAppSelector(
-		selectSessionParticipationWithMembershipAndSummary,
-	);
+	const entities = useAppSelector(selectSessionParticipationWithMembershipAndSummary);
 
 	return (
 		<BulkStatusUpdateForm
@@ -170,17 +141,12 @@ function BulkStatusUpdateFormSession({ close }: { close: () => void }) {
 function BulkStatusUpdateFormBallotSeries({ close }: { close: () => void }) {
 	const recentBallotSeries = useAppSelector(selectMostRecentBallotSeries);
 	const ballotEntities = useAppSelector(selectBallotEntities);
-	const ballotId =
-		recentBallotSeries.ballotIds[recentBallotSeries.ballotIds.length - 1];
+	const ballotId = recentBallotSeries.ballotIds[recentBallotSeries.ballotIds.length - 1];
 	const lastBallot = ballotEntities[ballotId];
-	const defaultReason = `Post ballot ${
-		lastBallot ? getBallotId(lastBallot) : "Unknown"
-	} update`;
+	const defaultReason = `Post ballot ${lastBallot ? getBallotLabel(lastBallot) : "Unknown"} update`;
 	const defaultDate = recentBallotSeries.end.slice(0, 10);
 	const { ids, selected } = useAppSelector(selectBallotParticipationState);
-	const entities = useAppSelector(
-		selectBallotParticipationWithMembershipAndSummary,
-	);
+	const entities = useAppSelector(selectBallotParticipationWithMembershipAndSummary);
 
 	return (
 		<BulkStatusUpdateForm
@@ -194,13 +160,7 @@ function BulkStatusUpdateFormBallotSeries({ close }: { close: () => void }) {
 	);
 }
 
-export function BulkStatusUpdate({
-	disabled,
-	isSession,
-}: {
-	disabled?: boolean;
-	isSession: boolean;
-}) {
+export function BulkStatusUpdate({ disabled, isSession }: { disabled?: boolean; isSession: boolean }) {
 	const [show, setShow] = useState(false);
 	return (
 		<Dropdown align="end" show={show} onToggle={() => setShow(!show)}>
@@ -211,9 +171,7 @@ export function BulkStatusUpdate({
 				{isSession ? (
 					<BulkStatusUpdateFormSession close={() => setShow(false)} />
 				) : (
-					<BulkStatusUpdateFormBallotSeries
-						close={() => setShow(false)}
-					/>
+					<BulkStatusUpdateFormBallotSeries close={() => setShow(false)} />
 				)}
 			</Dropdown.Menu>
 		</Dropdown>

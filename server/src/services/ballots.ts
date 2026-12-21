@@ -7,12 +7,7 @@ import { getResults } from "./results.js";
 import { getWorkingGroup } from "./groups.js";
 import type { UserContext } from "./users.js";
 import type { Group } from "@802tools/schemas/groups.js";
-import type {
-	Ballot,
-	BallotQuery,
-	BallotCreate,
-	BallotUpdate
-} from "@802tools/schemas/ballots.js";
+import type { Ballot, BallotQuery, BallotCreate, BallotUpdate } from "@802tools/schemas/ballots.js";
 import { BallotType } from "@802tools/schemas/ballots.js";
 
 export { BallotType };
@@ -90,13 +85,11 @@ const createViewBallotsStage = `
 		FROM ballotsSeries b WHERE b.series_id=b.id;
 `;
 
-export async function init () {
+export async function init() {
 	await db.query(createViewBallotsSeries);
 	await db.query(createViewBallotsStage);
 
-	const rows = await db.query<RowDataPacket[]>(
-		"SHOW COLUMNS FROM ballots LIKE 'DocLink'"
-	);
+	const rows = await db.query<RowDataPacket[]>("SHOW COLUMNS FROM ballots LIKE 'DocLink'");
 	if (rows.length === 0) {
 		await db.query("ALTER TABLE ballots ADD COLUMN DocLink VARCHAR(255)");
 	}
@@ -131,7 +124,7 @@ const ballotsStageFieldsSQL = `
  * @param query Query constraints
  * @returns An array of ballot objects.
  */
-export async function getBallots (query?: BallotQuery): Promise<Ballot[]> {
+export async function getBallots(query?: BallotQuery): Promise<Ballot[]> {
 	let sql = `SELECT ${ballotsStageFieldsSQL} FROM ballotsStage b`;
 
 	if (query) {
@@ -144,8 +137,8 @@ export async function getBallots (query?: BallotQuery): Promise<Ballot[]> {
 						? `BIN_TO_UUID(\`${key}\`) IN (${e_value})`
 						: `BIN_TO_UUID(\`${key}\`) = ${e_value}`
 					: Array.isArray(value)
-					? `\`${key}\` IN (${e_value})`
-					: `\`${key}\` = ${e_value}`
+						? `\`${key}\` IN (${e_value})`
+						: `\`${key}\` = ${e_value}`
 			);
 		});
 		if (wheres.length > 0) sql += " WHERE " + wheres.join(" AND ");
@@ -163,30 +156,26 @@ export async function getBallots (query?: BallotQuery): Promise<Ballot[]> {
  * @param id Ballot identifier
  * @returns A ballot object that represents the identified ballot
  */
-export async function getBallot (id: number) {
+export async function getBallot(id: number) {
 	const [ballot] = await getBallots({ id });
 	if (!ballot) throw new NotFoundError(`No such ballot: ${id}`);
 	return ballot;
 }
 
 /** Derive BallotID from other fields */
-export function getBallotId (ballot: Ballot) {
+export function getBallotLabel(ballot: Ballot) {
 	if (ballot.Type === BallotType.CC) {
 		return "CC" + (ballot.number || "(Blank)");
 	} else if (ballot.Type === BallotType.WG) {
 		return "LB" + (ballot.number || "(Blank)");
 	} else if (ballot.Type === BallotType.SA) {
-		return (
-			ballot.Project +
-			"-" +
-			(ballot.stage === 0 ? "I" : "R" + ballot.stage)
-		);
+		return ballot.Project + "-" + (ballot.stage === 0 ? "I" : "R" + ballot.stage);
 	}
 
 	return ballot.id.toString();
 }
 
-export async function getBallotWithNewResultsSummary (
+export async function getBallotWithNewResultsSummary(
 	user: UserContext,
 	workingGroupId: string | null,
 	ballot_id: number
@@ -194,10 +183,7 @@ export async function getBallotWithNewResultsSummary (
 	const ballot = await getBallot(ballot_id);
 	if (!workingGroupId) {
 		const workingGroup = await getWorkingGroup(user, ballot.groupId!);
-		if (!workingGroup)
-			throw new NotFoundError(
-				`Can't find working group for ballot id=${ballot_id}`
-			);
+		if (!workingGroup) throw new NotFoundError(`Can't find working group for ballot id=${ballot_id}`);
 		workingGroupId = workingGroup.id;
 	}
 	await getResults(ballot);
@@ -210,7 +196,7 @@ export async function getBallotWithNewResultsSummary (
  * @param id last ballot in series
  * @returns an array of ballots (starting with the initial ballot) that is the ballot series
  */
-export function getBallotSeries (id: number): Promise<Ballot[]> {
+export function getBallotSeries(id: number): Promise<Ballot[]> {
 	const sql = `
 		SELECT 
 			${ballotsStageFieldsSQL}
@@ -237,7 +223,7 @@ type BallotDB = {
 	prev_id?: number | null;
 };
 
-function ballotEntry (changes: Partial<Ballot>) {
+function ballotEntry(changes: Partial<Ballot>) {
 	const entry: BallotDB = {
 		groupId: changes.groupId,
 		Type: changes.Type,
@@ -254,8 +240,7 @@ function ballotEntry (changes: Partial<Ballot>) {
 	if (typeof changes.Start !== "undefined") {
 		if (changes.Start) {
 			const start = DateTime.fromISO(changes.Start);
-			if (!start.isValid)
-				throw new TypeError("Invlid parameter start: " + changes.Start);
+			if (!start.isValid) throw new TypeError("Invlid parameter start: " + changes.Start);
 			entry.Start = start.toUTC().toFormat("yyyy-MM-dd HH:mm:ss");
 		} else {
 			entry.Start = null;
@@ -265,8 +250,7 @@ function ballotEntry (changes: Partial<Ballot>) {
 	if (typeof changes.End !== "undefined") {
 		if (changes.End) {
 			const end = DateTime.fromISO(changes.End);
-			if (!end.isValid)
-				throw new TypeError("Invlid parameter start: " + changes.End);
+			if (!end.isValid) throw new TypeError("Invlid parameter start: " + changes.End);
 			entry.End = end.toUTC().toFormat("yyyy-MM-dd HH:mm:ss");
 		} else {
 			entry.End = null;
@@ -280,13 +264,10 @@ function ballotEntry (changes: Partial<Ballot>) {
 	return entry;
 }
 
-function ballotSetSql (ballot: Partial<BallotDB>) {
+function ballotSetSql(ballot: Partial<BallotDB>) {
 	const sets: string[] = [];
 	for (const [key, value] of Object.entries(ballot)) {
-		const e_value =
-			key === "groupId"
-				? `UUID_TO_BIN(${db.escape(value)})`
-				: db.escape(value);
+		const e_value = key === "groupId" ? `UUID_TO_BIN(${db.escape(value)})` : db.escape(value);
 		sets.push(`${key} = ${e_value}`);
 	}
 	return sets.join(", ");
@@ -300,11 +281,7 @@ function ballotSetSql (ballot: Partial<BallotDB>) {
  * @param ballot The ballot to be added
  * @returns The ballot as added
  */
-async function addBallot (
-	user: UserContext,
-	workingGroup: Group,
-	ballot: BallotCreate
-) {
+async function addBallot(user: UserContext, workingGroup: Group, ballot: BallotCreate) {
 	const entry = ballotEntry(ballot);
 
 	// If the group is not set, set to working group
@@ -322,9 +299,7 @@ async function addBallot (
 		const results = await db.query<ResultSetHeader>(sql);
 		id = results.insertId;
 	} catch (error) {
-		throw isPlainObject(error) && error.code == "ER_DUP_ENTRY"
-			? new TypeError("An entry already exists")
-			: error;
+		throw isPlainObject(error) && error.code == "ER_DUP_ENTRY" ? new TypeError("An entry already exists") : error;
 	}
 
 	return getBallotWithNewResultsSummary(user, workingGroup.id, id);
@@ -337,12 +312,8 @@ async function addBallot (
  * @param ballots An array of ballots to be added
  * @returns An array of ballots as added
  */
-export function addBallots (
-	user: UserContext,
-	workingGroup: Group,
-	ballots: BallotCreate[]
-) {
-	return Promise.all(ballots.map(b => addBallot(user, workingGroup, b)));
+export function addBallots(user: UserContext, workingGroup: Group, ballots: BallotCreate[]) {
+	return Promise.all(ballots.map((b) => addBallot(user, workingGroup, b)));
 }
 
 /**
@@ -355,24 +326,17 @@ export function addBallots (
  * @param update.changes A partial ballot object that contains parameters to change.
  * @returns The ballot as updated
  */
-async function updateBallot (
-	user: UserContext,
-	workingGroup: Group,
-	update: BallotUpdate
-) {
+async function updateBallot(user: UserContext, workingGroup: Group, update: BallotUpdate) {
 	const { id, changes } = update;
 	const entry = ballotEntry(changes);
 	if (Object.keys(entry).length > 0) {
 		const sql = `
 			UPDATE ballots
 			SET ${ballotSetSql(entry)}
-			WHERE id=${db.escape(id)} AND workingGroupId=UUID_TO_BIN(${db.escape(
-			workingGroup.id
-		)})
+			WHERE id=${db.escape(id)} AND workingGroupId=UUID_TO_BIN(${db.escape(workingGroup.id)})
 		`;
 		const { affectedRows } = await db.query<ResultSetHeader>(sql);
-		if (affectedRows !== 1)
-			throw new Error(`Unexpected: no update for ballot with id=${id}`);
+		if (affectedRows !== 1) throw new Error(`Unexpected: no update for ballot with id=${id}`);
 	}
 
 	return getBallotWithNewResultsSummary(user, workingGroup.id, id);
@@ -386,12 +350,8 @@ async function updateBallot (
  * @param updates An array of objects with shape {id, changes}
  * @returns An array of ballots as updated
  */
-export function updateBallots (
-	user: UserContext,
-	workingGroup: Group,
-	updates: BallotUpdate[]
-) {
-	return Promise.all(updates.map(u => updateBallot(user, workingGroup, u)));
+export function updateBallots(user: UserContext, workingGroup: Group, updates: BallotUpdate[]) {
+	return Promise.all(updates.map((u) => updateBallot(user, workingGroup, u)));
 }
 
 /**
@@ -401,22 +361,14 @@ export function updateBallots (
  * @param workingGroup The working group from path
  * @param ids An array of ballot identifiers that identify the ballots to delete
  */
-export async function deleteBallots (
-	user: UserContext,
-	workingGroup: Group,
-	ids: number[]
-) {
+export async function deleteBallots(user: UserContext, workingGroup: Group, ids: number[]) {
 	// Make sure the ids are owned by the working group
 	const sql1 = `
 		SELECT id 
 		FROM ballots 
-		WHERE id IN (${db.escape(ids)}) AND workingGroupId=UUID_TO_BIN(${db.escape(
-		workingGroup.id
-	)})
+		WHERE id IN (${db.escape(ids)}) AND workingGroupId=UUID_TO_BIN(${db.escape(workingGroup.id)})
 	`;
-	ids = (await db.query<(RowDataPacket & { id: number })[]>(sql1)).map(
-		b => b.id
-	);
+	ids = (await db.query<(RowDataPacket & { id: number })[]>(sql1)).map((b) => b.id);
 
 	if (ids.length === 0) return 0;
 

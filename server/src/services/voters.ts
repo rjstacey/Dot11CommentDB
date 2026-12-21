@@ -9,28 +9,16 @@ import db from "../utils/database.js";
 
 import { getMembersSnapshot } from "./members.js";
 import type { UserContext } from "./users.js";
-import type {
-	Voter,
-	VoterQuery,
-	VoterCreate,
-	VoterUpdate,
-} from "@802tools/schemas/voters.js";
+import type { Voter, VoterQuery, VoterCreate, VoterUpdate } from "@802tools/schemas/voters.js";
 import { Ballot } from "@802tools/schemas/ballots.js";
-import { getBallotId } from "./ballots.js";
+import { getBallotLabel } from "./ballots.js";
 
 type VoterFromSpreadsheet = {
 	SAPIN: number;
 	Status: string;
 };
 
-const membersHeader = [
-	"SA PIN",
-	"LastName",
-	"FirstName",
-	"MI",
-	"Email",
-	"Status",
-] as const;
+const membersHeader = ["SA PIN", "LastName", "FirstName", "MI", "Email", "Status"] as const;
 
 const createViewVotersCurrent = `
 	DROP VIEW IF EXISTS votersCurrent;
@@ -74,7 +62,7 @@ async function parseVoters(filename: string, buffer: Buffer) {
 			//FirstName: c[2],
 			//MI: c[3],
 			//Email: c[4],
-			Status: c[5],
+			Status: c[5]
 		};
 		return voter;
 	});
@@ -97,12 +85,9 @@ export function getVoters(constraints?: VoterQuery): Promise<Voter[]> {
 
 	if (constraints) {
 		const wheres: string[] = [];
-		if (constraints.ballot_id)
-			wheres.push(`ballot_id IN (${db.escape(constraints.ballot_id)})`);
-		if (constraints.sapin)
-			wheres.push(`SAPIN IN (${db.escape(constraints.sapin)})`);
-		if (constraints.id)
-			wheres.push(`BIN_TO_UUID(id) IN (${db.escape(constraints.id)})`);
+		if (constraints.ballot_id) wheres.push(`ballot_id IN (${db.escape(constraints.ballot_id)})`);
+		if (constraints.sapin) wheres.push(`SAPIN IN (${db.escape(constraints.sapin)})`);
+		if (constraints.id) wheres.push(`BIN_TO_UUID(id) IN (${db.escape(constraints.id)})`);
 		if (wheres.length) sql += " WHERE " + wheres.join(" AND ");
 	}
 
@@ -121,9 +106,7 @@ type VotersForBallots = {
 	}[];
 };
 
-export function getVotersForBallots(
-	ballot_ids: number[],
-): Promise<VotersForBallots[]> {
+export function getVotersForBallots(ballot_ids: number[]): Promise<VotersForBallots[]> {
 	const e_ballot_ids = db.escape(ballot_ids);
 	const sql = `
 		SELECT
@@ -154,9 +137,7 @@ type BallotVoters = {
 	Voters: number;
 };
 
-async function getVoterBallotUpdates(
-	ballot_id: number | number[],
-): Promise<BallotVoters[]> {
+async function getVoterBallotUpdates(ballot_id: number | number[]): Promise<BallotVoters[]> {
 	const sql = `
 		SELECT
 			ballot_id as id,
@@ -173,7 +154,7 @@ function votersEntry(v: Partial<Voter>) {
 		ballot_id: v.ballot_id,
 		SAPIN: v.SAPIN,
 		Excused: v.Excused,
-		Status: v.Status,
+		Status: v.Status
 	};
 	for (const key of Object.keys(entry)) {
 		if (entry[key] === undefined) delete entry[key];
@@ -181,22 +162,15 @@ function votersEntry(v: Partial<Voter>) {
 	return entry;
 }
 
-export async function addVoters(
-	workingGroupId: string,
-	ballot_id: number,
-	votersIn: VoterCreate[],
-) {
+export async function addVoters(workingGroupId: string, ballot_id: number, votersIn: VoterCreate[]) {
 	let voters = votersIn.map((voter) => ({
 		...voter,
 		ballot_id,
-		id: voter.id || uuid(),
+		id: voter.id || uuid()
 	}));
 	const results = voters.map((voter) => {
 		const { id, ...voterDB } = voter;
-		return db.query<ResultSetHeader>(
-			"INSERT INTO wgVoters SET ?, id=UUID_TO_BIN(?);",
-			[voterDB, id],
-		);
+		return db.query<ResultSetHeader>("INSERT INTO wgVoters SET ?, id=UUID_TO_BIN(?);", [voterDB, id]);
 	});
 	await Promise.all(results);
 	voters = await getVoters({ id: voters.map((voter) => voter.id) });
@@ -204,10 +178,7 @@ export async function addVoters(
 	return { voters, ballots };
 }
 
-export async function updateVoters(
-	workingGroupId: string,
-	updates: VoterUpdate[],
-) {
+export async function updateVoters(workingGroupId: string, updates: VoterUpdate[]) {
 	const results = updates.map(({ id, changes }) => {
 		const sql = `
 			UPDATE wgVoters
@@ -237,12 +208,7 @@ async function insertVoters(ballot_id: number, votersIn: Partial<Voter>[]) {
 				${Object.keys(votersEntry(votersIn[0])).join(", ")}
 			) 
 			VALUES ` +
-			votersIn
-				.map(
-					(v) =>
-						`(${db.escape(ballot_id)}, ${db.escape(Object.values(votersEntry(v)))})`,
-				)
-				.join(", ") +
+			votersIn.map((v) => `(${db.escape(ballot_id)}, ${db.escape(Object.values(votersEntry(v)))})`).join(", ") +
 			";";
 	}
 	await db.query(sql);
@@ -251,12 +217,7 @@ async function insertVoters(ballot_id: number, votersIn: Partial<Voter>[]) {
 	return { voters, ballots };
 }
 
-export async function uploadVoters(
-	workingGroupId: string,
-	ballot_id: number,
-	filename: string,
-	buffer: Buffer,
-) {
+export async function uploadVoters(workingGroupId: string, ballot_id: number, filename: string, buffer: Buffer) {
 	const voters = await parseVoters(filename, buffer);
 	return insertVoters(ballot_id, voters);
 }
@@ -265,64 +226,54 @@ export async function votersFromMembersSnapshot(
 	user: UserContext,
 	workingGroupId: string,
 	ballot_id: number,
-	date: string,
+	date: string
 ) {
 	const members = await getMembersSnapshot(workingGroupId, date);
-	const voters = members.filter(
-		(m) => m.Status === "Voter" || m.Status === "ExOfficio",
-	);
+	const voters = members.filter((m) => m.Status === "Voter" || m.Status === "ExOfficio");
 	return insertVoters(ballot_id, voters);
 }
 
-function populateVotersWorksheet(
-	ws: ExcelJS.Worksheet,
-	ballot: Ballot,
-	voters: Voter[],
-) {
+function populateVotersWorksheet(ws: ExcelJS.Worksheet, ballot: Ballot, voters: Voter[]) {
 	/* Create a table with the voters */
 	const columns = [
 		{ dataKey: "LastName", label: "Family Name", width: 30 },
 		{ dataKey: "FirstName", label: "Given Name", width: 30 },
 		{ dataKey: "MI", label: "Middle Initial", width: 18 },
-		{ dataKey: "Status", label: "Status", width: 20 },
+		{ dataKey: "Status", label: "Status", width: 20 }
 	];
 
 	const cell = ws.getRow(1).getCell(1);
-	cell.value = `Voters List for ${getBallotId(ballot)}\n(${ballot.Document})`;
+	cell.value = `Voters List for ${getBallotLabel(ballot)}\n(${ballot.Document})`;
 	cell.alignment = {
 		horizontal: "center",
 		vertical: "middle",
-		wrapText: true,
+		wrapText: true
 	};
 	cell.font = { bold: true, size: 16 };
 	ws.mergeCells(1, 1, 1, columns.length);
 	ws.getRow(1).height = 100;
 
 	ws.addTable({
-		name: `${getBallotId(ballot)}Voters`,
+		name: `${getBallotLabel(ballot)}Voters`,
 		ref: "A2",
 		headerRow: true,
 		totalsRow: false,
 		style: {
 			theme: "TableStyleLight16",
-			showRowStripes: true,
+			showRowStripes: true
 		},
 		columns: columns.map((col) => ({
 			name: col.label,
-			filterButton: true,
+			filterButton: true
 		})),
-		rows: voters.map((row) => columns.map((col) => row[col.dataKey])),
+		rows: voters.map((row) => columns.map((col) => row[col.dataKey]))
 	});
 	columns.forEach((col, i) => {
 		ws.getColumn(i + 1).width = col.width;
 	});
 }
 
-export async function exportVoters(
-	user: UserContext,
-	ballot: Ballot,
-	res: Response,
-) {
+export async function exportVoters(user: UserContext, ballot: Ballot, res: Response) {
 	const voters = await getVoters({ ballot_id: ballot.id });
 
 	const workbook = new ExcelJS.Workbook();
@@ -330,6 +281,6 @@ export async function exportVoters(
 
 	const ws = workbook.addWorksheet("Voters");
 	populateVotersWorksheet(ws, ballot, voters);
-	res.attachment(`${getBallotId(ballot)}_voters.xlsx`);
+	res.attachment(`${getBallotLabel(ballot)}_voters.xlsx`);
 	return workbook.xlsx.write(res);
 }

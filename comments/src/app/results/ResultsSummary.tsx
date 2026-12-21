@@ -2,7 +2,7 @@ import { Container, Row, Col, Dropdown, Button } from "react-bootstrap";
 
 import { useAppSelector } from "@/store/hooks";
 
-import { getBallotId, Ballot, selectCurrentBallotSeries, BallotType } from "@/store/ballots";
+import { getBallotLabel, Ballot, selectCurrentBallotSeries, BallotType } from "@/store/ballots";
 
 import "./ResultsSummary.css";
 
@@ -100,7 +100,7 @@ const basicsRenderer: (Label | ResultRender)[] = [
 	{ label: "Duration:", value: ballotDuration }
 ];
 
-const wgHeaderRenderer: (Label | ResultRender)[] = [{ value: getBallotId, style: () => ({ textAlign: "center" }) }];
+const wgHeaderRenderer: (Label | ResultRender)[] = [{ value: getBallotLabel, style: () => ({ textAlign: "center" }) }];
 
 const wgResultsRenderer: (Label | ResultRender)[] = wgHeaderRenderer.concat(basicsRenderer).concat([
 	{
@@ -183,7 +183,7 @@ const saResultsRenderer: (Label | ResultRender)[] = saHeaderRenderer.concat(basi
 	{ value: overallPassStr, style: (b) => passFailStyle(overallPass(b)) }
 ]);
 
-const ccHeaderRenderer: (Label | ResultRender)[] = [{ value: getBallotId, style: () => ({ textAlign: "center" }) }];
+const ccHeaderRenderer: (Label | ResultRender)[] = [{ value: getBallotLabel, style: () => ({ textAlign: "center" }) }];
 
 const ccResultsRenderer: (Label | ResultRender)[] = ccHeaderRenderer
 	.concat(basicsRenderer)

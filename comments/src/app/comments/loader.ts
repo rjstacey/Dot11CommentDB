@@ -3,14 +3,14 @@ import isEqual from "lodash.isequal";
 import { store } from "@/store";
 import { selectIsOnline } from "@/store/offline";
 import { selectGroup, AccessLevel } from "@/store/groups";
-import { loadBallots, selectBallotByBallotID, setCurrentBallot_id, selectCurrentBallot_id } from "@/store/ballots";
+import { loadBallots, selectBallotByBallotID, setCurrentBallotId, selectCurrentBallotId } from "@/store/ballots";
 import { clearComments, loadComments, selectCommentsState, setSelected } from "@/store/comments";
 import { selectCommentsLayout, setCommentsLayout } from "@/hooks/commentsLayout";
 
 export function refresh() {
 	const { dispatch, getState } = store;
-	const ballot_id = selectCurrentBallot_id(getState());
-	dispatch(ballot_id ? loadComments(ballot_id, true) : clearComments());
+	const ballotId = selectCurrentBallotId(getState());
+	dispatch(ballotId ? loadComments(ballotId, true) : clearComments());
 }
 
 export const indexLoader: LoaderFunction = async () => {
@@ -28,7 +28,7 @@ export const ballotIdLoader = async ({ params }: LoaderFunctionArgs): Promise<nu
 	if (isOnline) await dispatch(loadBallots(groupName));
 
 	const ballot = selectBallotByBallotID(getState(), ballotId);
-	dispatch(setCurrentBallot_id(ballot ? ballot.id : null));
+	dispatch(setCurrentBallotId(ballot ? ballot.id : null));
 	if (ballot) {
 		const group = selectGroup(getState(), ballot.groupId!);
 		if (!group) throw new Error(`Group for ${ballotId} not found`);
@@ -44,7 +44,7 @@ export const ballotIdLoader = async ({ params }: LoaderFunctionArgs): Promise<nu
 };
 
 export const commentsLoader: LoaderFunction = async (args) => {
-	const ballot_id = await ballotIdLoader(args);
+	const ballotId = await ballotIdLoader(args);
 
 	const { dispatch, getState } = store;
 
@@ -55,7 +55,7 @@ export const commentsLoader: LoaderFunction = async (args) => {
 	}
 
 	const cids = url.searchParams.getAll("cid");
-	dispatch(loadComments(ballot_id)).then(() => {
+	dispatch(loadComments(ballotId)).then(() => {
 		const { ids, entities, selected } = selectCommentsState(getState());
 		const newSelected: string[] = [];
 		for (const id of ids) {

@@ -65,7 +65,7 @@ export function getStage(ballot: Ballot) {
 	return ballot.stage === 0 ? "Initial" : `Recirc ${ballot.stage}`;
 }
 
-export function getBallotId(ballot: Ballot) {
+export function getBallotLabel(ballot: Ballot) {
 	if (ballot.Type === BallotType.CC) {
 		return "CC" + (ballot.number || "(Blank)");
 	} else if (ballot.Type === BallotType.WG) {
@@ -77,7 +77,7 @@ export function getBallotId(ballot: Ballot) {
 	return ballot.id.toString();
 }
 
-export const getEncodedBallotId = (ballot: Ballot) => encodeURIComponent(getBallotId(ballot));
+export const getEncodedBallotLabel = (ballot: Ballot) => encodeURIComponent(getBallotLabel(ballot));
 
 export function getField(entity: SyncedBallot, dataKey: string) {
 	if (dataKey === "Stage") {
@@ -87,7 +87,7 @@ export function getField(entity: SyncedBallot, dataKey: string) {
 		return "";
 	}
 	if (dataKey === "BallotID") {
-		return getBallotId(entity);
+		return getBallotLabel(entity);
 	}
 	if (dataKey === "GroupActive") {
 		return entity.GroupActive ? "Yes" : "No";
@@ -99,7 +99,7 @@ type ExtraState = {
 	groupName: string | null;
 	lastLoad: string | null;
 	currentGroupId: string | null;
-	currentBallot_id: number | null;
+	currentBallotId: number | null;
 	chooseFromActiveGroups?: boolean;
 };
 
@@ -107,7 +107,7 @@ const initialState: ExtraState = {
 	groupName: null,
 	lastLoad: null,
 	currentGroupId: null,
-	currentBallot_id: null,
+	currentBallotId: null,
 	chooseFromActiveGroups: true
 };
 
@@ -124,15 +124,15 @@ const slice = createAppTableDataSlice({
 	reducers: {
 		setCurrentGroupId(state, action: PayloadAction<string | null>) {
 			const groupId = action.payload;
-			state.currentBallot_id = null;
+			state.currentBallotId = null;
 			state.currentGroupId = groupId;
 		},
-		setCurrentBallot_id(state, action: PayloadAction<number | null>) {
+		setCurrentBallotId(state, action: PayloadAction<number | null>) {
 			const id = action.payload;
 			const { entities } = state;
 			const ballot = id ? entities[id] : undefined;
 			const groupId = ballot?.groupId || null;
-			state.currentBallot_id = ballot ? ballot.id : null;
+			state.currentBallotId = ballot ? ballot.id : null;
 			state.currentGroupId = groupId;
 		},
 		setChooseFromActiveGroups(state, action: PayloadAction<boolean>) {
@@ -157,9 +157,9 @@ const slice = createAppTableDataSlice({
 				(action: Action) => action.type === dataSet + "/getSuccess",
 				(state) => {
 					state.lastLoad = new Date().toISOString();
-					const { entities, currentBallot_id: id } = state;
+					const { entities, currentBallotId: id } = state;
 					const ballot = id ? entities[id] : undefined;
-					state.currentBallot_id = ballot?.id ?? null;
+					state.currentBallotId = ballot?.id ?? null;
 					state.currentGroupId = ballot?.groupId ?? null;
 				}
 			)
@@ -169,7 +169,7 @@ const slice = createAppTableDataSlice({
 					dataAdapter.removeAll(state);
 					state.valid = false;
 					state.lastLoad = null;
-					state.currentBallot_id = null;
+					state.currentBallotId = null;
 					state.currentGroupId = null;
 				}
 			);
@@ -189,7 +189,7 @@ const {
 	setOne,
 	removeMany,
 	setCurrentGroupId: setCurrentGroupIdLocal,
-	setCurrentBallot_id: setCurrentBallotIdLocal,
+	setCurrentBallotId: setCurrentBallotIdLocal,
 	setUiProperties,
 	setSelected: setSelectedBallots,
 	setChooseFromActiveGroups
@@ -211,13 +211,13 @@ const selectBallotsAge = (state: RootState) => {
 };
 export const selectBallotIds = (state: RootState) => selectBallotsState(state).ids;
 export const selectBallotEntities = (state: RootState) => selectBallotsState(state).entities;
-export const selectCurrentBallot_id = (state: RootState) => selectBallotsState(state).currentBallot_id;
+export const selectCurrentBallotId = (state: RootState) => selectBallotsState(state).currentBallotId;
 export const selectCurrentGroupId = (state: RootState) => selectBallotsState(state).currentGroupId;
 export const selectCurrentBallotID = (state: RootState) => {
-	const { currentBallot_id, entities } = selectBallotsState(state);
-	if (currentBallot_id === null) return;
-	const ballot = entities[currentBallot_id]!;
-	return ballot ? getBallotId(ballot) : undefined;
+	const { currentBallotId, entities } = selectBallotsState(state);
+	if (currentBallotId === null) return;
+	const ballot = entities[currentBallotId]!;
+	return ballot ? getBallotLabel(ballot) : undefined;
 };
 export const selectChooseFromActiveGroups = (state: RootState) => selectBallotsState(state).chooseFromActiveGroups;
 
@@ -306,10 +306,10 @@ export const selectProjectOptions = createSelector(
 );
 
 export const selectBallotSeries = createSelector(
-	(state: RootState, ballot_id: EntityId) => ballot_id,
+	(state: RootState, ballotId: EntityId) => ballotId,
 	selectBallotIds,
 	selectBallotEntities,
-	(ballot_id, ids, entities) => {
+	(ballotId, ids, entities) => {
 		function getBallotSeries(ballot: Ballot): Ballot[] {
 			const ballotSeries = [ballot];
 			for (const id of ids) {
@@ -318,7 +318,7 @@ export const selectBallotSeries = createSelector(
 			}
 			return ballotSeries;
 		}
-		const ballot = entities[ballot_id];
+		const ballot = entities[ballotId];
 		return ballot ? getBallotSeries(ballot) : undefined;
 	}
 );
@@ -330,19 +330,19 @@ export const selectBallotSeriesId = (state: RootState, ballot: Ballot) => {
 	return ballotInitial.id;
 };
 
-export const selectBallot = (state: RootState, ballot_id: number) => selectSyncedBallotEntities(state)[ballot_id];
+export const selectBallot = (state: RootState, ballotId: number) => selectSyncedBallotEntities(state)[ballotId];
 
 export const selectCurrentBallot = (state: RootState) => {
-	const { entities, currentBallot_id } = selectBallotsState(state);
-	return currentBallot_id ? entities[currentBallot_id] : undefined;
+	const { entities, currentBallotId } = selectBallotsState(state);
+	return currentBallotId ? entities[currentBallotId] : undefined;
 };
 
 export const selectCurrentBallotSeries = createSelector(
 	selectBallotEntities,
-	selectCurrentBallot_id,
-	(entities, currentBallot_id) => {
+	selectCurrentBallotId,
+	(entities, currentBallotId) => {
 		const ballots: Ballot[] = [];
-		let ballot: Ballot | undefined = currentBallot_id ? entities[currentBallot_id] : undefined;
+		let ballot: Ballot | undefined = currentBallotId ? entities[currentBallotId] : undefined;
 		while (ballot) {
 			ballots.unshift(ballot);
 			ballot = ballot.prev_id ? entities[ballot.prev_id] : undefined;
@@ -384,10 +384,10 @@ export const setCurrentGroupId =
 		return ballot;
 	};
 
-export const setCurrentBallot_id =
-	(ballot_id: number | null): AppThunk<Ballot | undefined> =>
+export const setCurrentBallotId =
+	(ballotId: number | null): AppThunk<Ballot | undefined> =>
 	async (dispatch, getState) => {
-		dispatch(setCurrentBallotIdLocal(ballot_id));
+		dispatch(setCurrentBallotIdLocal(ballotId));
 		return selectCurrentBallot(getState());
 	};
 

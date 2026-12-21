@@ -1,12 +1,7 @@
 import React, { useCallback, useEffect, useReducer, useMemo } from "react";
 import isEqual from "lodash.isequal";
 import { EntityId } from "@reduxjs/toolkit";
-import {
-	deepMergeTagMultiple,
-	ConfirmModal,
-	type Multiple,
-	shallowDiff,
-} from "@802tools/common";
+import { deepMergeTagMultiple, ConfirmModal, type Multiple, shallowDiff } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -18,11 +13,11 @@ import {
 	selectBallotIds,
 	Ballot,
 	BallotType,
-	getBallotId,
+	getBallotLabel,
 	BallotCreate,
 	BallotUpdate,
 	BallotChange,
-	updateBallots,
+	updateBallots
 } from "@/store/ballots";
 
 export function useGetBallotSeries() {
@@ -31,37 +26,37 @@ export function useGetBallotSeries() {
 
 	/** Get previous ballots starting with supplied prev_id */
 	const getPrevBallots = useCallback(
-		(prev_id: number | null) => {
+		(prevId: number | null) => {
 			const ballotSeries: Ballot[] = [];
 			let ballot: Ballot | undefined;
-			while (prev_id) {
-				ballot = entities[prev_id];
+			while (prevId) {
+				ballot = entities[prevId];
 				if (ballot) {
-					prev_id = ballot.prev_id;
+					prevId = ballot.prev_id;
 					ballotSeries.unshift(ballot);
 				}
 			}
 			return ballotSeries;
 		},
-		[ids, entities],
+		[ids, entities]
 	);
 
-	/** Get ballot series that references the supplied ballot_id */
+	/** Get ballot series that references the supplied ballotId */
 	const getFutureBallots = useCallback(
-		(ballot_id: number) => {
+		(ballotId: number) => {
 			const ballotSeries: Ballot[] = [];
 			const ballots = ids.map((id) => entities[id]!);
 			let ballot: Ballot | undefined;
 			do {
-				ballot = ballots.find((b) => b.prev_id === ballot_id);
+				ballot = ballots.find((b) => b.prev_id === ballotId);
 				if (ballot) {
-					ballot_id = ballot.id;
+					ballotId = ballot.id;
 					ballotSeries.push(ballot);
 				}
 			} while (ballot);
 			return ballotSeries;
 		},
-		[ids, entities],
+		[ids, entities]
 	);
 
 	/** Get ballot series that potentially precedes the supplied ballot */
@@ -71,7 +66,7 @@ export function useGetBallotSeries() {
 			groupId,
 			Type,
 			Project,
-			Start,
+			Start
 		}: {
 			id?: number;
 			groupId: string;
@@ -86,36 +81,30 @@ export function useGetBallotSeries() {
 						b.groupId === groupId &&
 						b.Type === Type &&
 						b.Project === Project &&
-						new Date(b.Start!).getTime() <
-							new Date(Start!).getTime() &&
-						b.id !== id,
+						new Date(b.Start!).getTime() < new Date(Start!).getTime() &&
+						b.id !== id
 				)
-				.sort(
-					(b1, b2) =>
-						new Date(b1.Start!).getTime() -
-						new Date(b2.Start!).getTime(),
-				);
+				.sort((b1, b2) => new Date(b1.Start!).getTime() - new Date(b2.Start!).getTime());
 			if (prevBallots.length > 0) {
 				const ballot = prevBallots[prevBallots.length - 1];
 				return getPrevBallots(ballot.prev_id).concat(ballot);
 			}
 			return [];
 		},
-		[ids, entities, getPrevBallots],
+		[ids, entities, getPrevBallots]
 	);
 
 	return {
 		getPrevBallots,
 		getPotentialPrevBallots,
-		getFutureBallots,
+		getFutureBallots
 	};
 }
 
 function nextBallotNumber(ballots: Ballot[], type: number) {
 	let maxNumber = 0;
 	for (const b of ballots) {
-		if (b.Type === type && b.number && b.number > maxNumber)
-			maxNumber = b.number;
+		if (b.Type === type && b.number && b.number > maxNumber) maxNumber = b.number;
 	}
 	return maxNumber + 1;
 }
@@ -123,15 +112,11 @@ function nextBallotNumber(ballots: Ballot[], type: number) {
 export function getDefaultBallot(
 	ids: EntityId[],
 	entities: Record<EntityId, Ballot>,
-	ballotTemplate?: Ballot,
+	ballotTemplate?: Ballot
 ): BallotCreate {
 	const allBallots = ids.map((id) => entities[id]!);
 	const now = new Date();
-	const today = new Date(
-		now.getFullYear(),
-		now.getMonth(),
-		now.getDate(),
-	).toISOString();
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
 	let groupId: string = "";
 	let project: string = "";
 	let type = 0;
@@ -144,11 +129,7 @@ export function getDefaultBallot(
 		type = ballotTemplate.Type;
 		const ballots = allBallots
 			.filter((b) => b.groupId === groupId && b.Project === project)
-			.sort(
-				(b1, b2) =>
-					new Date(b1.Start || "").valueOf() -
-					new Date(b2.Start || "").valueOf(),
-			);
+			.sort((b1, b2) => new Date(b1.Start || "").valueOf() - new Date(b2.Start || "").valueOf());
 		const latestBallot = ballots[ballots.length - 1];
 		if (latestBallot) {
 			if (latestBallot.Type === BallotType.CC) {
@@ -179,7 +160,7 @@ export function getDefaultBallot(
 		Start: today,
 		End: today,
 		prev_id,
-		IsComplete: false,
+		IsComplete: false
 	};
 	return ballot;
 }
@@ -213,8 +194,7 @@ export type BallotsEditAction =
 export const INIT = { type: "INIT" } as const;
 const CREATE = { type: "CREATE" } as const;
 const SUBMIT = { type: "SUBMIT" } as const;
-const CHANGE = (changes: BallotChange) =>
-	({ type: "CHANGE", changes }) as const;
+const CHANGE = (changes: BallotChange) => ({ type: "CHANGE", changes }) as const;
 
 function useBallotsEditReducer() {
 	const { selected, ids, entities, loading, valid } = useAppSelector(selectBallotsState);
@@ -225,45 +205,37 @@ function useBallotsEditReducer() {
 			return {
 				action: null,
 				message: "Loading...",
-				ballots,
+				ballots
 			} satisfies BallotsEditState;
 		} else if (ballots.length === 0) {
 			return {
 				action: null,
 				message: "Nothing selected",
-				ballots,
+				ballots
 			} satisfies BallotsEditState;
 		} else {
 			let edited = {} as BallotMultiple;
-			for (const ballot of ballots)
-				edited = deepMergeTagMultiple(edited, ballot) as BallotMultiple;
+			for (const ballot of ballots) edited = deepMergeTagMultiple(edited, ballot) as BallotMultiple;
 			return {
 				action: "update",
 				edited,
 				saved: edited,
-				ballots,
+				ballots
 			} satisfies BallotsEditState;
 		}
 	}, [ballots, loading, valid]);
 
 	const reducer = useCallback(
-		(
-			state: BallotsEditState,
-			action: BallotsEditAction,
-		): BallotsEditState => {
+		(state: BallotsEditState, action: BallotsEditAction): BallotsEditState => {
 			if (action.type === "INIT") {
 				return initState();
 			} else if (action.type === "CREATE") {
-				const edited = getDefaultBallot(
-					ids,
-					entities,
-					state.ballots[0],
-				);
+				const edited = getDefaultBallot(ids, entities, state.ballots[0]);
 				return {
 					action: "add",
 					edited,
 					saved: undefined,
-					ballots: state.ballots,
+					ballots: state.ballots
 				};
 			} else if (action.type === "CHANGE") {
 				if (state.action === "add") {
@@ -281,7 +253,7 @@ function useBallotsEditReducer() {
 					return {
 						...state,
 						action: null,
-						message: "Ballot added",
+						message: "Ballot added"
 					};
 				} else if (state.action === "update") {
 					return initState();
@@ -290,7 +262,7 @@ function useBallotsEditReducer() {
 			}
 			return state;
 		},
-		[initState, ids, entities],
+		[initState, ids, entities]
 	);
 
 	return useReducer(reducer, undefined, initState);
@@ -299,15 +271,13 @@ function useBallotsEditReducer() {
 export function useBallotsUpdate(
 	readOnly: boolean,
 	state: BallotsEditState,
-	dispatchStateAction: React.Dispatch<BallotsEditAction>,
+	dispatchStateAction: React.Dispatch<BallotsEditAction>
 ) {
 	const dispatch = useAppDispatch();
 
 	const hasChanges = useCallback(
-		() =>
-			state.action === "add" ||
-			(state.action === "update" && state.edited !== state.saved),
-		[state],
+		() => state.action === "add" || (state.action === "update" && state.edited !== state.saved),
+		[state]
 	);
 
 	const onChange = useCallback(
@@ -318,7 +288,7 @@ export function useBallotsUpdate(
 			}
 			dispatchStateAction(CHANGE(changes));
 		},
-		[readOnly, state.action, dispatchStateAction],
+		[readOnly, state.action, dispatchStateAction]
 	);
 
 	const submit = useCallback(async () => {
@@ -332,15 +302,11 @@ export function useBallotsUpdate(
 			if (ballot) dispatch(setSelected([ballot.id]));
 		} else if (state.action === "update") {
 			const updates: BallotUpdate[] = [];
-			const editChanges = shallowDiff(
-				state.saved,
-				state.edited,
-			) as BallotChange;
+			const editChanges = shallowDiff(state.saved, state.edited) as BallotChange;
 			for (const ballot of state.ballots) {
 				const updatedBallot = { ...ballot, ...editChanges };
 				const changes = shallowDiff(ballot, updatedBallot);
-				if (Object.keys(changes).length > 0)
-					updates.push({ id: ballot.id, changes });
+				if (Object.keys(changes).length > 0) updates.push({ id: ballot.id, changes });
 			}
 			await dispatch(updateBallots(updates));
 			dispatchStateAction(SUBMIT);
@@ -355,7 +321,7 @@ export function useBallotsUpdate(
 		hasChanges,
 		onChange,
 		submit,
-		cancel,
+		cancel
 	};
 }
 
@@ -368,9 +334,7 @@ export function useBallotsEdit(readOnly: boolean) {
 	useEffect(() => {
 		if (state.action === "add") {
 			if (selected.length > 0) {
-				ConfirmModal.show(
-					"Changes not applied! Do you want to discard changes?",
-				).then((ok) => {
+				ConfirmModal.show("Changes not applied! Do you want to discard changes?").then((ok) => {
 					if (ok) dispatchStateAction(INIT);
 					else dispatch(setSelected([]));
 				});
@@ -382,9 +346,7 @@ export function useBallotsEdit(readOnly: boolean) {
 			}
 			const ids = state.ballots.map((s) => s.id);
 			if (!isEqual(selected, ids)) {
-				ConfirmModal.show(
-					"Changes not applied! Do you want to discard changes?",
-				).then((ok) => {
+				ConfirmModal.show("Changes not applied! Do you want to discard changes?").then((ok) => {
 					if (ok) dispatchStateAction(INIT);
 					else dispatch(setSelected(ids));
 				});
@@ -394,11 +356,7 @@ export function useBallotsEdit(readOnly: boolean) {
 		}
 	}, [selected]);
 
-	const { hasChanges, onChange, submit, cancel } = useBallotsUpdate(
-		readOnly,
-		state,
-		dispatchStateAction,
-	);
+	const { hasChanges, onChange, submit, cancel } = useBallotsUpdate(readOnly, state, dispatchStateAction);
 
 	useEffect(() => {
 		if (state.action === "update" && !hasChanges()) {
@@ -421,11 +379,9 @@ export function useBallotsEdit(readOnly: boolean) {
 			console.warn("onDelete: bad state");
 			return;
 		}
-		const list = state.ballots.map(getBallotId).join(", ");
+		const list = state.ballots.map(getBallotLabel).join(", ");
 		const ids = state.ballots.map((b) => b.id);
-		const ok = await ConfirmModal.show(
-			`Are you sure you want to delete ${list}?`,
-		);
+		const ok = await ConfirmModal.show(`Are you sure you want to delete ${list}?`);
 		if (ok) {
 			dispatchStateAction(SUBMIT);
 			await dispatch(deleteBallots(ids));
@@ -442,6 +398,6 @@ export function useBallotsEdit(readOnly: boolean) {
 		addDisabled,
 		onAdd,
 		deleteDisabled,
-		onDelete,
+		onDelete
 	};
 }

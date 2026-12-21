@@ -3,11 +3,11 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import { selectCommentsBallot_id } from "./comments";
+import { selectCommentsBallotId } from "./comments";
 import {
 	commentHistoryGetResponseSchema,
 	CommentHistoryGetResponse,
-	CommentHistoryEntry,
+	CommentHistoryEntry
 } from "@802tools/schemas/commentHistory";
 
 export type { CommentHistoryEntry };
@@ -20,7 +20,7 @@ const initialState: {
 } = {
 	loading: false,
 	valid: false,
-	commentsHistory: [],
+	commentsHistory: []
 };
 const dataSet = "commentsHistory";
 const slice = createSlice({
@@ -32,21 +32,18 @@ const slice = createSlice({
 			state.valid = false;
 			state.commentsHistory = [];
 		},
-		getSuccess(
-			state,
-			action: PayloadAction<{ history: CommentHistoryEntry[] }>
-		) {
+		getSuccess(state, action: PayloadAction<{ history: CommentHistoryEntry[] }>) {
 			const { history } = action.payload;
 			return {
 				loading: false,
 				valid: true,
-				commentsHistory: history,
+				commentsHistory: history
 			};
 		},
 		getFailure(state) {
 			state.loading = false;
-		},
-	},
+		}
+	}
 });
 
 export default slice;
@@ -61,28 +58,21 @@ export const selectCommentsHistoryState = (state: RootState) => state[dataSet];
 export const loadCommentsHistory =
 	(comment_id: number): AppThunk =>
 	async (dispatch, getState) => {
-		const ballot_id = selectCommentsBallot_id(getState());
+		const ballotId = selectCommentsBallotId(getState());
 		dispatch(getPending());
-		const url = `/api/commentHistory/${ballot_id}/${comment_id}`;
+		const url = `/api/commentHistory/${ballotId}/${comment_id}`;
 		let r: CommentHistoryGetResponse;
 		try {
 			const response = await fetcher.get(url);
 			r = commentHistoryGetResponseSchema.parse(response);
 		} catch (error) {
 			dispatch(getFailure());
-			dispatch(
-				setError(
-					`Unable to get comments history for ${comment_id}`,
-					error
-				)
-			);
+			dispatch(setError(`Unable to get comments history for ${comment_id}`, error));
 			return;
 		}
 		dispatch(getSuccess(r));
 	};
 
-export const clearCommentsHistory =
-	(): AppThunk =>
-	async (dispatch) => {
-		dispatch(getSuccess({ history: [] }));
-	};
+export const clearCommentsHistory = (): AppThunk => async (dispatch) => {
+	dispatch(getSuccess({ history: [] }));
+};

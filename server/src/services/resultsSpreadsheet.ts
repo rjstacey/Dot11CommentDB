@@ -7,7 +7,7 @@ import type { UserContext } from "./users.js";
 import type { Ballot } from "@802tools/schemas/ballots.js";
 import type { Result } from "@802tools/schemas/results.js";
 import { getSheetName } from "./commentsSpreadsheet.js";
-import { getBallotId } from "./ballots.js";
+import { getBallotLabel } from "./ballots.js";
 
 function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 	let colNum = 1;
@@ -32,7 +32,7 @@ function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 		"Approval Criteria",
 		"Approval rate (> 75%):",
 		"Returns as % of pool (> 50%):",
-		"Abstains as % of pool (< 30%):",
+		"Abstains as % of pool (< 30%):"
 	];
 	ws.getColumn(colNum).width = 25;
 	ws.getColumn(colNum).values = labelCol;
@@ -40,7 +40,7 @@ function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 		ws.getCell(rowNum, colNum).font = { bold: true };
 		ws.getCell(rowNum, colNum).alignment = {
 			vertical: "middle",
-			horizontal: "left",
+			horizontal: "left"
 		};
 	});
 
@@ -59,18 +59,16 @@ function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 				year: "numeric",
 				month: "numeric",
 				day: "numeric",
-				timeZone: "America/New_York",
+				timeZone: "America/New_York"
 			});
 			closed = dEnd.toLocaleString("en-US", {
 				year: "numeric",
 				month: "numeric",
 				day: "numeric",
-				timeZone: "America/New_York",
+				timeZone: "America/New_York"
 			});
 			const _MS_PER_DAY = 1000 * 60 * 60 * 24;
-			const dur = Math.floor(
-				(dEnd.valueOf() - dStart.valueOf()) / _MS_PER_DAY
-			);
+			const dur = Math.floor((dEnd.valueOf() - dStart.valueOf()) / _MS_PER_DAY);
 			if (!isNaN(dur)) duration = `${dur} days`;
 		}
 
@@ -79,7 +77,7 @@ function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 		const abstainsRate = r.Abstain / (r.VotingPoolSize || 0);
 
 		const dataCol = [
-			getBallotId(b),
+			getBallotLabel(b),
 			opened,
 			closed,
 			duration,
@@ -99,51 +97,45 @@ function populateSummaryWorksheet(ws: ExcelJS.Worksheet, ballots: Ballot[]) {
 			"",
 			approvalRate,
 			returnsRate,
-			abstainsRate,
+			abstainsRate
 		];
 		ws.getColumn(colNum).width = 15;
 		ws.getColumn(colNum).values = dataCol;
 
 		ws.getCell(1, colNum).alignment = {
 			vertical: "middle",
-			horizontal: "center",
+			horizontal: "center"
 		};
 		ws.getCell(1, colNum).font = { bold: true };
 
 		[2, 3, 4].forEach((rowNum) => {
 			ws.getCell(rowNum, colNum).alignment = {
 				vertical: "middle",
-				horizontal: "right",
+				horizontal: "right"
 			};
 		});
 
-		[19, 20, 21].forEach(
-			(rowNum) => (ws.getCell(rowNum, colNum).numFmt = "0.0%")
-		);
+		[19, 20, 21].forEach((rowNum) => (ws.getCell(rowNum, colNum).numFmt = "0.0%"));
 
 		ws.getCell(19, colNum).fill = {
 			type: "pattern",
 			pattern: "solid",
-			fgColor: { argb: approvalRate > 0.75 ? "FFD3ECD3" : "fff3c0c0" },
+			fgColor: { argb: approvalRate > 0.75 ? "FFD3ECD3" : "fff3c0c0" }
 		};
 		ws.getCell(20, colNum).fill = {
 			type: "pattern",
 			pattern: "solid",
-			fgColor: { argb: returnsRate > 0.5 ? "FFD3ECD3" : "fff3c0c0" },
+			fgColor: { argb: returnsRate > 0.5 ? "FFD3ECD3" : "fff3c0c0" }
 		};
 		ws.getCell(21, colNum).fill = {
 			type: "pattern",
 			pattern: "solid",
-			fgColor: { argb: abstainsRate < 0.3 ? "FFD3ECD3" : "fff3c0c0" },
+			fgColor: { argb: abstainsRate < 0.3 ? "FFD3ECD3" : "fff3c0c0" }
 		};
 	}
 }
 
-function populateResultsWorksheet(
-	ws: ExcelJS.Worksheet,
-	ballot: Ballot,
-	results: Result[]
-) {
+function populateResultsWorksheet(ws: ExcelJS.Worksheet, ballot: Ballot, results: Result[]) {
 	/* Create a table with the results */
 	const columns = [
 		{ dataKey: "SAPIN", label: "SA PIN", width: 10 },
@@ -154,23 +146,23 @@ function populateResultsWorksheet(
 		{ dataKey: "vote", label: "Vote", width: 15 },
 		{ dataKey: "lastBallotName", label: "From Ballot", width: 15 },
 		{ dataKey: "commentCount", label: "Comments", width: 15 },
-		{ dataKey: "notes", label: "Notes", width: 30 },
+		{ dataKey: "notes", label: "Notes", width: 30 }
 	];
 
 	ws.addTable({
-		name: `${getBallotId(ballot)}ResultsTable`,
+		name: `${getBallotLabel(ballot)}ResultsTable`,
 		ref: "A1",
 		headerRow: true,
 		totalsRow: false,
 		style: {
 			theme: "TableStyleLight16",
-			showRowStripes: true,
+			showRowStripes: true
 		},
 		columns: columns.map((col) => ({
 			name: col.label,
-			filterButton: true,
+			filterButton: true
 		})),
-		rows: results.map((row) => columns.map((col) => row[col.dataKey])),
+		rows: results.map((row) => columns.map((col) => row[col.dataKey]))
 	});
 	columns.forEach((col, i) => {
 		ws.getColumn(i + 1).width = col.width;
@@ -194,13 +186,11 @@ export async function genResultsSpreadsheet(
 
 	resultsArr.forEach((results, i) => {
 		const ballot = ballots[i];
-		ws = workbook.addWorksheet(getSheetName(getBallotId(ballot)));
+		ws = workbook.addWorksheet(getSheetName(getBallotLabel(ballot)));
 		const results2 = results.map((r) => {
 			let lastBallotName = "";
 			if (r.lastBallotId && r.lastBallotId !== r.ballot_id)
-				lastBallotName = ballotEntities[r.lastBallotId]
-					? getBallotId(ballotEntities[r.lastBallotId])
-					: "??";
+				lastBallotName = ballotEntities[r.lastBallotId] ? getBallotLabel(ballotEntities[r.lastBallotId]) : "??";
 			return { ...r, lastBallotName };
 		});
 		populateResultsWorksheet(ws, ballot, results2);

@@ -9,7 +9,7 @@ import {
 	selectResultExtendedEntities,
 	updateResults,
 	type ResultChange,
-	type ResultExtended,
+	type ResultExtended
 } from "@/store/results";
 
 type ResultsEditState = (
@@ -37,12 +37,10 @@ type ResultsEditAction =
 	  };
 const INIT = { type: "INIT" } as const;
 const SUBMIT = { type: "SUBMIT" } as const;
-const CHANGE = (changes: ResultChange) =>
-	({ type: "CHANGE", changes }) as const;
+const CHANGE = (changes: ResultChange) => ({ type: "CHANGE", changes }) as const;
 
 function useResultsEditReducer() {
-	const { selected, loading, valid, ballot_id } =
-		useAppSelector(selectResultsState);
+	const { selected, loading, valid, ballotId: ballot_id } = useAppSelector(selectResultsState);
 	const entities = useAppSelector(selectResultExtendedEntities);
 
 	const initState = useCallback((): ResultsEditState => {
@@ -59,7 +57,7 @@ function useResultsEditReducer() {
 				edited,
 				saved: edited,
 				ballot_id,
-				results,
+				results
 			};
 		} else {
 			message = "Multiple selected";
@@ -68,15 +66,12 @@ function useResultsEditReducer() {
 			action: null,
 			message,
 			ballot_id,
-			results,
+			results
 		};
 	}, [selected, entities, loading, valid]);
 
 	const reducer = useCallback(
-		(
-			state: ResultsEditState,
-			action: ResultsEditAction,
-		): ResultsEditState => {
+		(state: ResultsEditState, action: ResultsEditAction): ResultsEditState => {
 			if (action.type === "INIT") {
 				return initState();
 			} else if (action.type === "CHANGE") {
@@ -94,7 +89,7 @@ function useResultsEditReducer() {
 			}
 			throw new Error("Unknown action: " + action);
 		},
-		[initState],
+		[initState]
 	);
 
 	return useReducer(reducer, undefined, initState);
@@ -113,9 +108,7 @@ export function useResultsEdit(readOnly: boolean) {
 			}
 			const ids = state.results.map((r) => r.id);
 			if (!isEqual(selected, ids)) {
-				ConfirmModal.show(
-					"Changes not applied! Do you want to discard changes?",
-				).then((ok) => {
+				ConfirmModal.show("Changes not applied! Do you want to discard changes?").then((ok) => {
 					if (ok) dispatchStateAction(INIT);
 					else dispatch(setSelected(ids));
 				});
@@ -125,10 +118,7 @@ export function useResultsEdit(readOnly: boolean) {
 		}
 	}, [selected]);
 
-	const hasChanges = useCallback(
-		() => state.action === "update" && state.edited !== state.saved,
-		[state],
-	);
+	const hasChanges = useCallback(() => state.action === "update" && state.edited !== state.saved, [state]);
 
 	const onChange = useCallback(
 		(changes: ResultChange) => {
@@ -138,7 +128,7 @@ export function useResultsEdit(readOnly: boolean) {
 			}
 			dispatchStateAction(CHANGE(changes));
 		},
-		[readOnly, state.action],
+		[readOnly, state.action]
 	);
 
 	const submit = useCallback(async () => {
@@ -148,10 +138,7 @@ export function useResultsEdit(readOnly: boolean) {
 		}
 		const id = state.edited.id;
 		const changes = shallowDiff(state.saved, state.edited);
-		if (
-			state.edited.ballot_id !== state.edited.lastBallotId &&
-			!changes.vote
-		) {
+		if (state.edited.ballot_id !== state.edited.lastBallotId && !changes.vote) {
 			// Carry over the vote if the last vote was not for this ballot
 			changes.vote = state.edited.vote;
 		}
@@ -171,9 +158,7 @@ export function useResultsEdit(readOnly: boolean) {
 		}
 		const list = state.results.map((v) => v.SAPIN).join(", ");
 		const ids = state.results.map((v) => v.id);
-		const ok = await ConfirmModal.show(
-			`Are you sure you want to delete ${list}?`,
-		);
+		const ok = await ConfirmModal.show(`Are you sure you want to delete ${list}?`);
 		if (ok) {
 			dispatchStateAction(SUBMIT);
 			await dispatch(deleteResultsMany(ids));
@@ -187,6 +172,6 @@ export function useResultsEdit(readOnly: boolean) {
 		submit,
 		cancel,
 		deleteDisabled,
-		onDelete,
+		onDelete
 	};
 }

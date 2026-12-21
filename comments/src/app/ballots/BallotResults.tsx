@@ -1,12 +1,6 @@
 import { Link } from "react-router";
 import { useAppSelector } from "@/store/hooks";
-import {
-	getEncodedBallotId,
-	selectBallotsAccess,
-	BallotType,
-	Ballot,
-	AccessLevel,
-} from "@/store/ballots";
+import { getEncodedBallotLabel, selectBallotsAccess, BallotType, Ballot, AccessLevel } from "@/store/ballots";
 
 export function BallotResults({ ballot }: { ballot: Ballot }) {
 	const access = useAppSelector(selectBallotsAccess);
@@ -18,15 +12,13 @@ export function BallotResults({ ballot }: { ballot: Ballot }) {
 	} else {
 		if (results && results.TotalReturns) {
 			str = `${results.Approve}/${results.Disapprove}/${results.Abstain}`;
-			const p =
-				(100 * results.Approve) /
-				(results.Approve + results.Disapprove);
+			const p = (100 * results.Approve) / (results.Approve + results.Disapprove);
 			if (!isNaN(p)) str += ` (${p.toFixed(1)}%)`;
 		}
 		if (!str) str = "None";
 	}
 	return access >= AccessLevel.admin ? (
-		<Link to={`../results/${getEncodedBallotId(ballot)}`}>{str}</Link>
+		<Link to={`../results/${getEncodedBallotLabel(ballot)}`}>{str}</Link>
 	) : (
 		<>{str}</>
 	);

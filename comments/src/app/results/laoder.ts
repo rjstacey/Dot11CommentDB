@@ -1,18 +1,14 @@
 import type { LoaderFunction } from "react-router";
 import { store } from "@/store";
 import { selectIsOnline } from "@/store/offline";
-import {
-	loadBallots,
-	selectBallotByBallotID,
-	setCurrentBallot_id,
-} from "@/store/ballots";
+import { loadBallots, selectBallotByBallotID, setCurrentBallotId } from "@/store/ballots";
 import { selectGroup, AccessLevel } from "@/store/groups";
 import { selectResultsState, clearResults, loadResults } from "@/store/results";
 
 export function refresh() {
 	const { dispatch, getState } = store;
-	const { ballot_id } = selectResultsState(getState());
-	dispatch(ballot_id ? loadResults(ballot_id, true) : clearResults());
+	const { ballotId } = selectResultsState(getState());
+	dispatch(ballotId ? loadResults(ballotId, true) : clearResults());
 }
 
 export const indexLoader: LoaderFunction = async () => {
@@ -32,13 +28,12 @@ export const resultsLoader: LoaderFunction = async ({ params }) => {
 
 	const ballot = selectBallotByBallotID(getState(), ballotId);
 	if (ballot) {
-		dispatch(setCurrentBallot_id(ballot.id));
+		dispatch(setCurrentBallotId(ballot.id));
 
 		const group = selectGroup(getState(), ballot.groupId!);
 		if (!group) throw new Error(`Group for ${ballotId} not found`);
 		const access = group.permissions.results || AccessLevel.none;
-		if (access < AccessLevel.ro)
-			throw new Error("You do not have permission to view this data");
+		if (access < AccessLevel.ro) throw new Error("You do not have permission to view this data");
 
 		if (isOnline) dispatch(loadResults(ballot.id));
 	} else {

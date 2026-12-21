@@ -1,13 +1,7 @@
 import { Row, Col, Form } from "react-bootstrap";
 import { isMultiple } from "@802tools/common";
 
-import {
-	getBallotId,
-	BallotType,
-	type Ballot,
-	type BallotCreate,
-	type BallotChange,
-} from "@/store/ballots";
+import { getBallotLabel, BallotType, type Ballot, type BallotCreate, type BallotChange } from "@/store/ballots";
 import { useGetBallotSeries, type BallotMultiple } from "@/hooks/ballotsEdit";
 import React from "react";
 
@@ -15,33 +9,27 @@ export function BallotSeriesRows({
 	edited,
 	saved,
 	onChange,
-	readOnly,
+	readOnly
 }: {
 	edited: BallotCreate | BallotMultiple;
 	saved?: BallotMultiple;
 	onChange: (changes: BallotChange) => void;
 	readOnly?: boolean;
 }) {
-	const { getPrevBallots, getPotentialPrevBallots, getFutureBallots } =
-		useGetBallotSeries();
+	const { getPrevBallots, getPotentialPrevBallots, getFutureBallots } = useGetBallotSeries();
 
-	if (edited.Type !== BallotType.WG && edited.Type !== BallotType.SA)
-		return null;
+	if (edited.Type !== BallotType.WG && edited.Type !== BallotType.SA) return null;
 
-	function ballotSeriesNode(
-		b: Ballot,
-		i: number,
-		style?: React.CSSProperties,
-	) {
+	function ballotSeriesNode(b: Ballot, i: number, style?: React.CSSProperties) {
 		return (
 			<span
 				key={b.id}
 				style={{
 					marginRight: 20,
-					...style,
+					...style
 				}}
 			>
-				{getBallotId({ ...b, stage: i })}
+				{getBallotLabel({ ...b, stage: i })}
 			</span>
 		);
 	}
@@ -54,49 +42,34 @@ export function BallotSeriesRows({
 		ballotSeriesNodes = prevBallots.map((b, i) => ballotSeriesNode(b, i));
 		stage = prevBallots.length;
 	} else {
-		const id =
-			"id" in edited && !isMultiple(edited.id) ? edited.id : undefined;
+		const id = "id" in edited && !isMultiple(edited.id) ? edited.id : undefined;
 		const { groupId, Type, Project, Start } = edited;
-		if (
-			!isMultiple(groupId) &&
-			!isMultiple(Type) &&
-			!isMultiple(Project) &&
-			!isMultiple(Start)
-		) {
+		if (!isMultiple(groupId) && !isMultiple(Type) && !isMultiple(Project) && !isMultiple(Start)) {
 			prevBallots = getPotentialPrevBallots({
 				id,
 				groupId,
 				Type,
 				Project,
-				Start,
+				Start
 			});
-			ballotSeriesNodes = prevBallots.map((b, i) =>
-				ballotSeriesNode(b, i, { fontStyle: "italic" }),
-			);
+			ballotSeriesNodes = prevBallots.map((b, i) => ballotSeriesNode(b, i, { fontStyle: "italic" }));
 			if (ballotSeriesNodes.length > 0) {
-				ballotSeriesNodes.unshift(
-					<span style={{ fontStyle: "italic" }}>
-						{"(possible: "}
-					</span>,
-				);
+				ballotSeriesNodes.unshift(<span style={{ fontStyle: "italic" }}>{"(possible: "}</span>);
 				ballotSeriesNodes.push(
 					<span
 						style={{
 							fontStyle: "italic",
 							marginLeft: -20,
-							marginRight: 20,
+							marginRight: 20
 						}}
 					>
 						{")"}
-					</span>,
+					</span>
 				);
 			}
 		}
 	}
-	const prevBallot =
-		prevBallots.length > 0
-			? prevBallots[prevBallots.length - 1]
-			: undefined;
+	const prevBallot = prevBallots.length > 0 ? prevBallots[prevBallots.length - 1] : undefined;
 
 	let futureBallots: Ballot[] = [];
 	if ("id" in edited && !isMultiple(edited.id)) {
@@ -107,12 +80,10 @@ export function BallotSeriesRows({
 	ballotSeriesNodes = ballotSeriesNodes
 		.concat(
 			ballotSeriesNode(edited as Ballot, stage, {
-				fontWeight: "bold",
-			}),
+				fontWeight: "bold"
+			})
 		)
-		.concat(
-			futureBallots.map((b, i) => ballotSeriesNode(b, i + stage + 1)),
-		);
+		.concat(futureBallots.map((b, i) => ballotSeriesNode(b, i + stage + 1)));
 
 	function togglePrevId() {
 		if (readOnly) return;
@@ -126,13 +97,12 @@ export function BallotSeriesRows({
 	function onChangeIsComplete(e: React.ChangeEvent<HTMLInputElement>) {
 		if (readOnly) return;
 		onChange({
-			IsComplete: e.target.checked,
+			IsComplete: e.target.checked
 		});
 	}
 
 	const cn1 = saved && saved.prev_id !== edited.prev_id ? "has-changes" : "";
-	const cn2 =
-		saved && saved.IsComplete !== edited.IsComplete ? "has-changes" : "";
+	const cn2 = saved && saved.IsComplete !== edited.IsComplete ? "has-changes" : "";
 
 	return (
 		<>
@@ -147,8 +117,7 @@ export function BallotSeriesRows({
 						checked={!edited.prev_id}
 						onChange={togglePrevId}
 						ref={(ref) => {
-							if (ref)
-								ref.indeterminate = isMultiple(edited.prev_id);
+							if (ref) ref.indeterminate = isMultiple(edited.prev_id);
 						}}
 					/>
 					<Form.Check
@@ -157,8 +126,7 @@ export function BallotSeriesRows({
 						checked={Boolean(edited.prev_id)}
 						onChange={togglePrevId}
 						ref={(ref) => {
-							if (ref)
-								ref.indeterminate = isMultiple(edited.prev_id);
+							if (ref) ref.indeterminate = isMultiple(edited.prev_id);
 						}}
 						disabled={!prevBallot}
 					/>
@@ -168,10 +136,7 @@ export function BallotSeriesRows({
 				<Form.Label as="span" column>
 					Ballot series:
 				</Form.Label>
-				<Col
-					xs="auto"
-					className="d-flex justify-content-end align-items-center"
-				>
+				<Col xs="auto" className="d-flex justify-content-end align-items-center">
 					<div>{ballotSeriesNodes}</div>
 					<Form.Check
 						className={cn2 + " me-2"}
@@ -179,10 +144,7 @@ export function BallotSeriesRows({
 						checked={Boolean(edited.IsComplete)}
 						onChange={onChangeIsComplete}
 						ref={(ref) => {
-							if (ref)
-								ref.indeterminate = isMultiple(
-									edited.IsComplete,
-								);
+							if (ref) ref.indeterminate = isMultiple(edited.IsComplete);
 						}}
 						disabled={!isLast}
 					/>
