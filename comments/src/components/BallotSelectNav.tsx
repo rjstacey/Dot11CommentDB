@@ -1,115 +1,139 @@
-import { FormCheck } from "react-bootstrap";
-
-import { Select } from "@802tools/common";
+import { FormCheck, Dropdown, ButtonGroup, ToggleButton } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { selectBallotsState, selectChooseFromActiveGroups, setChooseFromActiveGroups } from "@/store/ballots";
+import { selectIncludeInactiveGroups, setIncludeInactiveGroups, selectByGroup, setByGroup } from "@/store/ballots";
 import { selectIsOnline } from "@/store/offline";
 import { useBallotSelectNav, selectGroupOptions, selectBallotOptions } from "@/hooks/ballotSelectNav";
 
 import "./BallotSelectNav.css";
 
-function ActiveGroupsCheck() {
-	const dispatch = useAppDispatch();
-	const activeOnly = useAppSelector(selectChooseFromActiveGroups);
-	const toggleActiveOnly = () => dispatch(setChooseFromActiveGroups(!activeOnly));
-	return (
-		<div onClick={(e) => e.stopPropagation()} className="p-2">
-			<FormCheck checked={activeOnly} onChange={toggleActiveOnly} label="Active" />
-		</div>
-	);
-}
+const showInactiveRadios = [
+	{ name: "Active", value: false },
+	{ name: "All", value: true }
+];
 
 function GroupSelect({
 	value,
 	onChange,
-	loading,
-	...props
+	readOnly,
+	id
 }: {
 	value: string | null;
 	onChange: (value: string | null) => void;
-	loading: boolean;
 	readOnly?: boolean;
-	style?: React.CSSProperties;
 	id?: string;
 }) {
 	const options = useAppSelector(selectGroupOptions);
-	const values = options.filter((o) => value === o.groupId);
-	const handleChange = (values: typeof options) => onChange(values.length > 0 ? values[0].groupId : null);
+	const o = options.find((o) => o.groupId === value);
+	const dispatch = useAppDispatch();
+	const includeInactiveGroups = useAppSelector(selectIncludeInactiveGroups) || false;
 
 	return (
-		<Select
-			values={values}
-			onChange={handleChange}
-			options={options}
-			loading={loading}
-			extraRenderer={() => <ActiveGroupsCheck />}
-			{...props}
-		/>
+		<Dropdown>
+			<Dropdown.Toggle id={id} variant="outline-primary" disabled={readOnly || options.length === 0}>
+				{o ? o.label : "Select a group"}
+			</Dropdown.Toggle>
+			<Dropdown.Menu style={{ maxHeight: "calc(100vh - 160px)", overflow: "auto" }}>
+				<ButtonGroup className="ms-3 mb-2">
+					{showInactiveRadios.map((radio, idx) => (
+						<ToggleButton
+							key={idx}
+							id={`includeInactiveGroups-${radio.value}`}
+							type="radio"
+							variant={idx % 2 ? "outline-success" : "outline-danger"}
+							name="includeInactiveGroups"
+							value={radio.value.toString()}
+							checked={includeInactiveGroups === radio.value}
+							onChange={() => dispatch(setIncludeInactiveGroups(!includeInactiveGroups))}
+						>
+							{radio.name}
+						</ToggleButton>
+					))}
+				</ButtonGroup>
+				{options.map((o) => (
+					<Dropdown.Item key={o.groupId} active={o.groupId === value} onClick={() => onChange(o.groupId)}>
+						{o.label}
+					</Dropdown.Item>
+				))}
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }
+
+const byGroupRadios = [
+	{ name: "By group", value: true },
+	{ name: "Recent", value: false }
+];
 
 function BallotSelect({
 	value,
 	onChange,
-	loading,
 	readOnly,
-	...props
+	id
 }: {
 	value: number | null;
 	onChange: (value: number | null) => void;
-	loading: boolean;
 	readOnly?: boolean;
-	style?: React.CSSProperties;
 	id?: string;
 }) {
 	const options = useAppSelector(selectBallotOptions);
-	const values = options.filter((o) => o.value === value);
-	const handleChange = (values: typeof options) => onChange(values.length > 0 ? values[0].value : 0);
+	const o = options.find((o) => o.value === value);
+	const dispatch = useAppDispatch();
+	const byGroup = useAppSelector(selectByGroup);
 
 	return (
-		<Select
-			values={values}
-			onChange={handleChange}
-			options={options}
-			loading={loading}
-			readOnly={readOnly || options.length === 0}
-			{...props}
-		/>
+		<Dropdown>
+			<Dropdown.Toggle id={id} variant="outline-primary" disabled={readOnly || options.length === 0}>
+				{o ? o.label : "Select a ballot"}
+			</Dropdown.Toggle>
+			<Dropdown.Menu style={{ maxHeight: "calc(100vh - 160px)", overflow: "auto" }}>
+				<ButtonGroup className="ms-3 mb-2">
+					{byGroupRadios.map((radio, idx) => (
+						<ToggleButton
+							key={idx}
+							id={`byGroup-${radio.value}`}
+							type="radio"
+							variant={idx % 2 ? "outline-success" : "outline-danger"}
+							name="byGroup"
+							value={radio.value.toString()}
+							checked={byGroup === radio.value}
+							onChange={(e) => dispatch(setByGroup(!byGroup))}
+						>
+							{radio.name}
+						</ToggleButton>
+					))}
+				</ButtonGroup>
+				{options.map((o) => (
+					<Dropdown.Item key={o.value} active={o.value === value} onClick={() => onChange(o.value)}>
+						{o.label}
+					</Dropdown.Item>
+				))}
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }
 
 export function BallotSelectNav({ readOnly }: { readOnly?: boolean }) {
 	const isOnline = useAppSelector(selectIsOnline);
-	const { loading, valid } = useAppSelector(selectBallotsState);
 	const { onGroupChange, onBallotChange, groupId, ballotId } = useBallotSelectNav();
+	const byGroup = useAppSelector(selectByGroup);
 	if (!isOnline) readOnly = true;
 
 	return (
 		<div className="ballot-selector">
-			<div className="selector">
-				<label htmlFor="group-select" className="d-none-narrow">
-					Group:
-				</label>
-				<GroupSelect
-					id="group-select"
-					value={groupId}
-					onChange={onGroupChange}
-					loading={loading && !valid}
-					readOnly={readOnly}
-				/>
-			</div>
+			{byGroup && (
+				<div className="selector mb-2">
+					<label htmlFor="group-select" className="d-none-narrow">
+						Group:
+					</label>
+					<GroupSelect id="group-select" value={groupId} onChange={onGroupChange} readOnly={readOnly} />
+				</div>
+			)}
 			<div className="selector">
 				<label htmlFor="ballot-select" className="d-none-narrow">
 					Ballot:
 				</label>
-				<BallotSelect
-					id="ballot-select"
-					value={ballotId}
-					onChange={onBallotChange}
-					loading={loading && !valid}
-					readOnly={readOnly}
-				/>
+				<BallotSelect id="ballot-select" value={ballotId} onChange={onBallotChange} readOnly={readOnly} />
 			</div>
 		</div>
 	);

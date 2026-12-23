@@ -96,7 +96,8 @@ type ExtraState = {
 	lastLoad: string | null;
 	currentGroupId: string | null;
 	currentBallotId: number | null;
-	chooseFromActiveGroups?: boolean;
+	byGroup?: boolean;
+	includeInactiveGroups?: boolean;
 };
 
 const initialState: ExtraState = {
@@ -104,7 +105,8 @@ const initialState: ExtraState = {
 	lastLoad: null,
 	currentGroupId: null,
 	currentBallotId: null,
-	chooseFromActiveGroups: true
+	byGroup: false,
+	includeInactiveGroups: false
 };
 
 const sortComparer = (b1: Ballot, b2: Ballot) => {
@@ -131,8 +133,11 @@ const slice = createAppTableDataSlice({
 			state.currentBallotId = ballot ? ballot.id : null;
 			state.currentGroupId = groupId;
 		},
-		setChooseFromActiveGroups(state, action: PayloadAction<boolean>) {
-			state.chooseFromActiveGroups = action.payload;
+		setByGroup(state, action: PayloadAction<boolean>) {
+			state.byGroup = action.payload;
+		},
+		setIncludeInactiveGroups(state, action: PayloadAction<boolean>) {
+			state.includeInactiveGroups = action.payload;
 		}
 	},
 	extraReducers: (builder, dataAdapter) => {
@@ -188,14 +193,15 @@ const {
 	setCurrentBallotId: setCurrentBallotIdLocal,
 	setUiProperties,
 	setSelected: setSelectedBallots,
-	setChooseFromActiveGroups
+	setByGroup,
+	setIncludeInactiveGroups
 } = slice.actions;
 
 // Overload getPending() with one that sets groupName
 const getPending = createAction<{ groupName: string }>(dataSet + "/getPending");
 export const clearBallots = createAction(dataSet + "/clear");
 
-export { setUiProperties, setSelectedBallots, setChooseFromActiveGroups };
+export { setUiProperties, setSelectedBallots, setIncludeInactiveGroups, setByGroup };
 
 /* Selectors */
 export const selectBallotsState = (state: RootState) => state[dataSet];
@@ -215,7 +221,8 @@ export const selectCurrentBallotID = (state: RootState) => {
 	const ballot = entities[currentBallotId]!;
 	return ballot ? getBallotLabel(ballot) : undefined;
 };
-export const selectChooseFromActiveGroups = (state: RootState) => selectBallotsState(state).chooseFromActiveGroups;
+export const selectIncludeInactiveGroups = (state: RootState) => selectBallotsState(state).includeInactiveGroups;
+export const selectByGroup = (state: RootState) => selectBallotsState(state).byGroup;
 
 export const selectBallots = createSelector(selectBallotIds, selectBallotEntities, (ids, entities) =>
 	ids.map((id) => entities[id]!)

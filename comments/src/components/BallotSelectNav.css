@@ -14,7 +14,7 @@
 			margin-right: 0;
 		}
 
-		& label {
+		& > label {
 			font-weight: bold;
 			margin-right: 0.5rem;
 		}

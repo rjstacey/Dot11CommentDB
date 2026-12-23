@@ -8,12 +8,15 @@ import {
 	setCurrentGroupId,
 	selectBallotIds,
 	selectBallotEntities,
-	selectChooseFromActiveGroups,
+	selectIncludeInactiveGroups,
 	selectCurrentGroupId,
 	selectCurrentBallot,
 	getBallotLabel,
 	getStage,
-	BallotType
+	BallotType,
+	selectByGroup,
+	type Ballot,
+	selectCurrentBallotId
 } from "@/store/ballots";
 import { selectGroupEntities, type Group } from "@/store/groups";
 
@@ -39,46 +42,80 @@ function renderGroupName(group: Group, entities: ReturnType<typeof selectGroupEn
 	return label;
 }
 
-/* Generate ballot list for current project or all ballots if current project not set */
-export const selectBallotOptions = createSelector(
-	selectBallotIds,
-	selectBallotEntities,
-	selectCurrentGroupId,
-	(ids, entities, groupId) => {
-		let ballots = ids.map((id) => entities[id]!);
-		if (groupId) {
-			ballots = ballots.filter((b) => b.groupId === groupId);
-		}
-		return ballots.map((b) => {
-			let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotLabel(b);
-			label += ` on ${b.Project}/${b.Document}`;
-			return { value: b.id, label };
-		});
-	}
-);
-
-/* Generate group list from the ballots */
+/** Generate a list of groups that have ballots */
 export const selectGroupOptions = createSelector(
 	selectBallotIds,
 	selectBallotEntities,
 	selectGroupEntities,
-	selectChooseFromActiveGroups,
-	(ballotIds, ballotEntities, groupEntities, chooseFromActiveGroups) => {
-		const options: GroupOption[] = [];
+	selectIncludeInactiveGroups,
+	(ballotIds, ballotEntities, groupEntities, includeInactiveGroups) => {
+		const groupIdSet = new Set<string>();
 		for (const id of ballotIds) {
 			const ballot = ballotEntities[id]!;
-			const group = groupEntities[ballot.groupId];
-			if (group) {
-				if (chooseFromActiveGroups && !group.status) continue;
-				if (options.find((o) => o.groupId === ballot.groupId)) continue;
-				const label = renderGroupName(group, groupEntities);
-				options.push({
-					groupId: ballot.groupId,
-					label
-				});
-			}
+			groupIdSet.add(ballot.groupId);
 		}
-		return options.sort((o1, o2) => o1.label.localeCompare(o2.label));
+		let groups = Array.from(groupIdSet)
+			.map((id) => groupEntities[id])
+			.filter(Boolean);
+		if (!includeInactiveGroups) groups = groups.filter((g) => g.status);
+		return groups
+			.map((g) => ({
+				groupId: g.id,
+				label: renderGroupName(g, groupEntities)
+			}))
+			.sort((o1, o2) => o1.label.localeCompare(o2.label));
+	}
+);
+
+/* Generate ballot list for current project or all ballots if current project not set */
+export const selectBallotOptions = createSelector(
+	selectBallotIds,
+	selectBallotEntities,
+	selectGroupEntities,
+	selectCurrentGroupId,
+	selectByGroup,
+	selectCurrentBallotId,
+	(ballotIds, ballotEntities, groupEntities, groupId, byGroup, currentBallotId) => {
+		let ballots: Ballot[];
+		if (byGroup) {
+			ballots = ballotIds.map((id) => ballotEntities[id]!).filter((b) => b.groupId === groupId);
+		} else {
+			const seriesEntities: Record<number, Ballot[]> = {};
+			// For each ballot, build a series of its previous ballots (starting with itself)
+			for (const id of ballotIds) {
+				const series: Ballot[] = [];
+				let ballot: Ballot | undefined = ballotEntities[id];
+				while (ballot) {
+					series.push(ballot);
+					ballot = ballot.prev_id ? ballotEntities[ballot.prev_id] : undefined;
+				}
+				seriesEntities[Number(id)] = series;
+			}
+			// Delete series that are part of another series
+			for (const id of ballotIds) {
+				const series = seriesEntities[Number(id)];
+				const prev_id = series ? series[0].prev_id : null;
+				if (prev_id && seriesEntities[prev_id]) {
+					delete seriesEntities[prev_id];
+				}
+			}
+			// Latest in each series, where the series is not yet complete and group is still active
+			ballots = Object.values(seriesEntities)
+				.map((series) => series[0])
+				.filter((b) => !b.IsComplete && groupEntities[b.groupId]?.status);
+		}
+		// Make sure current ballot is present
+		if (currentBallotId && !ballots.find((b) => b.id === currentBallotId)) {
+			const b = ballotEntities[currentBallotId];
+			if (b) ballots.unshift(b);
+		}
+		return ballots
+			.map((b) => {
+				let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotLabel(b);
+				label += ` on ${b.Project}/${b.Document}`;
+				return { value: b.id, label };
+			})
+			.sort((o1, o2) => o1.label.localeCompare(o2.label));
 	}
 );
 
@@ -95,10 +132,10 @@ export function useBallotSelectNav() {
 	const onGroupChange = useCallback(
 		async (groupId: string | null) => {
 			const ballot = await dispatch(setCurrentGroupId(groupId));
-			const ballotId = ballot ? getEncodedBallotLabel(ballot) : "";
+			const ballotLabel = ballot ? getEncodedBallotLabel(ballot) : "";
 			const search = new URLSearchParams(location.search);
 			search.delete("cid");
-			navigate({ pathname: ballotId, search: search.toString() });
+			navigate({ pathname: ballotLabel, search: search.toString() });
 		},
 		[navigate]
 	);
@@ -106,10 +143,10 @@ export function useBallotSelectNav() {
 	const onBallotChange = useCallback(
 		async (value: number | null) => {
 			const ballot = await dispatch(setCurrentBallotId(value));
-			const ballotId = ballot ? getEncodedBallotLabel(ballot) : "";
+			const ballotLabel = ballot ? getEncodedBallotLabel(ballot) : "";
 			const search = new URLSearchParams(location.search);
 			search.delete("cid");
-			navigate({ pathname: ballotId, search: search.toString() });
+			navigate({ pathname: ballotLabel, search: search.toString() });
 		},
 		[navigate]
 	);
