@@ -3,7 +3,8 @@ import { TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
-import { Ballot, BallotType, selectBallot, getBallotLabel } from "@/store/ballots";
+import { Ballot, BallotType, selectBallot } from "@/store/ballots";
+import { renderBallotLabel } from "@/hooks/ballotSelectNav";
 import { selectVotersState, selectVotersBallotId, votersActions, votersSelectors } from "@/store/voters";
 import { useVotersLayout } from "@/hooks/votersLayout";
 
@@ -16,12 +17,12 @@ import { ShowDetailButton } from "@/components/ShowDetailButton";
 import { tableColumns } from "./tableColumns";
 
 function BallotInfo({ ballot }: { ballot: Ballot | undefined }) {
-	const descr =
-		ballot?.Type === BallotType.WG ? `${getBallotLabel(ballot)} on ${ballot.Document}` : "This is not a WG ballot";
+	let descr = "This is not a WG ballot";
+	if (ballot && ballot.Type === BallotType.WG) descr = renderBallotLabel(ballot);
 
 	return (
 		<div className="d-flex flex-column">
-			<span>Voting poll formed with WG initial ballot</span>
+			<span>Voting pool formed with WG initial ballot</span>
 			<span>{descr}</span>
 		</div>
 	);
@@ -36,9 +37,10 @@ export function VotersActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useVotersLayout();
 
 	return (
-		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+		<div className="d-flex w-100 flex-wrap justify-content-between align-items-center gap-2 p-2">
 			<div className="d-flex align-items-center gap-2">
 				<BallotSelectNav />
+				<BallotInfo ballot={b} />
 			</div>
 			{isWgBallot && (
 				<div className="d-flex justify-content-end gap-2">
@@ -46,7 +48,6 @@ export function VotersActions() {
 					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 				</div>
 			)}
-			<BallotInfo ballot={b} />
 			<div className="d-flex justify-content-end align-items-center gap-2">
 				<VotersImport ballot={b} />
 				<VotersExport ballot={b} disabled={!isWgBallot || !isOnline} />

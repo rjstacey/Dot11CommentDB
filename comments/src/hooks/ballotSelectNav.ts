@@ -4,6 +4,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	getEncodedBallotLabel,
+	getBallotLabel,
 	setCurrentBallotId,
 	setCurrentGroupId,
 	selectBallotIds,
@@ -11,12 +12,11 @@ import {
 	selectIncludeInactiveGroups,
 	selectCurrentGroupId,
 	selectCurrentBallot,
-	getBallotLabel,
+	selectCurrentBallotId,
 	getStage,
 	BallotType,
 	selectByGroup,
-	type Ballot,
-	selectCurrentBallotId
+	type Ballot
 } from "@/store/ballots";
 import { selectGroupEntities, type Group } from "@/store/groups";
 
@@ -39,6 +39,12 @@ function renderGroupName(group: Group, entities: ReturnType<typeof selectGroupEn
 		label = groups.map((g) => g.name).join(" / ");
 	}
 
+	return label;
+}
+
+export function renderBallotLabel(ballot: Ballot) {
+	let label = ballot.Type === BallotType.SA ? `SA ${getStage(ballot)}` : getBallotLabel(ballot);
+	label += ` on ${ballot.Project}/${ballot.Document}`;
 	return label;
 }
 
@@ -110,11 +116,7 @@ export const selectBallotOptions = createSelector(
 			if (b) ballots.unshift(b);
 		}
 		return ballots
-			.map((b) => {
-				let label = b.Type === BallotType.SA ? `SA ${getStage(b)}` : getBallotLabel(b);
-				label += ` on ${b.Project}/${b.Document}`;
-				return { value: b.id, label };
-			})
+			.map((b) => ({ value: b.id, label: renderBallotLabel(b) }))
 			.sort((o1, o2) => o1.label.localeCompare(o2.label));
 	}
 );

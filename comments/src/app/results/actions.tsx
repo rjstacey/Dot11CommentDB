@@ -20,7 +20,7 @@ export function ResultsActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useResultsLayout();
 
 	return (
-		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+		<div className="d-flex w-100 flex-wrap justify-content-between align-items-center gap-2 p-2">
 			<div className="d-flex align-items-center gap-2">
 				<BallotSelectNav />
 			</div>
