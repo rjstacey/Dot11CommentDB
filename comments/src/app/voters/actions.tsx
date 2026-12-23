@@ -1,5 +1,5 @@
 import { Button } from "react-bootstrap";
-import { TableColumnSelector } from "@802tools/common";
+import { TableColumnSelector, ShowDetailButton } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectIsOnline } from "@/store/offline";
@@ -12,7 +12,6 @@ import { refresh } from "./loader";
 import { VotersImport } from "./VotersImport";
 import { VotersExport } from "./VotersExport";
 import { BallotSelectNav } from "@/components/BallotSelectNav";
-import { ShowDetailButton } from "@/components/ShowDetailButton";
 
 import { tableColumns } from "./tableColumns";
 

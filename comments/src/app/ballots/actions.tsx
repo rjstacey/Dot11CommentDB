@@ -1,12 +1,11 @@
 import { Button } from "react-bootstrap";
 
-import { TableColumnSelector } from "@802tools/common";
+import { TableColumnSelector, ShowDetailButton } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectBallotsState, ballotsSelectors, ballotsActions } from "@/store/ballots";
 import { useBallotsLayout } from "@/hooks/ballotsLayout";
 
-import { ShowDetailButton } from "@/components/ShowDetailButton";
 import { BallotsSubmenu } from "./submenu";
 import { tableColumns, quickSelect } from "./tableColumns";
 import { refresh } from "./loader";

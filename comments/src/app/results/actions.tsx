@@ -1,10 +1,9 @@
 import { Button } from "react-bootstrap";
-import { TableColumnSelector } from "@802tools/common";
+import { TableColumnSelector, ShowDetailButton } from "@802tools/common";
 
 import { ResultsSummary } from "./ResultsSummary";
 import { ResultsExport } from "./ResultsExport";
 import { BallotSelectNav } from "@/components/BallotSelectNav";
-import { ShowDetailButton } from "@/components/ShowDetailButton";
 
 import { useAppSelector } from "@/store/hooks";
 import { resultsSelectors, resultsActions } from "@/store/results";

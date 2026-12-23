@@ -5,7 +5,7 @@ import { selectIsOnline } from "@/store/offline";
 import { loadMoreEpolls, selectEpollsState, epollsSelectors, epollsActions } from "@/store/epolls";
 import { useEpollsLayout } from "@/hooks/epollsLayout";
 
-import { ShowDetailButton } from "@/components/ShowDetailButton";
+import { ShowDetailButton } from "@802tools/common";
 import { BallotsSubmenu } from "../ballots/submenu";
 import { tableColumns } from "./tableColumns";
 import { refresh } from "./loader";
