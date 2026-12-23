@@ -13,11 +13,11 @@ export function ReportsActions() {
 	const data = useReportData(report);
 
 	return (
-		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+		<div className="d-flex w-100 align-items-center gap-2 p-2">
 			<div className="d-flex align-items-center gap-2">
 				<BallotSelectNav />
 			</div>
-			<div className="d-flex justify-content-end gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Button
 					variant="outline-secondary"
 					className="bi-copy"

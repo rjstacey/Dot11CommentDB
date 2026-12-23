@@ -20,15 +20,15 @@ export function ResultsActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useResultsLayout();
 
 	return (
-		<div className="d-flex w-100 flex-wrap justify-content-between align-items-center gap-2 p-2">
+		<div className="d-flex w-100 flex-wrap align-items-center gap-2 p-2">
 			<div className="d-flex align-items-center gap-2">
 				<BallotSelectNav />
 			</div>
-			<div className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector columns={tableColumns} selectors={resultsSelectors} actions={resultsActions} />
 				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</div>
-			<div className="d-flex justify-content-end align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<ResultsSummary />
 				<ResultsExport />
 				<Button

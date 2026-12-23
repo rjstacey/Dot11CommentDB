@@ -16,11 +16,11 @@ export function BallotsActions() {
 	const { loading } = useAppSelector(selectBallotsState);
 
 	return (
-		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+		<div className="d-flex w-100 align-items-center gap-2 p-2">
 			<div className="d-flex align-items-center gap-2">
 				<BallotsSubmenu />
 			</div>
-			<div className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector
 					columns={tableColumns}
 					selectors={ballotsSelectors}
@@ -29,7 +29,7 @@ export function BallotsActions() {
 				/>
 				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</div>
-			<div className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Button
 					variant="outline-secondary"
 					className="bi-arrow-repeat"

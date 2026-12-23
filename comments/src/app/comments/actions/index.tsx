@@ -24,15 +24,15 @@ export function CommentsActions() {
 	if (!panels.includes("list")) return null;
 
 	return (
-		<div className="d-flex w-100 flex-wrap justify-content-between align-items-center gap-2 p-2">
+		<div className="d-flex w-100 flex-wrap align-items-center gap-2 p-2">
 			<BallotSelectNav />
 
-			<div className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<CommentsListColumnSelector />
 				<ShowDetailButton />
 			</div>
 
-			<div className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Spinner hidden={!loading} />
 
 				{access >= AccessLevel.rw && (

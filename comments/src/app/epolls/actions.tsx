@@ -17,13 +17,13 @@ export function EpollsActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useEpollsLayout();
 
 	return (
-		<div className="d-flex w-100 justify-content-between align-items-center gap-2 m-2">
+		<div className="d-flex w-100 align-items-center gap-2 p-2">
 			<BallotsSubmenu />
-			<div className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector columns={tableColumns} selectors={epollsSelectors} actions={epollsActions} />
 				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</div>
-			<div className="d-flex justify-content-end gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Spinner hidden={!loading} />
 				<Button
 					variant="outline-secondary"

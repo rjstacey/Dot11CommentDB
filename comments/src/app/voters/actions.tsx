@@ -22,7 +22,7 @@ function BallotInfo({ ballot }: { ballot: Ballot | undefined }) {
 
 	return (
 		<div className="d-flex flex-column">
-			<span>Voting pool formed with WG initial ballot</span>
+			<span>Voting pool from: </span>
 			<span>{descr}</span>
 		</div>
 	);
@@ -37,18 +37,18 @@ export function VotersActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useVotersLayout();
 
 	return (
-		<div className="d-flex w-100 flex-wrap justify-content-between align-items-center gap-2 p-2">
+		<div className="d-flex w-100 flex-wrap align-items-center gap-2 p-2">
 			<div className="d-flex align-items-center gap-2">
 				<BallotSelectNav />
 				<BallotInfo ballot={b} />
 			</div>
 			{isWgBallot && (
-				<div className="d-flex justify-content-end gap-2">
+				<div className="d-flex gap-2 ms-auto">
 					<TableColumnSelector columns={tableColumns} selectors={votersSelectors} actions={votersActions} />
 					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 				</div>
 			)}
-			<div className="d-flex justify-content-end align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<VotersImport ballot={b} />
 				<VotersExport ballot={b} disabled={!isWgBallot || !isOnline} />
 				<Button
