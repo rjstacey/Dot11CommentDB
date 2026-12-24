@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Button, Spinner } from "react-bootstrap";
+import { Button, Spinner } from "react-bootstrap";
 import { useParams } from "react-router";
 import { convert } from "html-to-text";
 
@@ -9,11 +9,7 @@ import { sendEmails, type Email } from "@/store/emailSend";
 import { selectSelectedMembers, type Member } from "@/store/members";
 import { selectUser, type User } from "@/store";
 import { useEmailTemplateEdit } from "@/hooks/emailTemplateEdit";
-import {
-	useEmailSubstitution,
-	genEmailAddress,
-	SELECTED_MEMBERS_KEY,
-} from "@/hooks/emailSubstitutionTags";
+import { useEmailSubstitution, genEmailAddress, SELECTED_MEMBERS_KEY } from "@/hooks/emailSubstitutionTags";
 
 import Editor from "@/components/editor";
 import SelectEmailTemplate from "./SelectEmailTemplate";
@@ -38,10 +34,10 @@ function genEmail(email: EmailTemplate, user: User, member: Member) {
 			Subject: { Charset, Data: email.subject },
 			Body: {
 				Html: { Charset, Data: html },
-				Text: { Charset, Data: text },
-			},
+				Text: { Charset, Data: text }
+			}
 		},
-		ReplyToAddresses: [genEmailAddress(user)],
+		ReplyToAddresses: [genEmailAddress(user)]
 	};
 
 	return emailOut;
@@ -57,12 +53,8 @@ export function NotificationEmail() {
 	const user = useAppSelector(selectUser);
 	const members = useAppSelector(selectSelectedMembers);
 
-	const {
-		emailTemplate,
-		setEmailTemplate,
-		changeEmailTemplate,
-		deleteEmailTemplate,
-	} = useEmailTemplateEdit(isPreview);
+	const { emailTemplate, setEmailTemplate, changeEmailTemplate, deleteEmailTemplate } =
+		useEmailTemplateEdit(isPreview);
 
 	const doSubstitution = useEmailSubstitution();
 
@@ -104,13 +96,10 @@ export function NotificationEmail() {
 
 	return (
 		<>
-			<Row className="m-2">
-				<Col className="d-flex align-items-center gap-2">
+			<div className="d-flex align-items-center gap-2 p-2">
+				<div className="d-flex align-items-center gap-2">
 					<div>Template</div>
-					<SelectEmailTemplate
-						value={emailTemplate}
-						onChange={setTemplate}
-					/>
+					<SelectEmailTemplate value={emailTemplate} onChange={setTemplate} />
 					<Button
 						variant="outline-danger"
 						className="bi-trash"
@@ -118,8 +107,8 @@ export function NotificationEmail() {
 						onClick={deleteEmailTemplate}
 						disabled={!emailTemplate}
 					/>
-				</Col>
-				<Col className="d-flex justify-content-end gap-2">
+				</div>
+				<div className="d-flex align-items-center gap-2 ms-auto">
 					<Button
 						variant="outline-secondary"
 						onClick={togglePreview}
@@ -138,15 +127,11 @@ export function NotificationEmail() {
 						<span>Send</span>
 						<Spinner size="sm" hidden={!busy} />
 					</Button>
-				</Col>
-			</Row>
+				</div>
+			</div>
 			{email && (
 				<div className="email-container">
-					<RecipientsEditor
-						email={email}
-						onChange={changeEmailTemplate}
-						readOnly={isPreview}
-					/>
+					<RecipientsEditor email={email} onChange={changeEmailTemplate} readOnly={isPreview} />
 					<SubjectEditor
 						value={email.subject}
 						onChange={(subject) => changeEmailTemplate({ subject })}

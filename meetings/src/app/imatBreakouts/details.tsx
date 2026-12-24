@@ -79,7 +79,7 @@ export function ImatBreakoutsDetails() {
 			/>
 		);
 	} else {
-		content = <div className="placeholder">{state.message}</div>;
+		content = <div className="details-placeholder">{state.message}</div>;
 	}
 
 	return (

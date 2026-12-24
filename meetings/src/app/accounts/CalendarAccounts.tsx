@@ -12,7 +12,7 @@ import {
 	CalendarAccountCreate,
 	CalendarAccount,
 	selectCalendarAccountDefaultId,
-	setCalendarAccountDefaultId,
+	setCalendarAccountDefaultId
 } from "@/store/calendarAccounts";
 import { refreshCalendarAccounts } from "./loader";
 import { selectMemberEntities } from "@/store/members";
@@ -26,11 +26,11 @@ const displayDate = (d: string) =>
 		month: "short",
 		day: "numeric",
 		hour: "numeric",
-		minute: "numeric",
+		minute: "numeric"
 	}).format(new Date(d));
 
 const defaultAccount: CalendarAccountCreate = {
-	name: "",
+	name: ""
 };
 
 type CellProps = {
@@ -69,20 +69,16 @@ function AuthorizedBy({ account }: CellProps) {
 
 function AuthButtons({ account }: CellProps) {
 	const dispatch = useAppDispatch();
-	const handleRevoke = (id: number) =>
-		dispatch(revokeAuthCalendarAccount(id));
+	const handleRevoke = (id: number) => dispatch(revokeAuthCalendarAccount(id));
 
 	if (!account.authUrl) return null;
 	return (
 		<>
-			<Button variant="outline-secondary" href={account.authUrl}>
-				{account.authDate ? "Reauthorize" : "Authorize"}
+			<Button variant="outline-success" href={account.authUrl} className="bi-shield-fill-check">
+				<span className="d-none-narrow">{account.authDate ? " Reauthorize" : " Authorize"}</span>
 			</Button>
-			<Button
-				variant="outline-secondary"
-				onClick={() => handleRevoke(account.id)}
-			>
-				{"Revoke"}
+			<Button variant="outline-danger" onClick={() => handleRevoke(account.id)} className="bi-shield-fill-x">
+				<span className="d-none-narrow">{" Revoke"}</span>
 			</Button>
 		</>
 	);
@@ -92,8 +88,7 @@ function Defaults({ account }: CellProps) {
 	const dispatch = useAppDispatch();
 	const defaultId = useAppSelector(selectCalendarAccountDefaultId);
 	const isDefault = account.id === defaultId;
-	const toggleDefaultId = () =>
-		dispatch(setCalendarAccountDefaultId(isDefault ? null : account.id));
+	const toggleDefaultId = () => dispatch(setCalendarAccountDefaultId(isDefault ? null : account.id));
 	return (
 		<FormCheck
 			id={`cal-account-${account.id}-use-by-default`}
@@ -108,67 +103,55 @@ function Actions({ account }: CellProps) {
 	const dispatch = useAppDispatch();
 	async function handleDelete(id: number) {
 		if (account.name) {
-			const ok = await ConfirmModal.show(
-				`Are you sure you want to delete the account "${account.name}"?`,
-			);
+			const ok = await ConfirmModal.show(`Are you sure you want to delete the account "${account.name}"?`);
 			if (!ok) return;
 		}
 		dispatch(deleteCalendarAccount(id));
 	}
-	return (
-		<button
-			className="bi-trash icon action"
-			onClick={() => handleDelete(account.id)}
-		/>
-	);
+	return <Button variant="outline-danger" className="bi-trash" onClick={() => handleDelete(account.id)} />;
 }
 
 const tableColumns: { [key: string]: Omit<TableColumn, "key"> } = {
 	name: {
 		label: "Name",
-		renderCell: (props: CellProps) => <AccountName {...props} />,
+		renderCell: (props: CellProps) => <AccountName {...props} />
 	},
 	ownerInfo: {
 		label: "Owner",
 		renderCell({ account }: CellProps) {
-			return (
-				(account.displayName || "-") +
-				(account.userName ? ` (${account.userName})` : "")
-			);
-		},
+			return (account.displayName || "-") + (account.userName ? ` (${account.userName})` : "");
+		}
 	},
 	authorizedBy: {
 		label: "Authorized by",
-		renderCell: (props: CellProps) => <AuthorizedBy {...props} />,
+		renderCell: (props: CellProps) => <AuthorizedBy {...props} />
 	},
 	authorized: {
 		label: "Last authorized",
 		renderCell({ account }: CellProps) {
 			return account.authDate ? displayDate(account.authDate) : "-";
-		},
+		}
 	},
 	accessed: {
 		label: "Last accessed",
 		renderCell({ account }: CellProps) {
-			return account.lastAccessed
-				? displayDate(account.lastAccessed)
-				: "-";
-		},
+			return account.lastAccessed ? displayDate(account.lastAccessed) : "-";
+		}
 	},
 	authButtons: {
 		label: "Authorize",
 		styleCell: { gap: "0.5rem" },
-		renderCell: (props: CellProps) => <AuthButtons {...props} />,
+		renderCell: (props: CellProps) => <AuthButtons {...props} />
 	},
 	defaults: {
 		label: "Use by default",
 		styleCell: { justifyContent: "center" },
-		renderCell: (props: CellProps) => <Defaults {...props} />,
+		renderCell: (props: CellProps) => <Defaults {...props} />
 	},
 	actions: {
 		label: "",
-		renderCell: (props: CellProps) => <Actions {...props} />,
-	},
+		renderCell: (props: CellProps) => <Actions {...props} />
+	}
 };
 
 export function CalendarAccounts() {
@@ -177,10 +160,7 @@ export function CalendarAccounts() {
 	const accounts = useAppSelector(selectCalendarAccounts);
 	const handleAdd = () => dispatch(addCalendarAccount(defaultAccount));
 
-	const colProps = useMemo(
-		() => accounts.map((account) => ({ account, readOnly: false })),
-		[accounts],
-	);
+	const colProps = useMemo(() => accounts.map((account) => ({ account, readOnly: false })), [accounts]);
 
 	const columns = useMemo(() => {
 		const keys = Object.keys(tableColumns);
@@ -189,7 +169,7 @@ export function CalendarAccounts() {
 		const columns = keys.map((key) => {
 			const col: TableColumn = {
 				key,
-				...tableColumns[key],
+				...tableColumns[key]
 			};
 
 			return col;
@@ -203,23 +183,20 @@ export function CalendarAccounts() {
 			<div className="top-row">
 				<h3>Google calendar accounts</h3>
 				<div className="d-flex gap-2">
-					<Button
-						variant="light"
-						className="bi-plus-lg"
-						onClick={handleAdd}
-					>
+					<Button variant="outline-secondary" className="bi-plus-lg" onClick={handleAdd}>
 						{" Add account"}
 					</Button>
 					<Button
-						variant="outline-primary"
+						variant="outline-secondary"
 						className="bi-arrow-repeat"
 						title="Refresh"
+						aria-label="Refresh"
 						onClick={refreshCalendarAccounts}
 						disabled={loading}
 					/>
 				</div>
 			</div>
-			<Table values={colProps} columns={columns} />
+			<Table values={colProps} columns={columns} className="overflow-auto" />
 		</Container>
 	);
 }

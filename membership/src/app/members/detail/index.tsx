@@ -9,30 +9,14 @@ import { MemberAddForm } from "./MemberAddForm";
 import { MemberUpdateOneForm } from "./MemberUpdateOneForm";
 import { MemberUpdateManyForm } from "./MemberUpdateManyForm";
 
-export function MembersDetail({
-	selected,
-	setSelected,
-}: {
-	selected: number[];
-	setSelected: (ids: number[]) => void;
-}) {
+export function MembersDetail({ selected, setSelected }: { selected: number[]; setSelected: (ids: number[]) => void }) {
 	const access = useAppSelector(selectUserMembersAccess);
 	const readOnly = access <= AccessLevel.ro;
 
-	const {
-		state,
-		onChange,
-		hasChanges,
-		submit,
-		cancel,
-		onAdd,
-		onDelete,
-		disableAdd,
-		disableDelete,
-	} = useMembersEdit({
+	const { state, onChange, hasChanges, submit, cancel, onAdd, onDelete, disableAdd, disableDelete } = useMembersEdit({
 		selected,
 		setSelected,
-		readOnly,
+		readOnly
 	});
 
 	let title: string;
@@ -84,7 +68,7 @@ export function MembersDetail({
 	} else {
 		title = "Member detail";
 		content = (
-			<div className="placeholder">
+			<div className="details-placeholder">
 				<span>{state.message}</span>
 			</div>
 		);

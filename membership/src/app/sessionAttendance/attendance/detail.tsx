@@ -10,9 +10,7 @@ import { AttendanceUpdateForm } from "./AttendanceUpdateForm";
 export function MemberAttendanceDetail() {
 	const access = useAppSelector(selectUserMembersAccess);
 	const readOnly = access < AccessLevel.rw;
-	const selected = useAppSelector(
-		selectImatAttendanceSummarySelectedSyncedIds,
-	) as number[];
+	const selected = useAppSelector(selectImatAttendanceSummarySelectedSyncedIds) as number[];
 
 	const {
 		state,
@@ -22,7 +20,7 @@ export function MemberAttendanceDetail() {
 		hasMemberChanges,
 		hasAttendanceChanges,
 		memberOnChange,
-		attendanceOnChange,
+		attendanceOnChange
 	} = useSessionAttendanceEdit(selected, readOnly);
 
 	let title = "Member detail";
@@ -35,7 +33,7 @@ export function MemberAttendanceDetail() {
 	let content: React.ReactNode;
 	if (state.action === null) {
 		content = (
-			<div className="placeholder">
+			<div className="details-placeholder">
 				<span>{state.message}</span>
 			</div>
 		);
@@ -54,14 +52,7 @@ export function MemberAttendanceDetail() {
 			/>
 		);
 	} else if (state.action === "updateMany") {
-		content = (
-			<AttendanceUpdateForm
-				state={state}
-				hasChanges={hasChanges}
-				submit={submit}
-				cancel={cancel}
-			/>
-		);
+		content = <AttendanceUpdateForm state={state} hasChanges={hasChanges} submit={submit} cancel={cancel} />;
 	}
 
 	return (

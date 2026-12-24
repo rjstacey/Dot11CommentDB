@@ -3,11 +3,7 @@ import { DateTime } from "luxon";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectUser, type User } from "@/store";
-import {
-	selectSyncedMeetingEntities,
-	selectMeetingIds,
-	type SyncedMeeting,
-} from "@/store/meetings";
+import { selectSyncedMeetingEntities, selectMeetingIds, type SyncedMeeting } from "@/store/meetings";
 import { selectOfficersState, type Officer } from "@/store/officers";
 import { selectMemberEntities, type UserMember } from "@/store/members";
 import { selectGroupEntities, selectTopLevelGroupName } from "@/store/groups";
@@ -17,9 +13,7 @@ import { sendEmails, type Email } from "@/store/emailActions";
 function displayDateTime(entity: WebexMeeting, timezone: string) {
 	const start = DateTime.fromISO(entity.start, { zone: timezone });
 	const end = DateTime.fromISO(entity.end, { zone: timezone });
-	return (
-		start.toFormat("EEE, d LLL yyyy HH:mm") + "-" + end.toFormat("HH:mm")
-	);
+	return start.toFormat("EEE, d LLL yyyy HH:mm") + "-" + end.toFormat("HH:mm");
 }
 
 function genTable(meetings: SyncedMeeting[]) {
@@ -32,19 +26,11 @@ function genTable(meetings: SyncedMeeting[]) {
 			${th("Meeting")}
 			${th("Host key")}
 		</tr>`;
-	const row = (
-		webexAccountName: string,
-		webexMeeting: WebexMeeting,
-		timezone: string,
-	) => `
+	const row = (webexAccountName: string, webexMeeting: WebexMeeting, timezone: string) => `
 		<tr>
 			${td(displayDateTime(webexMeeting, timezone))}
 			${td(webexMeeting.title)}
-			${td(
-				`${webexAccountName}: <a href="${
-					webexMeeting.webLink
-				}">${displayMeetingNumber(webexMeeting.meetingNumber)}</a>`,
-			)}
+			${td(`${webexAccountName}: <a href="${webexMeeting.webLink}">${displayMeetingNumber(webexMeeting.meetingNumber)}</a>`)}
 			${td(webexMeeting.hostKey)}
 		</tr>`;
 	const table = `
@@ -54,7 +40,7 @@ function genTable(meetings: SyncedMeeting[]) {
 				.map((m) =>
 					m.webexMeeting
 						? row(m.webexAccountName, m.webexMeeting, m.timezone)
-						: "<tr><td colspan='4'>Error</td></tr>",
+						: "<tr><td colspan='4'>Error</td></tr>"
 				)
 				.join("")}
 		</table>`;
@@ -62,11 +48,7 @@ function genTable(meetings: SyncedMeeting[]) {
 	return table;
 }
 
-function genEmailBody(
-	user: User,
-	officers: UserMember[],
-	meetings: SyncedMeeting[],
-) {
+function genEmailBody(user: User, officers: UserMember[], meetings: SyncedMeeting[]) {
 	const sender = user.Name;
 	const names = officers.map((o) => o.Name).join(", ");
 	const tableHtml = genTable(meetings);
@@ -85,8 +67,7 @@ ${sender}<br>\
 
 const genEmailAddress = (m: UserMember | User) => `${m.Name} <${m.Email}>`;
 
-const genEmailToList = (officers: UserMember[]) =>
-	officers.map(genEmailAddress);
+const genEmailToList = (officers: UserMember[]) => officers.map(genEmailAddress);
 
 function useGetGroupOfficers() {
 	const { ids, entities } = useAppSelector(selectOfficersState);
@@ -103,18 +84,14 @@ function useGetGroupOfficers() {
 		(groupId: string) => {
 			const officers = ids
 				.map((id) => entities[id]!)
-				.filter(
-					(o) =>
-						o.group_id === groupId &&
-						validPositions.indexOf(o.position) >= 0,
-				)
+				.filter((o) => o.group_id === groupId && validPositions.indexOf(o.position) >= 0)
 				.sort(officerCompare)
 				.map((o) => memberEntities[o.sapin])
 				.filter(Boolean) as UserMember[];
 
 			return officers;
 		},
-		[ids, entities, memberEntities],
+		[ids, entities, memberEntities]
 	);
 
 	return getGroupOfficers;
@@ -133,11 +110,7 @@ export function useEmailHostKey() {
 		const groupIds = new Set<string>();
 		for (const id of meetingIds) {
 			const m = meetingEntities[id]!;
-			if (
-				DateTime.fromISO(m.end) >= DateTime.now() &&
-				m.webexMeetingId &&
-				m.organizationId
-			)
+			if (DateTime.fromISO(m.end) >= DateTime.now() && m.webexMeetingId && m.organizationId)
 				groupIds.add(m.organizationId);
 		}
 
@@ -150,12 +123,10 @@ export function useEmailHostKey() {
 				.map((id) => meetingEntities[id]!)
 				.filter(
 					(m) =>
-						m.organizationId === groupId &&
-						DateTime.fromISO(m.start) >= DateTime.now() &&
-						m.webexMeetingId,
+						m.organizationId === groupId && DateTime.fromISO(m.start) >= DateTime.now() && m.webexMeetingId
 				);
 		},
-		[meetingIds, meetingEntities],
+		[meetingIds, meetingEntities]
 	);
 
 	const getGroupLabel = useCallback(
@@ -164,7 +135,7 @@ export function useEmailHostKey() {
 			if (!group) throw new Error("No group for groupId=" + groupId);
 			return group.name;
 		},
-		[groupEntities],
+		[groupEntities]
 	);
 
 	const getGroupEmail = useCallback(
@@ -175,9 +146,7 @@ export function useEmailHostKey() {
 			const subject = getGroupLabel(groupId) + " host keys";
 
 			const bodyHtml = genEmailBody(user, officers, meetings);
-			const bodyText = bodyHtml
-				.replace("<br>", "\n")
-				.replace(/<[^>]*>/g, "");
+			const bodyText = bodyHtml.replace("<br>", "\n").replace(/<[^>]*>/g, "");
 
 			const ToAddresses = genEmailToList(officers);
 			const CcAddresses = [genEmailAddress(user)];
@@ -190,15 +159,15 @@ export function useEmailHostKey() {
 					Subject: { Charset, Data: subject },
 					Body: {
 						Html: { Charset, Data: bodyHtml },
-						Text: { Charset, Data: bodyText },
-					},
+						Text: { Charset, Data: bodyText }
+					}
 				},
-				ReplyToAddresses,
+				ReplyToAddresses
 			};
 
 			return email;
 		},
-		[user, getGroupOfficers, getGroupMeetings, getGroupLabel],
+		[user, getGroupOfficers, getGroupMeetings, getGroupLabel]
 	);
 
 	const getGroupEmailBody = useCallback(
@@ -207,7 +176,7 @@ export function useEmailHostKey() {
 			if (!email) throw new Error("No email for groupId=" + groupId);
 			return email.Message.Body.Html!.Data;
 		},
-		[getGroupEmail],
+		[getGroupEmail]
 	);
 
 	const sendGroupEmails = useCallback(
@@ -215,13 +184,13 @@ export function useEmailHostKey() {
 			const emails = groupIds.map(getGroupEmail);
 			await dispatch(sendEmails(groupName, emails));
 		},
-		[groupName, dispatch, getGroupEmail],
+		[groupName, dispatch, getGroupEmail]
 	);
 
 	return {
 		groupIds,
 		getGroupEmailBody,
 		getGroupLabel,
-		sendGroupEmails,
+		sendGroupEmails
 	};
 }

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Form, Tab, Tabs, DropdownButton, Row, Col, Container } from "react-bootstrap";
+import { Form, Tab, Tabs, Container, Alert, Dropdown } from "react-bootstrap";
 
 import { useEmailHostKey } from "@/hooks/emailHostKeys";
 import { SubmitCancelRow } from "@/components/SubmitCancelRow";
@@ -60,11 +60,7 @@ function EmailHostKeysForm({ close }: { close: () => void }) {
 			style={{ minWidth: "900px", maxHeight: "80vh", overflow: "auto" }}
 			className="meetings-email p-3"
 		>
-			<Row className="mb-3">
-				<Col>
-					<h3 className="title">Select subgroups to receive host keys</h3>
-				</Col>
-			</Row>
+			<Alert variant="info">Select subgroups to receive host keys</Alert>
 			<Tabs defaultActiveKey={groupIds[0]}>
 				{groupIds.map((groupId) => {
 					return (
@@ -88,15 +84,19 @@ export function EmailHostKeys({ disabled }: { disabled?: boolean }) {
 	const [show, setShow] = useState(false);
 
 	return (
-		<DropdownButton
-			variant="outline-secondary"
-			title="Email host keys"
-			aria-label="Email host keys"
-			show={show}
-			onToggle={() => setShow(!show)}
-			disabled={disabled}
-		>
-			<EmailHostKeysForm close={() => setShow(false)} />
-		</DropdownButton>
+		<Dropdown show={show} onToggle={() => setShow(!show)}>
+			<Dropdown.Toggle
+				variant="outline-secondary"
+				title="Email host keys"
+				aria-label="Email host keys"
+				disabled={disabled}
+				className="bi-send"
+			>
+				<span className="d-none-narrow">{" Email host keys"}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<EmailHostKeysForm close={() => setShow(false)} />
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }

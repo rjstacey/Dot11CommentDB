@@ -17,7 +17,7 @@ export function MembershipOverTimeDetail() {
 	let content: React.ReactNode;
 	if (state.action === null) {
 		title = "";
-		content = <div className="placeholder">{state.message}</div>;
+		content = <div className="details-placeholder">{state.message}</div>;
 	} else {
 		title = state.action === "add" ? "Add membership event" : "Update membership event";
 		content = (

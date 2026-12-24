@@ -61,7 +61,7 @@ main {
 			gap: 0.5rem;
 		}
 	}
-	& .placeholder {
+	& .details-placeholder {
 		min-height: 5rem;
 		display: flex;
 		align-items: center;

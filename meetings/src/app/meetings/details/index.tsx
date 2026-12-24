@@ -74,7 +74,7 @@ export function MeetingsDetails() {
 
 	let content: React.ReactNode;
 	if (state.action === null) {
-		content = <div className="placeholder">{state.message}</div>;
+		content = <div className="details-placeholder">{state.message}</div>;
 	} else {
 		content = (
 			<MeetingsEditForm

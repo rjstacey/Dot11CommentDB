@@ -28,7 +28,7 @@ export function WebexMeetingDetails() {
 			/>
 		);
 	} else {
-		content = <div className="placeholder">{state.message}</div>;
+		content = <div className="details-placeholder">{state.message}</div>;
 	}
 
 	const actionButtons = (

@@ -11,23 +11,14 @@ export function GroupsDetail() {
 	const access = useAppSelector(selectUserGroupsAccess);
 	const readOnly = access <= AccessLevel.ro;
 
-	const {
-		state,
-		hasChanges,
-		onChange,
-		submit,
-		cancel,
-		onAdd,
-		disableAdd,
-		onDelete,
-		disableDelete,
-	} = useGroupsEdit(readOnly);
+	const { state, hasChanges, onChange, submit, cancel, onAdd, disableAdd, onDelete, disableDelete } =
+		useGroupsEdit(readOnly);
 
 	let title = "";
 	let content: React.ReactNode;
 	if (state.action === null) {
 		title = "Group detail";
-		content = <div className="placeholder">{state.message}</div>;
+		content = <div className="details-placeholder">{state.message}</div>;
 	} else {
 		title = state.action === "add" ? "Add group" : "Update group";
 		content = (

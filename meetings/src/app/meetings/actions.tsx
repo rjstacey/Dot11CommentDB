@@ -15,7 +15,7 @@ import SessionSelectorNav from "@/components/SessionSelectorNav";
 
 import { EmailHostKeys } from "./EmailHostKeys";
 import { DisplayFormatSelect } from "./DisplayFormatSelect";
-import CopyMeetingListButton from "./CopyMeetingList";
+import { CopyMeetingListButton } from "./CopyMeetingList";
 
 import { tableColumns } from "./tableColumns";
 import { refresh } from "./route";

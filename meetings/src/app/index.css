@@ -46,7 +46,7 @@ main {
 	flex-direction: column;
 }
 
-.details-panel .placeholder {
+.details-panel .details-placeholder {
 	all: unset;
 	display: flex;
 	align-items: center;

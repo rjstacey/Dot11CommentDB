@@ -12,17 +12,8 @@ export function AffiliationMapDetail() {
 	const access = useAppSelector(selectUserMembersAccess);
 	const readOnly = access < AccessLevel.rw;
 
-	const {
-		state,
-		hasChanges,
-		onChange,
-		submit,
-		cancel,
-		onAdd,
-		disableAdd,
-		onDelete,
-		disableDelete,
-	} = useAffiliationMapEdit(readOnly);
+	const { state, hasChanges, onChange, submit, cancel, onAdd, disableAdd, onDelete, disableDelete } =
+		useAffiliationMapEdit(readOnly);
 
 	let title = "";
 	let content: React.ReactNode;
@@ -30,7 +21,7 @@ export function AffiliationMapDetail() {
 		title = "";
 		content = (
 			<>
-				<div className="placeholder">{state.message}</div>
+				<div className="details-placeholder">{state.message}</div>
 				{state.ids.length === 0 && <AffiliationMapUnmatched />}
 			</>
 		);

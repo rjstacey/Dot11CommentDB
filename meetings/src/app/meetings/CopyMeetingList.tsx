@@ -59,7 +59,7 @@ function copyMeetingList(
 	navigator.clipboard.write(data);
 }
 
-function CopyMeetingListButton({ disabled }: { disabled?: boolean }) {
+export function CopyMeetingListButton({ disabled }: { disabled?: boolean }) {
 	const { selected } = useAppSelector(selectMeetingsState);
 	const wmEntities = useAppSelector(selectSyncedWebexMeetingEntities);
 	const meetingEntities = useAppSelector(selectSyncedMeetingEntities);
@@ -75,5 +75,3 @@ function CopyMeetingListButton({ disabled }: { disabled?: boolean }) {
 		/>
 	);
 }
-
-export default CopyMeetingListButton;

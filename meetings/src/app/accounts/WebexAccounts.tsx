@@ -13,7 +13,7 @@ import {
 	selectWebexAccountDefaultId,
 	selectWebexAccounts,
 	WebexAccount,
-	WebexAccountCreate,
+	WebexAccountCreate
 } from "@/store/webexAccounts";
 import { refreshWebexAccounts } from "./loader";
 
@@ -26,11 +26,11 @@ const displayDate = (d: string) =>
 		month: "short",
 		day: "numeric",
 		hour: "numeric",
-		minute: "numeric",
+		minute: "numeric"
 	}).format(new Date(d));
 
 const defaultAccount: WebexAccountCreate = {
-	name: "",
+	name: ""
 };
 
 type CellProps = {
@@ -40,8 +40,7 @@ type CellProps = {
 
 function AccountName({ account, readOnly }: CellProps) {
 	const dispatch = useAppDispatch();
-	const handleChange = (id: number, changes: Partial<WebexAccount>) =>
-		dispatch(updateWebexAccount(id, changes));
+	const handleChange = (id: number, changes: Partial<WebexAccount>) => dispatch(updateWebexAccount(id, changes));
 	return (
 		<FormControl
 			id={`webex-account-${account.id}-name`}
@@ -74,15 +73,12 @@ function AuthButtons({ account }: CellProps) {
 	if (!account.authUrl) return null;
 	return (
 		<>
-			<Button variant="outline-secondary" href={account.authUrl}>
-				{account.authDate ? "Reauthorize" : "Authorize"}
+			<Button variant="outline-success" href={account.authUrl} className="bi-shield-fill-check">
+				<span className="d-none-narrow">{account.authDate ? " Reauthorize" : " Authorize"}</span>
 			</Button>
 			{account.authDate && (
-				<Button
-					variant="outline-secondary"
-					onClick={() => handleRevoke(account.id)}
-				>
-					{"Revoke"}
+				<Button variant="outline-danger" onClick={() => handleRevoke(account.id)} className="bi-shield-fill-x">
+					<span className="d-none-narrow">{" Revoke"}</span>
 				</Button>
 			)}
 		</>
@@ -93,8 +89,7 @@ function Defaults({ account }: CellProps) {
 	const dispatch = useAppDispatch();
 	const defaultId = useAppSelector(selectWebexAccountDefaultId);
 	const isDefault = account.id === defaultId;
-	const toggleDefaultId = () =>
-		dispatch(setWebexAccountDefaultId(isDefault ? null : account.id));
+	const toggleDefaultId = () => dispatch(setWebexAccountDefaultId(isDefault ? null : account.id));
 	return (
 		<FormCheck
 			id={`webex-account-${account.id}-use-by-default`}
@@ -109,19 +104,12 @@ function Actions({ account }: CellProps) {
 	const dispatch = useAppDispatch();
 	async function handleDelete(id: number) {
 		if (account.name) {
-			const ok = await ConfirmModal.show(
-				`Are you sure you want to delete the account "${account.name}"?`,
-			);
+			const ok = await ConfirmModal.show(`Are you sure you want to delete the account "${account.name}"?`);
 			if (!ok) return;
 		}
 		dispatch(deleteWebexAccount(id));
 	}
-	return (
-		<button
-			className="bi-trash icon action"
-			onClick={() => handleDelete(account.id)}
-		/>
-	);
+	return <Button variant="outline-danger" className="bi-trash" onClick={() => handleDelete(account.id)} />;
 }
 
 const tableColumns: { [key: string]: Omit<TableColumn, "key"> } = {
@@ -129,53 +117,48 @@ const tableColumns: { [key: string]: Omit<TableColumn, "key"> } = {
 		label: "Name",
 		renderCell(props: CellProps) {
 			return <AccountName {...props} />;
-		},
+		}
 	},
 	ownerInfo: {
 		label: "Owner",
 		renderCell({ account }: CellProps) {
-			return (
-				(account.displayName || "-") +
-				(account.userName ? ` (${account.userName})` : "")
-			);
-		},
+			return (account.displayName || "-") + (account.userName ? ` (${account.userName})` : "");
+		}
 	},
 	authorizedBy: {
 		label: "Authorized by",
 		renderCell({ account }: CellProps) {
 			return <AuthorizedBy account={account} />;
-		},
+		}
 	},
 	authorized: {
 		label: "Last authorized",
 		renderCell({ account }: CellProps) {
 			return account.authDate ? displayDate(account.authDate) : "-";
-		},
+		}
 	},
 	accessed: {
 		label: "Last accessed",
 		renderCell({ account }: CellProps) {
-			return account.lastAccessed
-				? displayDate(account.lastAccessed)
-				: "-";
-		},
+			return account.lastAccessed ? displayDate(account.lastAccessed) : "-";
+		}
 	},
 	authButtons: {
 		label: "Authorize",
 		styleCell: { gap: "0.5rem" },
-		renderCell: (props: CellProps) => <AuthButtons {...props} />,
+		renderCell: (props: CellProps) => <AuthButtons {...props} />
 	},
 	defaults: {
 		label: "Use by default",
 		styleCell: { justifyContent: "center" },
-		renderCell: (props: CellProps) => <Defaults {...props} />,
+		renderCell: (props: CellProps) => <Defaults {...props} />
 	},
 	actions: {
 		label: "",
 		renderCell(props: CellProps) {
 			return <Actions {...props} />;
-		},
-	},
+		}
+	}
 };
 
 export function WebexAccounts() {
@@ -184,10 +167,7 @@ export function WebexAccounts() {
 	const { loading } = useAppSelector(selectWebexAccountsState);
 	const accounts = useAppSelector(selectWebexAccounts);
 
-	const colProps = useMemo(
-		() => accounts.map((account) => ({ account, readOnly: false })),
-		[accounts],
-	);
+	const colProps = useMemo(() => accounts.map((account) => ({ account, readOnly: false })), [accounts]);
 
 	const columns = useMemo(() => {
 		const keys = Object.keys(tableColumns);
@@ -196,7 +176,7 @@ export function WebexAccounts() {
 		const columns = keys.map((key) => {
 			const col: TableColumn = {
 				key,
-				...tableColumns[key],
+				...tableColumns[key]
 			};
 			return col;
 		});
@@ -209,23 +189,20 @@ export function WebexAccounts() {
 			<div className="top-row">
 				<h3>Webex accounts</h3>
 				<div className="d-flex gap-2">
-					<Button
-						variant="light"
-						className="bi-plus-lg"
-						onClick={handleAdd}
-					>
+					<Button variant="outline-secondary" className="bi-plus-lg" onClick={handleAdd}>
 						{" Add account"}
 					</Button>
 					<Button
-						variant="outline-primary"
+						variant="outline-secondary"
 						className="bi-arrow-repeat"
 						title="Refresh"
+						aria-label="Refresh"
 						onClick={refreshWebexAccounts}
 						disabled={loading}
 					/>
 				</div>
 			</div>
-			<Table values={colProps} columns={columns} />
+			<Table values={colProps} columns={columns} className="overflow-auto" />
 		</Container>
 	);
 }

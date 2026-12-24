@@ -5,17 +5,15 @@ const displayFormat: Record<number, string> = {
 	1: "Slot view: 1-day",
 	3: "Slot view: 3-day",
 	5: "Slot view: 5-day",
-	6: "Slot view: 6-day",
+	6: "Slot view: 6-day"
 };
 
-const displayFormatOptions = Object.entries(displayFormat).map(
-	([key, label]) => ({ value: parseInt(key), label })
-);
+const displayFormatOptions = Object.entries(displayFormat).map(([key, label]) => ({ value: parseInt(key), label }));
 
 export function DisplayFormatSelect({
 	value,
 	onChange,
-	disabled,
+	disabled
 }: {
 	value: number;
 	onChange: (value: number) => void;
@@ -23,7 +21,7 @@ export function DisplayFormatSelect({
 }) {
 	return (
 		<Dropdown>
-			<Dropdown.Toggle variant="light" disabled={disabled}>
+			<Dropdown.Toggle variant="outline-secondary" disabled={disabled}>
 				{displayFormat[value] || ""}
 			</Dropdown.Toggle>
 			<Dropdown.Menu>

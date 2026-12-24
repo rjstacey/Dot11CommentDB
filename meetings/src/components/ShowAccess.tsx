@@ -1,4 +1,3 @@
-import { Row, Col } from "react-bootstrap";
 import { AccessLevel } from "@/store/groups";
 
 function renderAccess(access: number) {
@@ -10,14 +9,9 @@ function renderAccess(access: number) {
 
 function ShowAccess({ access }: { access: number }) {
 	return (
-		<Row>
-			<Col
-				style={{ opacity: 0.5 }}
-				className="d-flex justify-content-end"
-			>
-				{renderAccess(access)}
-			</Col>
-		</Row>
+		<div className="d-flex justify-content-end me-2" style={{ opacity: 0.5 }}>
+			{renderAccess(access)}
+		</div>
 	);
 }
 

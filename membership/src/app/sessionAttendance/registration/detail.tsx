@@ -11,18 +11,15 @@ import { RegistrationUnmatchedForm } from "./RegistrationUnmatchedForm";
 export function RegistrationDetail() {
 	const access = useAppSelector(selectUserMembersAccess);
 	const readOnly = access < AccessLevel.rw;
-	const selected = useAppSelector(
-		selectSessionRegistrationSelected,
-	) as number[];
+	const selected = useAppSelector(selectSessionRegistrationSelected) as number[];
 
-	const { state, submit, cancel, hasChanges, onChange } =
-		useSessionRegistrationEdit(selected, readOnly);
+	const { state, submit, cancel, hasChanges, onChange } = useSessionRegistrationEdit(selected, readOnly);
 
 	let title = "Registration detail";
 	let content: React.ReactNode;
 	if (state.action === null) {
 		content = (
-			<div className="placeholder">
+			<div className="details-placeholder">
 				<span>{state.message}</span>
 			</div>
 		);
@@ -41,9 +38,7 @@ export function RegistrationDetail() {
 		);
 	} else if (state.action === "unmatched") {
 		title = "No member match for registration";
-		content = (
-			<RegistrationUnmatchedForm registration={state.registration} />
-		);
+		content = <RegistrationUnmatchedForm registration={state.registration} />;
 	} else if (state.action === "updateMany") {
 		if (hasChanges()) title = "Update registrations";
 		content = (
