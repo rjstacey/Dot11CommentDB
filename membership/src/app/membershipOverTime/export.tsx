@@ -10,8 +10,14 @@ export function MembershipOverTimeExport() {
 	}
 
 	return (
-		<Button variant="light" onClick={handleExport}>
-			Export
+		<Button
+			className="bi-download"
+			variant="outline-secondary"
+			title="Export membership over time"
+			aria-label="Export membership over time"
+			onClick={handleExport}
+		>
+			<span className="d-none-narrow">{" Export"}</span>
 		</Button>
 	);
 }

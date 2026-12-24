@@ -39,60 +39,63 @@ export function SessionAttendanceActions() {
 	const registrationLayout = useSessionRegistrationLayout();
 	const layout = route === "attendance" ? attendanceLayout : registrationLayout;
 	let refresh: (() => void) | undefined = undefined;
-	let actions: React.ReactElement | undefined = undefined;
+	let extraActions: React.ReactElement | undefined;
+	let layoutActions: React.ReactElement | undefined;
 	if (route === "attendance") {
 		refresh = imatRefresh;
-		actions = (
+		layoutActions = (
 			<>
-				<div className="d-flex align-items-center gap-2 ms-auto">
-					<TableColumnSelector
-						columns={imatTableColumns}
-						selectors={imatTableSelectors}
-						actions={imatTableActions}
-						quickSelect={imatQuickSelect}
-					/>
-					<ShowDetailButton
-						isNarrow={layout.isNarrow}
-						showDetail={layout.showDetail}
-						toggleShowDetail={layout.toggleShowDetail}
-					/>
-				</div>
+				<TableColumnSelector
+					columns={imatTableColumns}
+					selectors={imatTableSelectors}
+					actions={imatTableActions}
+					quickSelect={imatQuickSelect}
+				/>
+				<ShowDetailButton
+					isNarrow={layout.isNarrow}
+					showDetail={layout.showDetail}
+					toggleShowDetail={layout.toggleShowDetail}
+				/>
+			</>
+		);
+		extraActions = (
+			<>
 				<Updates />
 				<ExportAttendeesList groupName={groupName} sessionNumber={sessionNumber} />
 			</>
 		);
 	} else if (route === "registration") {
-		actions = (
+		layoutActions = (
 			<>
-				<div className="d-flex align-items-center gap-2 ms-auto">
-					<TableColumnSelector
-						columns={regTableColumns}
-						selectors={regTableSelectors}
-						actions={regTableActions}
-					/>
-					<ShowDetailButton
-						isNarrow={layout.isNarrow}
-						showDetail={layout.showDetail}
-						toggleShowDetail={layout.toggleShowDetail}
-					/>
-				</div>
-				<ImportRegistration groupName={groupName} sessionNumber={sessionNumber} />
+				<TableColumnSelector
+					columns={regTableColumns}
+					selectors={regTableSelectors}
+					actions={regTableActions}
+				/>
+				<ShowDetailButton
+					isNarrow={layout.isNarrow}
+					showDetail={layout.showDetail}
+					toggleShowDetail={layout.toggleShowDetail}
+				/>
 			</>
 		);
+		extraActions = <ImportRegistration groupName={groupName} sessionNumber={sessionNumber} />;
 	}
 
 	return (
-		<div className="d-flex w-100 align-items-center p-2">
+		<div className="d-flex flex-wrapalign-items-center w-100 p-2">
 			<SessionSelectorNav />
 			{sessionNumber && (
 				<>
 					<SessionAttendanceSubmenu />
+					<div className="d-flex align-items-center gap-2 ms-auto">{layoutActions}</div>
 					<div className="d-flex align-items-center gap-2 ms-auto">
-						{actions}
+						{extraActions}
 						<Button
-							variant="outline-primary"
+							variant="outline-secondary"
 							className="bi-arrow-repeat"
 							title="Refresh"
+							aria-label="Refresh"
 							onClick={refresh}
 							disabled={!refresh}
 						/>

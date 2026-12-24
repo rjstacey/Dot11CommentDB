@@ -15,52 +15,34 @@ function RosterUpdateForm({ close }: { close: () => void }) {
 		e.preventDefault();
 		if (!file) return;
 		setBusy(true);
-		await dispatch(
-			updateMyProjectRoster(file!, { removeUnchanged, appendNew }),
-		);
+		await dispatch(updateMyProjectRoster(file!, { removeUnchanged, appendNew }));
 		setBusy(false);
 		close();
 	}
 
 	return (
-		<Form
-			noValidate
-			validated
-			onSubmit={handleSubmit}
-			className="p-3"
-			style={{ width: "350px" }}
-		>
+		<Form noValidate validated onSubmit={handleSubmit} className="p-3" style={{ width: "350px" }}>
 			<p>
 				{
 					'Take the roster as exported by MyProject and update the "Involvement Level" column to reflect member status.'
 				}
 			</p>
-			<Form.Group
-				as={Row}
-				controlId="removeUnchanged"
-				className="ps-3 mb-3"
-			>
+			<Form.Group as={Row} controlId="removeUnchanged" className="ps-3 mb-3">
 				<Form.Check
 					checked={removeUnchanged}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						setRemoveUnchanged(e.target.checked)
-					}
+					onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRemoveUnchanged(e.target.checked)}
 					label="Remove rows with no change"
 				/>
 			</Form.Group>
 			<Form.Group as={Row} controlId="appendNew" className="ps-3 mb-3">
 				<Form.Check
 					checked={appendNew}
-					onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-						setAppendNew(e.target.checked)
-					}
+					onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAppendNew(e.target.checked)}
 					label="Append new members"
 				/>
 			</Form.Group>
 			<Form.Group as={Row} controlId="fileInput" className="mb-3">
-				<Form.Label className="fw-normal">
-					MyProject roster spreadsheet:
-				</Form.Label>
+				<Form.Label className="fw-normal">MyProject roster spreadsheet:</Form.Label>
 				<Col sm={12}>
 					<Form.Control
 						type="file"
@@ -71,9 +53,7 @@ function RosterUpdateForm({ close }: { close: () => void }) {
 						required
 						isInvalid={!file}
 					/>
-					<Form.Control.Feedback type="invalid">
-						Select spreadsheet file
-					</Form.Control.Feedback>
+					<Form.Control.Feedback type="invalid">Select spreadsheet file</Form.Control.Feedback>
 				</Col>
 			</Form.Group>
 			<Row>
@@ -92,8 +72,8 @@ export function MembersRoster() {
 	const [show, setShow] = useState(false);
 	return (
 		<Dropdown align="end" show={show} onToggle={() => setShow(!show)}>
-			<Dropdown.Toggle variant="success-outline">
-				Update Roster
+			<Dropdown.Toggle variant="outline-secondary" className="bi-person-vcard">
+				<span className="d-none-narrow">{" Update Roster"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu>
 				<RosterUpdateForm close={() => setShow(false)} />

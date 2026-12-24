@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { Row, Col, Button, Spinner } from "react-bootstrap";
+import { Button, Spinner } from "react-bootstrap";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectMeetingAttendanceState } from "@/store/imatMeetingAttendance";

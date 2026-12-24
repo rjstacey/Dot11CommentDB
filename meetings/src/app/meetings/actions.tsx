@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { Row, Col, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { ShowDetailButton, TableColumnSelector } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";

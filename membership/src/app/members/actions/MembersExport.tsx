@@ -2,20 +2,12 @@ import { useState } from "react";
 import { Dropdown, Form, Button, CloseButton, Row, Col } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
-import {
-	exportMembers,
-	activeMemberStatusValues,
-	MembersExportQuery,
-	MemberStatus,
-} from "@/store/members";
+import { exportMembers, activeMemberStatusValues, MembersExportQuery, MemberStatus } from "@/store/members";
 
 function MembersExportForm() {
 	const dispatch = useAppDispatch();
-	const [statuses, setStatuses] = useState<MemberStatus[]>([
-		...activeMemberStatusValues,
-	]);
-	const [format, setFormat] =
-		useState<MembersExportQuery["format"]>("public");
+	const [statuses, setStatuses] = useState<MemberStatus[]>([...activeMemberStatusValues]);
+	const [format, setFormat] = useState<MembersExportQuery["format"]>("public");
 	const [date, setDate] = useState<string | undefined>(undefined);
 
 	function changeFormat(format: MembersExportQuery["format"]) {
@@ -100,11 +92,7 @@ function MembersExportForm() {
 			<Form.Group className="mb-3" controlId="date">
 				<Form.Label>Snapshot date:</Form.Label>
 				<Col sm={{ offset: 1 }} className="d-flex align-items-center">
-					<Form.Control
-						type="date"
-						value={date || ""}
-						onChange={(e) => setDate(e.target.value)}
-					/>
+					<Form.Control type="date" value={date || ""} onChange={(e) => setDate(e.target.value)} />
 					<CloseButton onClick={() => setDate(undefined)} />
 				</Col>
 			</Form.Group>
@@ -120,8 +108,8 @@ function MembersExportForm() {
 export function MembersExport() {
 	return (
 		<Dropdown align="end">
-			<Dropdown.Toggle variant="success-outline">
-				Export Members List
+			<Dropdown.Toggle variant="outline-secondary" className="bi-download">
+				<span className="d-none-narrow">{" Export Members List"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu style={{ minWidth: "300px" }}>
 				<MembersExportForm />

@@ -2,20 +2,20 @@ import { Button } from "react-bootstrap";
 import { AppTable, Panels, Panel, ShowDetailButton, TableColumnSelector } from "@802tools/common";
 
 import { membershipOverTimeSelectors, membershipOverTimeActions } from "@/store/membershipOverTime";
-import { refresh } from "./loader";
+import { useMembershipOverTimeLayout } from "@/hooks/membershipOverTimeLayout";
 
+import { refresh } from "./loader";
+import { tableColumns, defaultTablesConfig } from "./tableColumns";
 import { MembershipOverTimeDetail } from "./detail";
 import { MembershipOverTimeUpload } from "./upload";
 import { MembershipOverTimeExport } from "./export";
-import { tableColumns, defaultTablesConfig } from "./tableColumns";
-import { useMembershipOverTimeLayout } from "../../hooks/membershipOverTimeLayout";
 
 export function MembershipOverTimeMain() {
 	const { isNarrow, showDetail, toggleShowDetail, panels, widths, setWidths } = useMembershipOverTimeLayout();
 
 	return (
 		<>
-			<div className="d-flex w-100 align-items-center m-3">
+			<div className="d-flex flex-wrap align-items-center w-100 p-2">
 				<div className="d-flex gap-2 ms-auto">
 					<TableColumnSelector
 						columns={tableColumns}
@@ -27,7 +27,13 @@ export function MembershipOverTimeMain() {
 				<div className="d-flex gap-2 ms-auto">
 					<MembershipOverTimeUpload />
 					<MembershipOverTimeExport />
-					<Button variant="outline-primary" className="bi-arrow-repeat" title="Refresh" onClick={refresh} />
+					<Button
+						variant="outline-secondary"
+						className="bi-arrow-repeat"
+						title="Refresh"
+						aria-label="Refresh"
+						onClick={refresh}
+					/>
 				</div>
 			</div>
 			<Panels widths={widths} setWidths={setWidths}>

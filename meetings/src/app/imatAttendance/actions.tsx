@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router";
-import { Button, Spinner, Row, Col } from "react-bootstrap";
+import { Button, Spinner } from "react-bootstrap";
 
 import ImatMeetingInfo from "@/components/ImatMeetingInfo";
 import ImatBreakoutInfo from "@/components/ImatBreakoutInfo";

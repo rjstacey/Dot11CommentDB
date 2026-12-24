@@ -34,6 +34,12 @@ main {
 	align-items: center;
 }
 
+@media (max-width: 900px) {
+	.d-none-narrow {
+		display: none;
+	}
+}
+
 .details-panel {
 	padding: 10px;
 	overflow: auto !important;

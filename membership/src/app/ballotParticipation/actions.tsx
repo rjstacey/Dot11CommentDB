@@ -1,4 +1,4 @@
-import { Row, Col, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { displayDateRange, ShowDetailButton, TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
@@ -25,17 +25,11 @@ function BallotSeriesSummary() {
 		const ballotNamesStr = ballotSeries.ballotNames.join(", ");
 		const project = ballotEntities[id]!.Project;
 		return (
-			<Col
-				key={id}
-				className="d-flex flex-column"
-				style={{
-					maxWidth: 300
-				}}
-			>
+			<div key={id} className="d-flex flex-column" style={{ maxWidth: 300 }}>
 				<div>{project}</div>
 				<div className="text-nowrap">{displayDateRange(ballotSeries.start, ballotSeries.end)}</div>
 				<div className="text-truncate">{ballotNamesStr}</div>
-			</Col>
+			</div>
 		);
 	});
 }
@@ -44,26 +38,28 @@ export function BallotParticipationActions() {
 	const [tableColumns] = useTableColumns();
 	const { isNarrow, showDetail, toggleShowDetail } = useBallotParticipationLayout();
 	return (
-		<Row className="w-100 align-items-center gap-2">
-			<BallotSeriesSummary />
-			<Col xs="auto" className="d-flex justify-content-end gap-2">
+		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+			<div className="d-flex align-items-center gap-2 overflow-auto">
+				<BallotSeriesSummary />
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector
 					columns={tableColumns}
 					selectors={ballotParticipationSelectors}
 					actions={ballotParticipationActions}
 				/>
 				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
-			</Col>
-			<Col className="d-flex align-items-center justify-content-end gap-2">
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<BulkStatusUpdate isSession={false} />
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-arrow-repeat"
-					name="refresh"
 					title="Refresh"
+					aria-label="refresh"
 					onClick={refresh}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }

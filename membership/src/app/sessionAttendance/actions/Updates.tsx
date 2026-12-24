@@ -1,17 +1,10 @@
 import { useState } from "react";
-import {
-	Form,
-	Row,
-	Col,
-	Button,
-	Spinner,
-	DropdownButton,
-} from "react-bootstrap";
+import { Form, Row, Col, Button, Spinner, Dropdown } from "react-bootstrap";
 import { useSessionAttendanceEdit } from "@/hooks/sessionAttendanceEdit";
 import { useAppSelector } from "@/store/hooks";
 import {
 	selectImatAttendanceSummarySelectedSyncedIds,
-	selectImatAttendanceSummarySyncedIds,
+	selectImatAttendanceSummarySyncedIds
 } from "@/store/imatAttendanceSummary";
 
 function UpdateForm({ close }: { close: () => void }) {
@@ -20,17 +13,10 @@ function UpdateForm({ close }: { close: () => void }) {
 	const [importNew, setImportNew] = useState(true);
 	const [importUpdates, setImportUpdates] = useState(true);
 	const [busy, setBusy] = useState(false);
-	const selected = useAppSelector(
-		selectImatAttendanceSummarySelectedSyncedIds,
-	) as number[];
-	const ids = useAppSelector(
-		selectImatAttendanceSummarySyncedIds,
-	) as number[];
+	const selected = useAppSelector(selectImatAttendanceSummarySelectedSyncedIds) as number[];
+	const ids = useAppSelector(selectImatAttendanceSummarySyncedIds) as number[];
 
-	const { state, submit } = useSessionAttendanceEdit(
-		selectedOnly ? selected : ids,
-		false,
-	);
+	const { state, submit } = useSessionAttendanceEdit(selectedOnly ? selected : ids, false);
 
 	async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -46,15 +32,10 @@ function UpdateForm({ close }: { close: () => void }) {
 
 	let numUpdates = 0;
 	if (state.action === "updateOne") numUpdates = 1;
-	else if (state.action === "updateMany")
-		numUpdates = state.memberUpdates.length;
+	else if (state.action === "updateMany") numUpdates = state.memberUpdates.length;
 
 	return (
-		<Form
-			onSubmit={handleSubmit}
-			className="ps-4 p-3"
-			style={{ width: 300 }}
-		>
+		<Form onSubmit={handleSubmit} className="ps-4 p-3" style={{ width: 300 }}>
 			<Form.Group as={Row} className="mb-3">
 				<Form.Check
 					checked={selectedOnly}
@@ -70,11 +51,7 @@ function UpdateForm({ close }: { close: () => void }) {
 				/>
 			</Form.Group>
 			<Form.Group as={Row} className="mb-3">
-				<Form.Check
-					checked={importNew}
-					onChange={() => setImportNew(!importNew)}
-					label="Add new members"
-				/>
+				<Form.Check checked={importNew} onChange={() => setImportNew(!importNew)} label="Add new members" />
 				<Form.Text>{`${numAdds} new members`}</Form.Text>
 			</Form.Group>
 			<Form.Group as={Row} className="mb-3">
@@ -100,14 +77,13 @@ function UpdateForm({ close }: { close: () => void }) {
 export function Updates() {
 	const [show, setShow] = useState(false);
 	return (
-		<DropdownButton
-			variant="success-outline"
-			align="end"
-			show={show}
-			onToggle={() => setShow(!show)}
-			title="Update"
-		>
-			<UpdateForm close={() => setShow(false)} />
-		</DropdownButton>
+		<Dropdown show={show} onToggle={() => setShow(!show)}>
+			<Dropdown.Toggle variant="outline-secondary" title="Update" className="bi-pencil">
+				<span className="d-none-narrow">{" Update"}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<UpdateForm close={() => setShow(false)} />
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }

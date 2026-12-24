@@ -75,7 +75,7 @@ function BulkStatusUpdateForm({
 	return (
 		<Form title="Bulk status update" onSubmit={handleSubmit} className="p-3">
 			<Row>
-				<p className="text-primary">Updated status to expected status</p>
+				<p className="text-primary">Bulk update status to expected status</p>
 			</Row>
 			<Form.Group as={Row} className="mb-3 align-items-center">
 				<Form.Label column sm={8}>
@@ -164,8 +164,8 @@ export function BulkStatusUpdate({ disabled, isSession }: { disabled?: boolean; 
 	const [show, setShow] = useState(false);
 	return (
 		<Dropdown align="end" show={show} onToggle={() => setShow(!show)}>
-			<Dropdown.Toggle variant="success-outline" disabled={disabled}>
-				Bulk Status Update
+			<Dropdown.Toggle variant="outline-secondary" disabled={disabled} className="bi-people">
+				<span className="d-none-narrow">{" Bulk Status Update"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu style={{ width: 400 }}>
 				{isSession ? (

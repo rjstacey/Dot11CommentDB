@@ -10,17 +10,8 @@ export function MembershipOverTimeDetail() {
 	const access = useAppSelector(selectUserMembersAccess);
 	const readOnly = access < AccessLevel.rw;
 
-	const {
-		state,
-		hasChanges,
-		onChange,
-		submit,
-		cancel,
-		onAdd,
-		disableAdd,
-		onDelete,
-		disableDelete,
-	} = useMembershipOverTimeEdit(readOnly);
+	const { state, hasChanges, onChange, submit, cancel, onAdd, disableAdd, onDelete, disableDelete } =
+		useMembershipOverTimeEdit(readOnly);
 
 	let title = "";
 	let content: React.ReactNode;
@@ -28,10 +19,7 @@ export function MembershipOverTimeDetail() {
 		title = "";
 		content = <div className="placeholder">{state.message}</div>;
 	} else {
-		title =
-			state.action === "add"
-				? "Add membership event"
-				: "Update membership event";
+		title = state.action === "add" ? "Add membership event" : "Update membership event";
 		content = (
 			<MembershipEventForm
 				action={state.action}
@@ -53,6 +41,7 @@ export function MembershipOverTimeDetail() {
 					variant="outline-primary"
 					className="bi-plus-lg"
 					title="Add membership event"
+					aria-label="Add membership event"
 					disabled={disableAdd}
 					active={state.action === "add"}
 					onClick={onAdd}
@@ -63,6 +52,7 @@ export function MembershipOverTimeDetail() {
 					variant="outline-danger"
 					className="bi-trash"
 					title="Delete membership event"
+					aria-label="Delete membership event"
 					disabled={disableDelete}
 					onClick={onDelete}
 				>

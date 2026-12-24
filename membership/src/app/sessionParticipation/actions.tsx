@@ -15,15 +15,9 @@ function SessionSummary() {
 	const sessions = useAppSelector(selectRecentSessions);
 
 	return sessions.map((session) => (
-		<div
-			key={session.id}
-			className="d-flex flex-column"
-			style={{
-				maxWidth: 250
-			}}
-		>
+		<div key={session.id} className="d-flex flex-column" style={{ maxWidth: 200 }}>
 			<div className="text-nowrap">
-				{session.number} {session.type === "p" ? "Plenary: " : "Interim: "}{" "}
+				{session.number} {session.type === "p" ? "P: " : "I: "}{" "}
 				{displayDateRange(session.startDate, session.endDate)}
 			</div>
 			<div className="text-truncate">{session.name}</div>
@@ -37,8 +31,10 @@ export function SessionParticipationActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useSessionParticipationLayout();
 
 	return (
-		<div className="d-flex w-100 align-items-center gap-2">
-			<SessionSummary />
+		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+			<div className="d-flex align-items-center gap-2 overflow-auto">
+				<SessionSummary />
+			</div>
 			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector
 					columns={tableColumns}

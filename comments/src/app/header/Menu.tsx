@@ -69,10 +69,10 @@ export function Menu({ appName, children }: { appName: string; children?: React.
 				title={
 					<span title="More menu items">
 						<i className="bi-three-dots" aria-hidden="true" />
-						<span className="visually-hidden">More menu items</span>
 					</span>
 				}
 				id="menu-overflow-dropdown"
+				aria-label="More menu items"
 				align="end"
 				className="menu-overflow-dropdown"
 				renderMenuOnMount

@@ -3,7 +3,7 @@
 
 	.breadcrumb {
 		margin-bottom: 0;
-		font-size: 1.25rem;
+		/* font-size: 1.25rem; */
 
 		a {
 			text-decoration: none;
@@ -12,9 +12,28 @@
 	}
 }
 
+#account-dropdown {
+	& .account-toggle-icon,
+	& .account-entry {
+		display: none;
+	}
+
+	@media (max-width: 900px) {
+		& .account-toggle-label {
+			display: none;
+		}
+
+		& .account-toggle-icon,
+		& .account-entry {
+			display: inline-block;
+		}
+	}
+}
+
 .menu-main-nav {
 	display: flex;
 	flex-wrap: nowrap;
+	align-items: center;
 	overflow: hidden;
 	position: relative;
 	flex: 1;

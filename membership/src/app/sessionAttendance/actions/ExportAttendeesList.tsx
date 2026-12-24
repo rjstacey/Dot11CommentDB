@@ -1,16 +1,10 @@
 import { useState } from "react";
-import { Form, Button, Row, Col, DropdownButton } from "react-bootstrap";
+import { Form, Button, Row, Col, Dropdown } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { exportAttendees } from "@/store/attendanceSummaries";
 
-function ExportAttendeesListForm({
-	groupName,
-	sessionNumber,
-}: {
-	groupName: string;
-	sessionNumber: number;
-}) {
+function ExportAttendeesListForm({ groupName, sessionNumber }: { groupName: string; sessionNumber: number }) {
 	const dispatch = useAppDispatch();
 	const [format, setFormat] = useState<"dvl" | "minutes">("minutes");
 
@@ -32,10 +26,7 @@ function ExportAttendeesListForm({
 						onChange={() => setFormat("minutes")}
 						label="WG minutes"
 					/>
-					<Form.Text>
-						Exports a list of attendees for this session, as
-						required for WG minutes
-					</Form.Text>
+					<Form.Text>Exports a list of attendees for this session, as required for WG minutes</Form.Text>
 				</Col>
 			</Row>
 			<Row className="mb-3">
@@ -49,9 +40,7 @@ function ExportAttendeesListForm({
 						onChange={() => setFormat("dvl")}
 						label="DirectVoteLive"
 					/>
-					<Form.Text>
-						Exports a list of voters registered for this session
-					</Form.Text>
+					<Form.Text>Exports a list of voters registered for this session</Form.Text>
 				</Col>
 			</Row>
 			<Row>
@@ -63,16 +52,15 @@ function ExportAttendeesListForm({
 	);
 }
 
-export function ExportAttendeesList(
-	props: React.ComponentProps<typeof ExportAttendeesListForm>,
-) {
+export function ExportAttendeesList(props: React.ComponentProps<typeof ExportAttendeesListForm>) {
 	return (
-		<DropdownButton
-			variant="success-outline"
-			align="end"
-			title={"Export attendees"}
-		>
-			<ExportAttendeesListForm {...props} />
-		</DropdownButton>
+		<Dropdown>
+			<Dropdown.Toggle variant="outline-secondary" title="Export attendees" className="bi-download">
+				<span className="d-none-narrow">{" Export attendees"}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				<ExportAttendeesListForm {...props} />
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }

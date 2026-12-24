@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-	Alert,
-	Dropdown,
-	Form,
-	Button,
-	Row,
-	Col,
-	Spinner,
-} from "react-bootstrap";
+import { Alert, Dropdown, Form, Button, Row, Col, Spinner } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { uploadMembershipOverTime } from "@/store/membershipOverTime";
@@ -29,9 +21,7 @@ function MembershipOverTimeUploadForm({ close }: { close: () => void }) {
 	return (
 		<Form noValidate onSubmit={handleSubmit} className="p-3">
 			<Alert variant="warning">
-				<span className="fw-bold">
-					Upload will replace existing data
-				</span>
+				<span className="fw-bold">Upload will replace existing data</span>
 			</Alert>
 			<Form.Group as={Row} controlId="fileInput" className="mb-3">
 				<Form.Label column xs="auto">
@@ -47,9 +37,7 @@ function MembershipOverTimeUploadForm({ close }: { close: () => void }) {
 						required
 						isInvalid={!file}
 					/>
-					<Form.Control.Feedback type="invalid">
-						Select spreadsheet file
-					</Form.Control.Feedback>
+					<Form.Control.Feedback type="invalid">Select spreadsheet file</Form.Control.Feedback>
 				</Col>
 			</Form.Group>
 			<Form.Group as={Row} controlId="submit" className="mb-3">
@@ -68,7 +56,14 @@ export function MembershipOverTimeUpload() {
 	const [show, setShow] = useState(false);
 	return (
 		<Dropdown align="end" show={show} onToggle={() => setShow(!show)}>
-			<Dropdown.Toggle variant="success-outline">Upload</Dropdown.Toggle>
+			<Dropdown.Toggle
+				className="bi-upload"
+				variant="outline-secondary"
+				title="Upload membership over time"
+				aria-label="Upload membership over time"
+			>
+				<span className="d-none-narrow">{" Upload"}</span>
+			</Dropdown.Toggle>
 			<Dropdown.Menu style={{ minWidth: "400px" }}>
 				<MembershipOverTimeUploadForm close={() => setShow(false)} />
 			</Dropdown.Menu>

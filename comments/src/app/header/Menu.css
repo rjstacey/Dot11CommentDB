@@ -3,7 +3,7 @@
 
 	.breadcrumb {
 		margin-bottom: 0;
-		/*font-size: 1.25rem;*/
+		/* font-size: 1.25rem; */
 
 		a {
 			text-decoration: none;
@@ -33,6 +33,7 @@
 .menu-main-nav {
 	display: flex;
 	flex-wrap: nowrap;
+	align-items: center;
 	overflow: hidden;
 	position: relative;
 	flex: 1;

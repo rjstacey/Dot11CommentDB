@@ -19,8 +19,7 @@ function MembersUploadForm({ close }: { close: () => void }) {
 		close();
 	}
 
-	const changeFormat = (e: React.ChangeEvent<HTMLInputElement>) =>
-		setFormat(e.target.value);
+	const changeFormat = (e: React.ChangeEvent<HTMLInputElement>) => setFormat(e.target.value);
 
 	return (
 		<Form noValidate onSubmit={handleSubmit} className="p-3">
@@ -83,9 +82,7 @@ function MembersUploadForm({ close }: { close: () => void }) {
 						required
 						isInvalid={!file}
 					/>
-					<Form.Control.Feedback type="invalid">
-						Select spreadsheet file
-					</Form.Control.Feedback>
+					<Form.Control.Feedback type="invalid">Select spreadsheet file</Form.Control.Feedback>
 				</Col>
 			</Form.Group>
 			<Form.Group as={Row} controlId="submit" className="mb-3">
@@ -104,8 +101,8 @@ export function MembersUpload() {
 	const [show, setShow] = useState(false);
 	return (
 		<Dropdown align="end" show={show} onToggle={() => setShow(!show)}>
-			<Dropdown.Toggle variant="success-outline">
-				Upload Members
+			<Dropdown.Toggle variant="outline-secondary" className="bi-person-up">
+				<span className="d-none-narrow">{" Upload Members"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu style={{ minWidth: "400px" }}>
 				<MembersUploadForm close={() => setShow(false)} />

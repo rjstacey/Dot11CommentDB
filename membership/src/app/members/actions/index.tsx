@@ -60,7 +60,7 @@ export function MembersActions() {
 	const { isNarrow, showDetail, toggleShowDetail } = useMembersLayout();
 
 	return (
-		<div className="d-flex w-100 align-items-center gap-2 p-2">
+		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
 			<MembersSummary />
 			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector
@@ -77,17 +77,17 @@ export function MembersActions() {
 				<MembersUpload />
 				<Button
 					className="bi-copy"
-					variant="outline-primary"
-					name="copy"
+					variant="outline-secondary"
 					title="Copy selected members to clipboard"
+					aria-label="Copy selected members to clipboard"
 					disabled={selected.length === 0}
 					onClick={() => setClipboard(selected, members)}
 				/>
 				<Button
 					className="bi-arrow-repeat"
-					variant="outline-primary"
-					name="refresh"
+					variant="outline-secondary"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 				/>
 			</div>
