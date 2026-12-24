@@ -114,9 +114,9 @@
 }
 
 .app-select .input {
+	position: absolute;
 	line-height: inherit;
 	border: none;
-	margin-inline-start: 1ch;
 	background: transparent;
 }
 

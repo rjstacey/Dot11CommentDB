@@ -593,8 +593,8 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 			onFocus={onFocus}
 			onBlur={onBlur}
 		>
-			<Content id={`${selectId}-trigger`} style={{ minWidth: `${props.placeholder.length}ch` }}>
-				{content}
+			<Content id={selectId} style={{ minWidth: `${Math.max(props.placeholder.length, state.search.length)}ch` }}>
+				{!state.search && content}
 				{!props.readOnly &&
 					props.searchable &&
 					props.inputRenderer({
