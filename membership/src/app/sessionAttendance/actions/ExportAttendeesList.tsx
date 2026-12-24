@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, Button, Row, Col, Dropdown } from "react-bootstrap";
+import { Form, Button, Row, Col, Dropdown, Alert } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { exportAttendees } from "@/store/attendanceSummaries";
@@ -15,6 +15,7 @@ function ExportAttendeesListForm({ groupName, sessionNumber }: { groupName: stri
 
 	return (
 		<Form onSubmit={handleSubmit} className="p-3" style={{ minWidth: 400 }}>
+			<Alert variant="info">Export attendance list</Alert>
 			<Row className="mb-3">
 				<Col>
 					<Form.Check
@@ -40,7 +41,9 @@ function ExportAttendeesListForm({ groupName, sessionNumber }: { groupName: stri
 						onChange={() => setFormat("dvl")}
 						label="DirectVoteLive"
 					/>
-					<Form.Text>Exports a list of voters registered for this session</Form.Text>
+					<Form.Text>
+						Exports a list of voters registered for this session that can be uploaded to DVL
+					</Form.Text>
 				</Col>
 			</Row>
 			<Row>

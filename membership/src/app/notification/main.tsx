@@ -7,7 +7,7 @@ import {
 	GlobalFilter,
 	displayDateRange,
 	ShowDetailButton,
-	TableColumnSelector,
+	TableColumnSelector
 } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
@@ -29,9 +29,7 @@ function MostRecentBallotSummary() {
 		content = (
 			<>
 				<div>{ballotSeries.project}</div>
-				<div>
-					{displayDateRange(ballotSeries.start, ballotSeries.end)}
-				</div>
+				<div>{displayDateRange(ballotSeries.start, ballotSeries.end)}</div>
 				<div>{ballotNamesStr}</div>
 			</>
 		);
@@ -40,10 +38,10 @@ function MostRecentBallotSummary() {
 	}
 
 	return (
-		<Col className="d-flex flex-column">
-			<span>Most recent ballot series:</span>
+		<div className="d-flex flex-column" style={{ minWidth: 200 }}>
+			<span className="fw-bold">Most recent ballot series:</span>
 			{content}
-		</Col>
+		</div>
 	);
 }
 
@@ -55,15 +53,14 @@ function MostRecentSessionSummary() {
 		content = (
 			<>
 				<div>
-					{session.number}{" "}
-					{session.type === "p" ? "Plenary: " : "Interim: "}{" "}
+					{session.number} {session.type === "p" ? "Plenary: " : "Interim: "}{" "}
 					{displayDateRange(session.startDate, session.endDate)}
 				</div>
 				<div
 					style={{
 						whiteSpace: "nowrap",
 						textOverflow: "ellipsis",
-						overflow: "hidden",
+						overflow: "hidden"
 					}}
 				>
 					{session.name}
@@ -76,10 +73,10 @@ function MostRecentSessionSummary() {
 	}
 
 	return (
-		<Col className="d-flex flex-column">
-			<span>Most recent session:</span>
+		<div className="d-flex flex-column" style={{ minWidth: 200 }}>
+			<span className="fw-bold">Most recent session:</span>
 			{content}
-		</Col>
+		</div>
 	);
 }
 
@@ -88,10 +85,12 @@ function NotificationMain() {
 
 	return (
 		<>
-			<Row className="w-100 m-3">
-				<MostRecentBallotSummary />
-				<MostRecentSessionSummary />
-				<Col xs="auto" className="d-flex justify-content-end align-items-center gap-2">
+			<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+				<div className="d-flex align-items-center gap-3 overflow-auto">
+					<MostRecentBallotSummary />
+					<MostRecentSessionSummary />
+				</div>
+				<div className="d-flex align-items-center gap-2 ms-auto">
 					<TableColumnSelector
 						columns={tableColumns}
 						selectors={membersSelectors}
@@ -99,33 +98,24 @@ function NotificationMain() {
 						quickSelect={quickSelect}
 					/>
 					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
-				</Col>
-				<Col
-					xs="auto"
-					className="d-flex justify-content-end align-items-center justify-self-stretch ms-auto gap-2"
-				>
+				</div>
+				<div className="d-flex align-items-center gap-2 ms-auto">
 					<Button
-						variant="outline-primary"
+						variant="outline-secondary"
 						className="bi-arrow-repeat"
 						title="Refresh"
+						aria-label="Refresh"
 						onClick={refresh}
 					/>
-				</Col>
-			</Row>
+				</div>
+			</div>
 
 			<Row className="align-items-center w-100">
 				<Col>
-					<ShowFilters
-						selectors={membersSelectors}
-						actions={membersActions}
-						fields={fields}
-					/>
+					<ShowFilters selectors={membersSelectors} actions={membersActions} fields={fields} />
 				</Col>
 				<Col xs={3} sm={2}>
-					<GlobalFilter
-						selectors={membersSelectors}
-						actions={membersActions}
-					/>
+					<GlobalFilter selectors={membersSelectors} actions={membersActions} />
 				</Col>
 			</Row>
 
@@ -139,7 +129,12 @@ function NotificationMain() {
 						actions={membersActions}
 					/>
 				</Panel>
-				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel" style={{ overflow: "hidden" }}>
+				<Panel
+					key="detail"
+					isVisible={panels.includes("detail")}
+					className="details-panel"
+					style={{ overflow: "hidden" }}
+				>
 					<NotificationDetail />
 				</Panel>
 			</Panels>

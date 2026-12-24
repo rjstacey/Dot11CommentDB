@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dropdown, Form, Button, Row, Col, Spinner } from "react-bootstrap";
+import { Dropdown, Form, Button, Row, Col, Spinner, Alert } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { uploadMembers, UploadFormat } from "@/store/members";
@@ -23,8 +23,8 @@ function MembersUploadForm({ close }: { close: () => void }) {
 
 	return (
 		<Form noValidate onSubmit={handleSubmit} className="p-3">
+			<Alert variant="info">Import members</Alert>
 			<Form.Group as={Row} className="mb-3">
-				<Form.Label as="span">Import:</Form.Label>
 				<Col sm={12}>
 					<Form.Check
 						type="radio"
@@ -102,7 +102,7 @@ export function MembersUpload() {
 	return (
 		<Dropdown align="end" show={show} onToggle={() => setShow(!show)}>
 			<Dropdown.Toggle variant="outline-secondary" className="bi-person-up">
-				<span className="d-none-narrow">{" Upload Members"}</span>
+				<span className="d-none-narrow">{" Import Members"}</span>
 			</Dropdown.Toggle>
 			<Dropdown.Menu style={{ minWidth: "400px" }}>
 				<MembersUploadForm close={() => setShow(false)} />

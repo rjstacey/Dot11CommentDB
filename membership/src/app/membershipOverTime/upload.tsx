@@ -21,7 +21,8 @@ function MembershipOverTimeUploadForm({ close }: { close: () => void }) {
 	return (
 		<Form noValidate onSubmit={handleSubmit} className="p-3">
 			<Alert variant="warning">
-				<span className="fw-bold">Upload will replace existing data</span>
+				<div>Upload members over time</div>
+				<div>Will replace existing data</div>
 			</Alert>
 			<Form.Group as={Row} controlId="fileInput" className="mb-3">
 				<Form.Label column xs="auto">

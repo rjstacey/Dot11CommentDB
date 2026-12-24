@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dropdown, Form, Button, CloseButton, Row, Col } from "react-bootstrap";
+import { Dropdown, Form, Button, CloseButton, Row, Col, Alert } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { exportMembers, activeMemberStatusValues, MembersExportQuery, MemberStatus } from "@/store/members";
@@ -33,6 +33,7 @@ function MembersExportForm() {
 
 	return (
 		<Form onSubmit={handleSubmit} className="p-3">
+			<Alert variant="info">Export members list</Alert>
 			<Form.Group as={Row} className="mb-3">
 				<Form.Label>Purpose:</Form.Label>
 				<Col sm={{ offset: 1 }}>

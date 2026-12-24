@@ -61,7 +61,9 @@ export function MembersActions() {
 
 	return (
 		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
-			<MembersSummary />
+			<div className="d-flex align-items-center gap-2 overflow-auto">
+				<MembersSummary />
+			</div>
 			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector
 					columns={tableColumns}

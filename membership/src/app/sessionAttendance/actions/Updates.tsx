@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, Row, Col, Button, Spinner, Dropdown } from "react-bootstrap";
+import { Form, Row, Col, Button, Spinner, Dropdown, Alert } from "react-bootstrap";
 import { useSessionAttendanceEdit } from "@/hooks/sessionAttendanceEdit";
 import { useAppSelector } from "@/store/hooks";
 import {
@@ -36,6 +36,7 @@ function UpdateForm({ close }: { close: () => void }) {
 
 	return (
 		<Form onSubmit={handleSubmit} className="ps-4 p-3" style={{ width: 300 }}>
+			<Alert variant="info">Bulk attendance update</Alert>
 			<Form.Group as={Row} className="mb-3">
 				<Form.Check
 					checked={selectedOnly}
@@ -60,7 +61,7 @@ function UpdateForm({ close }: { close: () => void }) {
 					onChange={() => setImportUpdates(!importUpdates)}
 					label="Update member details"
 				/>
-				<Form.Text>{`${numUpdates} members to be updated`}</Form.Text>
+				<Form.Text>{`${numUpdates} members`}</Form.Text>
 			</Form.Group>
 			<Row>
 				<Col className="d-flex justify-content-end">

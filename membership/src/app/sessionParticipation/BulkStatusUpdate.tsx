@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DateTime } from "luxon";
-import { Form, Row, Col, Button, Dropdown, Spinner } from "react-bootstrap";
+import { Form, Row, Col, Button, Dropdown, Spinner, Alert } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { updateMembers, MemberUpdate, StatusType, ExpectedStatusType } from "@/store/members";
@@ -74,9 +74,7 @@ function BulkStatusUpdateForm({
 
 	return (
 		<Form title="Bulk status update" onSubmit={handleSubmit} className="p-3">
-			<Row>
-				<p className="text-primary">Bulk update status to expected status</p>
-			</Row>
+			<Alert variant="info">Bulk update status to expected status</Alert>
 			<Form.Group as={Row} className="mb-3 align-items-center">
 				<Form.Label column sm={8}>
 					Only selected entries:

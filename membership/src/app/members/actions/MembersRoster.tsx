@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dropdown, Form, Button, Row, Col, Spinner } from "react-bootstrap";
+import { Dropdown, Form, Button, Row, Col, Spinner, Alert } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
 import { updateMyProjectRoster } from "@/store/myProjectRoster";
@@ -22,11 +22,14 @@ function RosterUpdateForm({ close }: { close: () => void }) {
 
 	return (
 		<Form noValidate validated onSubmit={handleSubmit} className="p-3" style={{ width: "350px" }}>
-			<p>
-				{
-					'Take the roster as exported by MyProject and update the "Involvement Level" column to reflect member status.'
-				}
-			</p>
+			<Alert variant="info">
+				<div>Update roster</div>
+				<Form.Text className="mb-3">
+					{
+						'Take the roster as exported by MyProject and update the "Involvement Level" column to reflect member status.'
+					}
+				</Form.Text>
+			</Alert>
 			<Form.Group as={Row} controlId="removeUnchanged" className="ps-3 mb-3">
 				<Form.Check
 					checked={removeUnchanged}
