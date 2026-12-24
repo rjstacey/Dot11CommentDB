@@ -10,17 +10,8 @@ import { useImatBreakoutsEdit } from "@/hooks/imatBreakoutsEdit";
 export function ImatBreakoutsDetails() {
 	const access = useAppSelector(selectUserMeetingsAccess);
 	const readOnly = access <= AccessLevel.ro;
-	const {
-		state,
-		onAdd,
-		onDelete,
-		onImport,
-		onChangeMeeting,
-		onChangeBreakout,
-		hasChanges,
-		submit,
-		cancel,
-	} = useImatBreakoutsEdit(readOnly);
+	const { state, onAdd, onDelete, onImport, onChangeMeeting, onChangeBreakout, hasChanges, submit, cancel } =
+		useImatBreakoutsEdit(readOnly);
 
 	const actionButtons = (
 		<Col xs="auto" className="d-flex align-items-center gap-2">
@@ -28,20 +19,22 @@ export function ImatBreakoutsDetails() {
 				variant="outline-primary"
 				className="bi-cloud-download"
 				title="Import as meeting"
+				aria-label="Import as meeting"
 				disabled={readOnly}
 				onClick={onImport}
 			>
-				{" Import as meeting"}
+				<span className="d-none-narrow">{" Import as meeting"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
 				className="bi-plus-lg"
 				title="Add breakout"
+				aria-label="Add breakout"
 				disabled={readOnly}
 				active={state.action === "add"}
 				onClick={onAdd}
 			>
-				{" Add"}
+				<span className="d-none-narrow">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
@@ -50,7 +43,7 @@ export function ImatBreakoutsDetails() {
 				disabled={state.breakouts.length === 0 || readOnly}
 				onClick={onDelete}
 			>
-				{" Delete"}
+				<span className="d-none-narrow">{" Delete"}</span>
 			</Button>
 		</Col>
 	);

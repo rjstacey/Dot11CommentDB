@@ -1,8 +1,5 @@
 import { Container, Row, Col, Button } from "react-bootstrap";
-import {
-	selectUserWebexMeetingsAccess,
-	AccessLevel,
-} from "@/store/webexMeetings";
+import { selectUserWebexMeetingsAccess, AccessLevel } from "@/store/webexMeetings";
 
 import { WebexMeetingEditForm } from "./WebexMeetingEditForm";
 import { useWebexMeetingsEdit } from "@/hooks/webexMeetingsEdit";
@@ -12,15 +9,13 @@ export function WebexMeetingDetails() {
 	const access = useAppSelector(selectUserWebexMeetingsAccess);
 	const readOnly = access <= AccessLevel.ro;
 
-	const { state, onChange, hasChanges, submit, cancel, onAdd, onDelete } =
-		useWebexMeetingsEdit(readOnly);
+	const { state, onChange, hasChanges, submit, cancel, onAdd, onDelete } = useWebexMeetingsEdit(readOnly);
 
 	let content: React.ReactNode;
 	let title = "Webex meeting";
 	if (state.action === "add" || state.action === "update") {
 		if (state.action === "add") title = "Add Webex meeting";
-		else if (state.action === "update" && hasChanges())
-			title = "Update Webex meeting";
+		else if (state.action === "update" && hasChanges()) title = "Update Webex meeting";
 		content = (
 			<WebexMeetingEditForm
 				action={state.action}
@@ -37,27 +32,26 @@ export function WebexMeetingDetails() {
 	}
 
 	const actionButtons = (
-		<Col
-			xs="auto"
-			className="d-flex justify-content-end align-items-center gap-2"
-		>
+		<Col xs="auto" className="d-flex justify-content-end align-items-center gap-2">
 			<Button
 				variant="outline-primary"
 				className="bi-plus-lg"
 				title="Add Webex meeting"
+				aria-label="Add Webex meeting"
 				//disabled={loading || readOnly}
 				onClick={onAdd}
 			>
-				{" Add"}
+				<span className="d-none-narrow">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
 				className="bi-trash"
-				title="Delete webex meeting"
+				title="Delete Webex meeting"
+				aria-label="Delete Webex meeting"
 				//disabled={loading || webexMeetings.length === 0 || readOnly}
 				onClick={onDelete}
 			>
-				{" Delete"}
+				<span className="d-none-narrow">{" Delete"}</span>
 			</Button>
 		</Col>
 	);

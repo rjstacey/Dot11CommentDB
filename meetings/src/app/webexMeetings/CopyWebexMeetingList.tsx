@@ -7,21 +7,16 @@ import {
 	displayMeetingNumber,
 	selectWebexMeetingsState,
 	selectSyncedWebexMeetingEntities,
-	SyncedWebexMeeting,
+	SyncedWebexMeeting
 } from "@/store/webexMeetings";
 
 function displayDateTime(entity: SyncedWebexMeeting) {
 	const start = DateTime.fromISO(entity.start, { zone: entity.timezone });
 	const end = DateTime.fromISO(entity.end, { zone: entity.timezone });
-	return (
-		start.toFormat("EEE, d LLL yyyy HH:mm") + "-" + end.toFormat("HH:mm")
-	);
+	return start.toFormat("EEE, d LLL yyyy HH:mm") + "-" + end.toFormat("HH:mm");
 }
 
-function copyWebexMeetingList(
-	selected: EntityId[],
-	webexMeetingEntities: Record<EntityId, SyncedWebexMeeting>
-) {
+function copyWebexMeetingList(selected: EntityId[], webexMeetingEntities: Record<EntityId, SyncedWebexMeeting>) {
 	const td = (d: string) => `<td>${d}</td>`;
 	const th = (d: string) => `<th>${d}</th>`;
 	const header = `
@@ -35,11 +30,7 @@ function copyWebexMeetingList(
 		<tr>
 			${td(displayDateTime(w))}
 			${td(w.title)}
-			${td(
-				`${w.accountName}: <a href="${
-					w.webLink
-				}">${displayMeetingNumber(w.meetingNumber)}</a>`
-			)}
+			${td(`${w.accountName}: <a href="${w.webLink}">${displayMeetingNumber(w.meetingNumber)}</a>`)}
 			${td(w.hostKey)}
 		</tr>`;
 	const table = `
@@ -65,9 +56,10 @@ function CopyWebexMeetingListButton() {
 
 	return (
 		<Button
-			variant="outline-primary"
+			variant="outline-secondary"
 			className="bi-copy"
 			title="Copy meeting list"
+			aria-label="Copy meeting list"
 			onClick={() => copyWebexMeetingList(selected, entities)}
 			disabled={selected.length === 0}
 		/>

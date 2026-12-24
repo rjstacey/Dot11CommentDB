@@ -1,22 +1,16 @@
 import { Row, Col } from "react-bootstrap";
-import {
-	AppTable,
-	SplitPanel,
-	Panel,
-	ShowFilters,
-	GlobalFilter,
-} from "@802tools/common";
+import { AppTable, Panels, Panel, ShowFilters, GlobalFilter } from "@802tools/common";
 
-import {
-	sessionAttendeesSelectors,
-	sessionAttendeesActions,
-	fields,
-} from "@/store/imatAttendanceSummary";
+import { useSessionAttendanceLayout } from "@/hooks/sessionAttendanceLayout";
+
+import { sessionAttendeesSelectors, sessionAttendeesActions, fields } from "@/store/imatAttendanceSummary";
 
 import { MemberAttendanceDetail } from "./detail";
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
 
 export function SessionAttendanceTable() {
+	const { panels, widths, setWidths } = useSessionAttendanceLayout();
+
 	return (
 		<>
 			<Row className="align-items-center w-100">
@@ -28,17 +22,11 @@ export function SessionAttendanceTable() {
 					/>
 				</Col>
 				<Col xs={3} sm={2}>
-					<GlobalFilter
-						selectors={sessionAttendeesSelectors}
-						actions={sessionAttendeesActions}
-					/>
+					<GlobalFilter selectors={sessionAttendeesSelectors} actions={sessionAttendeesActions} />
 				</Col>
 			</Row>
-			<SplitPanel
-				selectors={sessionAttendeesSelectors}
-				actions={sessionAttendeesActions}
-			>
-				<Panel>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						columns={tableColumns}
 						estimatedRowHeight={50}
@@ -47,10 +35,10 @@ export function SessionAttendanceTable() {
 						actions={sessionAttendeesActions}
 					/>
 				</Panel>
-				<Panel className="details-panel">
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 					<MemberAttendanceDetail />
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</>
 	);
 }

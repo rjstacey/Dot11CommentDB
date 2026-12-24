@@ -13,35 +13,37 @@ export function ReportsActions() {
 	const { loading } = useAppSelector(selectMeetingAttendanceState);
 
 	return (
-		<Row className="w-100 m-3">
-			<Col xs="auto">
+		<div className="d-flex flex-wrap align-content-center gap-2 w-100 p-2">
+			<div className="d-flex align-items-center gap-2">
 				<SessionSelectorNav />
-			</Col>
-
-			<Col className="d-flex justify-content-end align-items-center gap-2">
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Spinner hidden={!loading} />
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-copy"
 					title="Copy chart to clipboard"
+					aria-label="Copy chart to clipboard"
 					onClick={() => copyChartToClipboard()}
 					disabled={!chart}
 				/>
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-cloud-download"
 					name="export"
 					title="Export chart"
+					aria-label="Export chart"
 					//disabled={!showChart}
 					onClick={downloadChart}
 				/>
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }

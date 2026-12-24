@@ -1,5 +1,6 @@
-import { Row, Col, Button } from "react-bootstrap";
-import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
+import { Button } from "react-bootstrap";
+import { TableColumnSelector, ShowDetailButton } from "@802tools/common";
+import { useMembersLayout } from "@/hooks/membersLayout";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectMembersState, Member, MembersDictionary } from "@/store/members";
@@ -8,12 +9,7 @@ import { MembersUpload } from "./MembersUpload";
 import { MembersSummary } from "./MembersSummary";
 import { MembersRoster } from "./MembersRoster";
 import { MembersExport } from "./MembersExport";
-import {
-	membersSelectors,
-	membersActions,
-	tableColumns,
-	quickSelect,
-} from "../tableColumns";
+import { membersSelectors, membersActions, tableColumns, quickSelect } from "../tableColumns";
 
 import { refresh } from "../loader";
 
@@ -61,49 +57,40 @@ function setClipboard(selected: number[], members: MembersDictionary) {
 
 export function MembersActions() {
 	const { selected, entities: members } = useAppSelector(selectMembersState);
+	const { isNarrow, showDetail, toggleShowDetail } = useMembersLayout();
 
 	return (
-		<Row className="w-100 m-3">
-			<MembersSummary xs="auto" />
-			<Col className="d-flex align-items-center justify-content-end">
-				<Row>
-					<Col xs="auto" className="d-flex justify-content-end gap-2">
-						<TableColumnSelector
-							columns={tableColumns}
-							selectors={membersSelectors}
-							actions={membersActions}
-							quickSelect={quickSelect}
-						/>
-						<SplitPanelButton
-							selectors={membersSelectors}
-							actions={membersActions}
-						/>
-					</Col>
-					<Col
-						xs="auto"
-						className="d-flex justify-content-end align-items-center gap-2"
-					>
-						<MembersRoster />
-						<MembersExport />
-						<MembersUpload />
-						<Button
-							className="bi-copy"
-							variant="outline-primary"
-							name="copy"
-							title="Copy selected members to clipboard"
-							disabled={selected.length === 0}
-							onClick={() => setClipboard(selected, members)}
-						/>
-						<Button
-							className="bi-arrow-repeat"
-							variant="outline-primary"
-							name="refresh"
-							title="Refresh"
-							onClick={refresh}
-						/>
-					</Col>
-				</Row>
-			</Col>
-		</Row>
+		<div className="d-flex w-100 align-items-center gap-2 p-2">
+			<MembersSummary />
+			<div className="d-flex align-items-center gap-2 ms-auto">
+				<TableColumnSelector
+					columns={tableColumns}
+					selectors={membersSelectors}
+					actions={membersActions}
+					quickSelect={quickSelect}
+				/>
+				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
+				<MembersRoster />
+				<MembersExport />
+				<MembersUpload />
+				<Button
+					className="bi-copy"
+					variant="outline-primary"
+					name="copy"
+					title="Copy selected members to clipboard"
+					disabled={selected.length === 0}
+					onClick={() => setClipboard(selected, members)}
+				/>
+				<Button
+					className="bi-arrow-repeat"
+					variant="outline-primary"
+					name="refresh"
+					title="Refresh"
+					onClick={refresh}
+				/>
+			</div>
+		</div>
 	);
 }

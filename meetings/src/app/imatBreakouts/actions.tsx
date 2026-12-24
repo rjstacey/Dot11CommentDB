@@ -1,11 +1,9 @@
 import { useNavigate, useParams } from "react-router";
 import { Row, Col, Button } from "react-bootstrap";
-import { TableColumnSelector, SplitPanelButton } from "@802tools/common";
+import { ShowDetailButton, TableColumnSelector } from "@802tools/common";
 
-import {
-	imatBreakoutsSelectors,
-	imatBreakoutsActions,
-} from "@/store/imatBreakouts";
+import { imatBreakoutsSelectors, imatBreakoutsActions } from "@/store/imatBreakouts";
+import { usePanelsLayout } from "@/hooks/usePanelsLayout";
 
 import ImatMeetingSelector from "@/components/ImatMeetingSelector";
 
@@ -14,6 +12,10 @@ import { refresh } from "./route";
 
 function ImatBreakoutsActions() {
 	const navigate = useNavigate();
+	const { isNarrow, showDetail, toggleShowDetail } = usePanelsLayout({
+		selectUiProperties: imatBreakoutsSelectors.selectUiProperties,
+		setUiProperties: imatBreakoutsActions.setUiProperties
+	});
 
 	const imatBreakoutMeetingId = Number(useParams().meetingNumber);
 	const setImatBreakoutMeetingId = (imatMeetingId: number | null) => {
@@ -21,40 +23,32 @@ function ImatBreakoutsActions() {
 	};
 
 	return (
-		<Row className="w-100 justify-content-between m-3">
-			<Col xs="auto">
-				<ImatMeetingSelector
-					value={imatBreakoutMeetingId}
-					onChange={setImatBreakoutMeetingId}
-				/>
-			</Col>
+		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+			<div className="d-flex align-items-center gap-2">
+				<ImatMeetingSelector value={imatBreakoutMeetingId} onChange={setImatBreakoutMeetingId} />
+			</div>
 
 			{imatBreakoutMeetingId ? (
-				<Col
-					xs="auto"
-					className="d-flex justify-content-end align-items-center gap-2"
-				>
+				<div className="d-flex align-items-center gap-2 ms-auto">
 					<TableColumnSelector
 						columns={tableColumns}
 						selectors={imatBreakoutsSelectors}
 						actions={imatBreakoutsActions}
 					/>
-					<SplitPanelButton selectors={imatBreakoutsSelectors} actions={imatBreakoutsActions} />
-				</Col>
+					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
+				</div>
 			) : null}
 
-			<Col
-				xs="auto"
-				className="d-flex justify-content-end align-items-center gap-2"
-			>
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }
 

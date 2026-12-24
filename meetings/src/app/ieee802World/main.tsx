@@ -10,7 +10,7 @@ import {
 	TableConfig,
 	TablesConfig,
 	HeaderCellRendererProps,
-	RowGetterProps,
+	RowGetterProps
 } from "@802tools/common";
 
 import { useAppDispatch } from "@/store/hooks";
@@ -19,7 +19,7 @@ import {
 	fields,
 	getField,
 	ieee802WorldSelectors,
-	ieee802WorldActions,
+	ieee802WorldActions
 } from "@/store/ieee802World";
 import { refresh } from "./loader";
 
@@ -46,13 +46,7 @@ const tableColumns: ColumnProperties[] = [
 		flexGrow: 0,
 		flexShrink: 0,
 		headerRenderer: (p) => <SelectHeaderCell {...p} />,
-		cellRenderer: (p) => (
-			<SelectCell
-				selectors={ieee802WorldSelectors}
-				actions={ieee802WorldActions}
-				{...p}
-			/>
-		),
+		cellRenderer: (p) => <SelectCell selectors={ieee802WorldSelectors} actions={ieee802WorldActions} {...p} />
 	},
 	{ key: "day", ...fields.day, width: 60, flexGrow: 1, flexShrink: 0 },
 	{
@@ -61,7 +55,7 @@ const tableColumns: ColumnProperties[] = [
 		width: 100,
 		flexGrow: 1,
 		flexShrink: 0,
-		headerRenderer: renderDateHeader,
+		headerRenderer: renderDateHeader
 	},
 	{
 		key: "timeRange",
@@ -69,14 +63,14 @@ const tableColumns: ColumnProperties[] = [
 		width: 70,
 		flexGrow: 1,
 		flexShrink: 0,
-		headerRenderer: renderTimeRangeHeader,
+		headerRenderer: renderTimeRangeHeader
 	},
 	{
 		key: "startTime",
 		...fields.startTime,
 		width: 100,
 		flexGrow: 1,
-		flexShrink: 1,
+		flexShrink: 1
 	},
 	{
 		key: "endTime",
@@ -84,35 +78,35 @@ const tableColumns: ColumnProperties[] = [
 		width: 100,
 		flexGrow: 1,
 		flexShrink: 1,
-		dropdownWidth: 300,
+		dropdownWidth: 300
 	},
 	{
 		key: "groupName",
 		...fields.groupName,
 		width: 100,
 		flexGrow: 1,
-		flexShrink: 1,
+		flexShrink: 1
 	},
 	{
 		key: "meeting",
 		...fields.meeting,
 		width: 400,
 		flexGrow: 1,
-		flexShrink: 1,
+		flexShrink: 1
 	},
 	{
 		key: "mtgRoom",
 		...fields.mtgRoom,
 		width: 200,
 		flexGrow: 1,
-		flexShrink: 1,
+		flexShrink: 1
 	},
 	{
 		key: "mtgLocation",
 		...fields.mtgLocation,
 		width: 300,
 		flexGrow: 1,
-		flexShrink: 1,
+		flexShrink: 1
 	},
 	{
 		key: "meetingId",
@@ -120,21 +114,12 @@ const tableColumns: ColumnProperties[] = [
 		width: 200,
 		flexGrow: 1,
 		flexShrink: 1,
-		cellRenderer: ({ rowData }) => (
-			<MeetingSummary meetingId={rowData.meetingId} />
-		),
-	},
+		cellRenderer: ({ rowData }) => <MeetingSummary meetingId={rowData.meetingId} />
+	}
 ];
 
 const defaultTablesColumns = {
-	default: [
-		"__ctrl__",
-		"dayDate",
-		"timeRange",
-		"groupName",
-		"meeting",
-		"mtgRoom",
-	],
+	default: ["__ctrl__", "dayDate", "timeRange", "groupName", "meeting", "mtgRoom"]
 };
 
 const defaultTablesConfig: TablesConfig = {};
@@ -142,14 +127,14 @@ let tableView: keyof typeof defaultTablesColumns;
 for (tableView in defaultTablesColumns) {
 	const tableConfig: TableConfig = {
 		fixed: false,
-		columns: {},
+		columns: {}
 	};
 	for (const column of tableColumns) {
 		const key = column.key;
 		tableConfig.columns[key] = {
 			unselectable: key.startsWith("__"),
 			shown: defaultTablesColumns[tableView].includes(key),
-			width: column.width || 200,
+			width: column.width || 200
 		};
 	}
 	defaultTablesConfig[tableView] = tableConfig;
@@ -163,14 +148,13 @@ function schedRowGetter({ rowIndex, ids, entities }: RowGetterProps) {
 	b = {
 		...b,
 		dayDate: getField(b, "dayDate"),
-		timeRange: getField(b, "timeRange"),
+		timeRange: getField(b, "timeRange")
 	};
 	if (rowIndex > 0) {
 		const b_prev = entities[ids[rowIndex - 1]];
 		if (b.dayDate === getField(b_prev, "dayDate")) {
 			b = { ...b, dayDate: "" };
-			if (b.timeRange === getField(b_prev, "timeRange"))
-				b = { ...b, timeRange: "" };
+			if (b.timeRange === getField(b_prev, "timeRange")) b = { ...b, timeRange: "" };
 		}
 	}
 	return b;
@@ -186,26 +170,33 @@ export function Ieee802WorldMain() {
 
 	return (
 		<>
-			<div className="top-row justify-right gap-2">
-				<TableColumnSelector
-					selectors={ieee802WorldSelectors}
-					actions={ieee802WorldActions}
-					columns={tableColumns}
-				/>
-				<Button
-					variant="light"
-					name="import"
-					title="Import selected"
-					onClick={importSelected}
-				>
-					{"Import selected"}
-				</Button>
-				<Button
-					variant="outline-primary"
-					className="bi-arrow-repeat"
-					title="Refresh"
-					onClick={refresh}
-				/>
+			<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+				<div className="d-flex align-items-center gap-2 ms-auto">
+					<TableColumnSelector
+						selectors={ieee802WorldSelectors}
+						actions={ieee802WorldActions}
+						columns={tableColumns}
+					/>
+				</div>
+				<div className="d-flex align-items-center gap-2 ms-auto">
+					<Button
+						variant="outline-secondary"
+						name="import"
+						title="Import selected"
+						aria-label="Import selected"
+						onClick={importSelected}
+					>
+						<i className="bi bi-upload" />
+						<span className="d-none-narrow">{" Import selected"}</span>
+					</Button>
+					<Button
+						variant="outline-secondary"
+						className="bi-arrow-repeat"
+						title="Refresh"
+						aria-label="Refresh"
+						onClick={refresh}
+					/>
+				</div>
 			</div>
 
 			<div className="table-container centered-rows">

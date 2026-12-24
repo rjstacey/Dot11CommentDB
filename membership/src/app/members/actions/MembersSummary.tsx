@@ -1,13 +1,13 @@
-import { Col, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 
 import { useAppSelector } from "@/store/hooks";
 import { selectMembersSummary } from "@/store/members";
 
-export function MembersSummary(props: React.ComponentProps<typeof Col>) {
+export function MembersSummary(props: React.ComponentProps<"div">) {
 	const summary = useAppSelector(selectMembersSummary);
 
 	return (
-		<Col {...props}>
+		<div {...props}>
 			<Table bordered responsive className="mb-0">
 				<thead>
 					<tr>
@@ -26,6 +26,6 @@ export function MembersSummary(props: React.ComponentProps<typeof Col>) {
 					</tr>
 				</tbody>
 			</Table>
-		</Col>
+		</div>
 	);
 }

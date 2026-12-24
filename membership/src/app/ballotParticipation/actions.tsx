@@ -1,5 +1,5 @@
 import { Row, Col, Button } from "react-bootstrap";
-import { displayDateRange, SplitPanelButton, TableColumnSelector } from "@802tools/common";
+import { displayDateRange, ShowDetailButton, TableColumnSelector } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
 import {
@@ -7,18 +7,17 @@ import {
 	ballotParticipationSelectors,
 	ballotParticipationActions,
 	selectSyncedBallotSeriesEntities,
-	selectBallotSeriesIds,
+	selectBallotSeriesIds
 } from "@/store/ballotParticipation";
 
 import { BulkStatusUpdate } from "../sessionParticipation/BulkStatusUpdate";
 import { useTableColumns } from "./tableColumns";
 import { refresh } from "./loader";
+import { useBallotParticipationLayout } from "@/hooks/ballotParticipationLayout";
 
 function BallotSeriesSummary() {
 	const ballotSeriesIds = useAppSelector(selectBallotSeriesIds);
-	const ballotSeriesEntities = useAppSelector(
-		selectSyncedBallotSeriesEntities
-	);
+	const ballotSeriesEntities = useAppSelector(selectSyncedBallotSeriesEntities);
 	const ballotEntities = useAppSelector(selectBallotEntities);
 
 	return ballotSeriesIds.map((id) => {
@@ -30,13 +29,11 @@ function BallotSeriesSummary() {
 				key={id}
 				className="d-flex flex-column"
 				style={{
-					maxWidth: 300,
+					maxWidth: 300
 				}}
 			>
 				<div>{project}</div>
-				<div className="text-nowrap">
-					{displayDateRange(ballotSeries.start, ballotSeries.end)}
-				</div>
+				<div className="text-nowrap">{displayDateRange(ballotSeries.start, ballotSeries.end)}</div>
 				<div className="text-truncate">{ballotNamesStr}</div>
 			</Col>
 		);
@@ -45,6 +42,7 @@ function BallotSeriesSummary() {
 
 export function BallotParticipationActions() {
 	const [tableColumns] = useTableColumns();
+	const { isNarrow, showDetail, toggleShowDetail } = useBallotParticipationLayout();
 	return (
 		<Row className="w-100 align-items-center gap-2">
 			<BallotSeriesSummary />
@@ -54,10 +52,7 @@ export function BallotParticipationActions() {
 					selectors={ballotParticipationSelectors}
 					actions={ballotParticipationActions}
 				/>
-				<SplitPanelButton
-					selectors={ballotParticipationSelectors}
-					actions={ballotParticipationActions}
-				/>
+				<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 			</Col>
 			<Col className="d-flex align-items-center justify-content-end gap-2">
 				<BulkStatusUpdate isSession={false} />

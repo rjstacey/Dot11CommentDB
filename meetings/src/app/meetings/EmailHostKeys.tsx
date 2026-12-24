@@ -1,13 +1,5 @@
 import { useCallback, useState } from "react";
-import {
-	Form,
-	Tab,
-	Tabs,
-	DropdownButton,
-	Row,
-	Col,
-	Container,
-} from "react-bootstrap";
+import { Form, Tab, Tabs, DropdownButton, Row, Col, Container } from "react-bootstrap";
 
 import { useEmailHostKey } from "@/hooks/emailHostKeys";
 import { SubmitCancelRow } from "@/components/SubmitCancelRow";
@@ -19,15 +11,11 @@ function useSelectIds() {
 	const [ids, setIds] = useState<string[]>([]);
 
 	const addId = useCallback(
-		(value: string) =>
-			setIds((ids) => (ids.includes(value) ? ids : [...ids, value])),
-		[setIds],
+		(value: string) => setIds((ids) => (ids.includes(value) ? ids : [...ids, value])),
+		[setIds]
 	);
 
-	const removeId = useCallback(
-		(value: string) => setIds((ids) => ids.filter((id) => id !== value)),
-		[setIds],
-	);
+	const removeId = useCallback((value: string) => setIds((ids) => ids.filter((id) => id !== value)), [setIds]);
 
 	const hasId = useCallback((value: string) => ids.includes(value), [ids]);
 
@@ -35,10 +23,8 @@ function useSelectIds() {
 }
 
 function EmailHostKeysForm({ close }: { close: () => void }) {
-	const [selectedGroupIds, addGroupId, removeGroupId, hasGroupId] =
-		useSelectIds();
-	const { groupIds, getGroupEmailBody, getGroupLabel, sendGroupEmails } =
-		useEmailHostKey();
+	const [selectedGroupIds, addGroupId, removeGroupId, hasGroupId] = useSelectIds();
+	const { groupIds, getGroupEmailBody, getGroupLabel, sendGroupEmails } = useEmailHostKey();
 	const [busy, setBusy] = useState(false);
 
 	function onChangeGroupId(e: React.ChangeEvent<HTMLInputElement>) {
@@ -76,35 +62,24 @@ function EmailHostKeysForm({ close }: { close: () => void }) {
 		>
 			<Row className="mb-3">
 				<Col>
-					<h3 className="title">
-						Select subgroups to receive host keys
-					</h3>
+					<h3 className="title">Select subgroups to receive host keys</h3>
 				</Col>
 			</Row>
 			<Tabs defaultActiveKey={groupIds[0]}>
 				{groupIds.map((groupId) => {
 					return (
-						<Tab
-							key={groupId}
-							eventKey={groupId}
-							title={tabTitle(groupId)}
-						>
+						<Tab key={groupId} eventKey={groupId} title={tabTitle(groupId)}>
 							<Container
 								className="mt-3 mb-3"
 								dangerouslySetInnerHTML={{
-									__html: getGroupEmailBody(groupId),
+									__html: getGroupEmailBody(groupId)
 								}}
 							/>
 						</Tab>
 					);
 				})}
 			</Tabs>
-			<SubmitCancelRow
-				submitLabel="Send"
-				cancel={close}
-				disabled={selectedGroupIds.length === 0}
-				busy={busy}
-			/>
+			<SubmitCancelRow submitLabel="Send" cancel={close} disabled={selectedGroupIds.length === 0} busy={busy} />
 		</Form>
 	);
 }
@@ -114,8 +89,9 @@ export function EmailHostKeys({ disabled }: { disabled?: boolean }) {
 
 	return (
 		<DropdownButton
-			variant="light"
+			variant="outline-secondary"
 			title="Email host keys"
+			aria-label="Email host keys"
 			show={show}
 			onToggle={() => setShow(!show)}
 			disabled={disabled}

@@ -12,35 +12,28 @@ export function ImatAttendanceActions() {
 	const params = useParams();
 	const meetingNumber = Number(params.meetingNumber);
 	const breakoutNumber = Number(params.breakoutNumber);
-	const { loading: loadingMeetings } = useAppSelector(
-		selectImatMeetingsState,
-	);
+	const { loading: loadingMeetings } = useAppSelector(selectImatMeetingsState);
 	const { loading: loadingBreakouts } = useAppSelector(selectBreakoutsState);
 
 	return (
-		<Row className="top-row">
-			<Col>
+		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+			<div className="d-flex align-items-center gap-2">
 				<ImatMeetingInfo imatMeetingId={meetingNumber} />
-			</Col>
-			<Col>
-				<ImatBreakoutInfo
-					imatMeetingId={meetingNumber}
-					breakoutId={breakoutNumber}
-				/>
-			</Col>
-			<Col className="d-flex justify-content-end gap-2">
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
+				<ImatBreakoutInfo imatMeetingId={meetingNumber} breakoutId={breakoutNumber} />
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Spinner hidden={!loadingMeetings && !loadingBreakouts} />
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={() => refresh(meetingNumber, breakoutNumber)}
 				/>
-				<Link
-					to={`../imatBreakouts/${meetingNumber}`}
-					className="btn btn-outline-primary bi-x"
-				/>
-			</Col>
-		</Row>
+				<Link to={`../imatBreakouts/${meetingNumber}`} className="btn btn-outline-primary bi-x" />
+			</div>
+		</div>
 	);
 }

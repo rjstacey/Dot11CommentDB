@@ -13,17 +13,8 @@ export function SessionsDetails() {
 	const access = useAppSelector(selectUserSessionsAccess);
 	const readOnly = access <= AccessLevel.ro;
 
-	const {
-		state,
-		submit,
-		cancel,
-		onChange,
-		hasChanges,
-		onAdd,
-		onDelete,
-		disableAdd,
-		disableDelete,
-	} = useSessionsEdit(readOnly);
+	const { state, submit, cancel, onChange, hasChanges, onAdd, onDelete, disableAdd, disableDelete } =
+		useSessionsEdit(readOnly);
 
 	let actions: React.ReactNode = null;
 	if (!readOnly) {
@@ -36,7 +27,7 @@ export function SessionsDetails() {
 					disabled={disableAdd}
 					onClick={onAdd}
 				>
-					{" Add"}
+					<span className="d-none-narrow">{" Add"}</span>
 				</Button>
 				<Button
 					variant="outline-primary"
@@ -45,7 +36,7 @@ export function SessionsDetails() {
 					disabled={disableDelete}
 					onClick={onDelete}
 				>
-					{" Delete"}
+					<span className="d-none-narrow">{" Delete"}</span>
 				</Button>
 			</>
 		);
@@ -53,14 +44,7 @@ export function SessionsDetails() {
 
 	let content: React.ReactNode;
 	if (state.action === "add") {
-		content = (
-			<SessionAddForm
-				submit={submit}
-				cancel={cancel}
-				edited={state.edited}
-				onChange={onChange}
-			/>
-		);
+		content = <SessionAddForm submit={submit} cancel={cancel} edited={state.edited} onChange={onChange} />;
 	} else if (state.action === "update") {
 		content = (
 			<SessionEditForm

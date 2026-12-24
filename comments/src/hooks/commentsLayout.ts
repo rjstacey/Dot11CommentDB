@@ -6,7 +6,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import type { RootState, AppThunk } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectCommentEntities, selectCommentsState, setUiProperties } from "@/store/comments";
-import { useMediaNarrow } from "./useMediaNarrow";
+import { useMediaNarrow } from "@802tools/common";
 
 export const panelKeys = ["list", "detail", "pdf"] as const;
 export type PanelKey = (typeof panelKeys)[number];

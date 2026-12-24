@@ -2,15 +2,16 @@ import { Button, Row, Col } from "react-bootstrap";
 import {
 	AppTable,
 	ShowFilters,
-	SplitPanel,
+	Panels,
 	Panel,
 	GlobalFilter,
 	displayDateRange,
-	SplitPanelButton,
+	ShowDetailButton,
 	TableColumnSelector,
 } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
+import { useMembersLayout } from "@/hooks/membersLayout";
 import { fields, membersSelectors, membersActions } from "@/store/members";
 import { selectMostRecentAttendedSession } from "@/store/sessions";
 import { selectMostRecentBallotSeries } from "@/store/ballotParticipation";
@@ -83,6 +84,8 @@ function MostRecentSessionSummary() {
 }
 
 function NotificationMain() {
+	const { isNarrow, showDetail, toggleShowDetail, panels, widths, setWidths } = useMembersLayout();
+
 	return (
 		<>
 			<Row className="w-100 m-3">
@@ -95,10 +98,7 @@ function NotificationMain() {
 						actions={membersActions}
 						quickSelect={quickSelect}
 					/>
-					<SplitPanelButton
-						selectors={membersSelectors}
-						actions={membersActions}
-					/>
+					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
 				</Col>
 				<Col
 					xs="auto"
@@ -129,8 +129,8 @@ function NotificationMain() {
 				</Col>
 			</Row>
 
-			<SplitPanel selectors={membersSelectors} actions={membersActions}>
-				<Panel>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
@@ -139,10 +139,10 @@ function NotificationMain() {
 						actions={membersActions}
 					/>
 				</Panel>
-				<Panel className="details-panel" style={{ overflow: "hidden" }}>
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel" style={{ overflow: "hidden" }}>
 					<NotificationDetail />
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</>
 	);
 }

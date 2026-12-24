@@ -1,44 +1,33 @@
-import { Row, Col, Button } from "react-bootstrap";
-import { AppTable, SplitPanel, Panel, SplitPanelButton, TableColumnSelector } from "@802tools/common";
+import { Button } from "react-bootstrap";
+import { AppTable, Panels, Panel, ShowDetailButton, TableColumnSelector } from "@802tools/common";
 
-import {
-	affiliationMapSelectors,
-	affiliationMapActions,
-} from "@/store/affiliationMap";
+import { affiliationMapSelectors, affiliationMapActions } from "@/store/affiliationMap";
 import { refresh } from "../members/loader";
 
 import { AffiliationMapDetail } from "./detail";
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
+import { useAffiliationMapLayout } from "../../hooks/affiliationMapLayout";
 
 export function AffiliationMapMain() {
+	const { isNarrow, showDetail, toggleShowDetail, panels, widths, setWidths } = useAffiliationMapLayout();
+
 	return (
 		<>
-			<Row className="w-100 d-flex justify-content-end align-items-center m-3">
-				<Col xs="auto" className="d-flex justify-content-end gap-2">
+			<div className="d-flex w-100 align-items-center gap-2 p-2">
+				<div className="d-flex gap-2 ms-auto">
 					<TableColumnSelector
 						columns={tableColumns}
 						selectors={affiliationMapSelectors}
 						actions={affiliationMapActions}
 					/>
-					<SplitPanelButton
-						selectors={affiliationMapSelectors}
-						actions={affiliationMapActions}
-					/>
-				</Col>
-				<Col xs="auto" className="d-flex justify-content-end gap-2">
-					<Button
-						variant="outline-primary"
-						className="bi-arrow-repeat"
-						title="Refresh"
-						onClick={refresh}
-					/>
-				</Col>
-			</Row>
-			<SplitPanel
-				selectors={affiliationMapSelectors}
-				actions={affiliationMapActions}
-			>
-				<Panel>
+					<ShowDetailButton isNarrow={isNarrow} showDetail={showDetail} toggleShowDetail={toggleShowDetail} />
+				</div>
+				<div className="d-flex gap-2 ms-auto">
+					<Button variant="outline-primary" className="bi-arrow-repeat" title="Refresh" onClick={refresh} />
+				</div>
+			</div>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						defaultTablesConfig={defaultTablesConfig}
 						columns={tableColumns}
@@ -48,10 +37,10 @@ export function AffiliationMapMain() {
 						actions={affiliationMapActions}
 					/>
 				</Panel>
-				<Panel className="details-panel">
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 					<AffiliationMapDetail />
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</>
 	);
 }

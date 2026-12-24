@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from "react";
 import type { Action } from "@reduxjs/toolkit";
 import isEqual from "lodash.isequal";
+import { useMediaNarrow } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { useMediaNarrow } from "./useMediaNarrow";
 import { RootState } from "@/store";
 
 export const panelKeys = ["list", "detail"] as const;

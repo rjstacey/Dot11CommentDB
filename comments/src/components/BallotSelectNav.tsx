@@ -1,4 +1,4 @@
-import { FormCheck, Dropdown, ButtonGroup, ToggleButton } from "react-bootstrap";
+import { Dropdown, ButtonGroup, ToggleButton } from "react-bootstrap";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectIncludeInactiveGroups, setIncludeInactiveGroups, selectByGroup, setByGroup } from "@/store/ballots";
@@ -97,7 +97,7 @@ function BallotSelect({
 							name="byGroup"
 							value={radio.value.toString()}
 							checked={byGroup === radio.value}
-							onChange={(e) => dispatch(setByGroup(!byGroup))}
+							onChange={() => dispatch(setByGroup(!byGroup))}
 						>
 							{radio.name}
 						</ToggleButton>

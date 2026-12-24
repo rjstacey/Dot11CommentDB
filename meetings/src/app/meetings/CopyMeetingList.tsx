@@ -3,23 +3,13 @@ import { DateTime } from "luxon";
 import { Button } from "react-bootstrap";
 
 import { useAppSelector } from "@/store/hooks";
-import {
-	selectMeetingsState,
-	selectSyncedMeetingEntities,
-	SyncedMeeting,
-} from "@/store/meetings";
-import {
-	displayMeetingNumber,
-	selectSyncedWebexMeetingEntities,
-	SyncedWebexMeeting,
-} from "@/store/webexMeetings";
+import { selectMeetingsState, selectSyncedMeetingEntities, SyncedMeeting } from "@/store/meetings";
+import { displayMeetingNumber, selectSyncedWebexMeetingEntities, SyncedWebexMeeting } from "@/store/webexMeetings";
 
 function displayDateTime(entity: SyncedMeeting) {
 	const start = DateTime.fromISO(entity.start, { zone: entity.timezone });
 	const end = DateTime.fromISO(entity.end, { zone: entity.timezone });
-	return (
-		start.toFormat("EEE, d LLL yyyy HH:mm") + "-" + end.toFormat("HH:mm")
-	);
+	return start.toFormat("EEE, d LLL yyyy HH:mm") + "-" + end.toFormat("HH:mm");
 }
 
 function copyMeetingList(
@@ -38,9 +28,7 @@ function copyMeetingList(
 			${th("Host key")}
 		</tr>`;
 	const row = (m: SyncedMeeting) => {
-		const w = m.webexMeetingId
-			? webexMeetingEntities[m.webexMeetingId]
-			: undefined;
+		const w = m.webexMeetingId ? webexMeetingEntities[m.webexMeetingId] : undefined;
 		return `
                 <tr>
                     ${td(displayDateTime(m))}
@@ -48,9 +36,7 @@ function copyMeetingList(
                     ${td(m.roomName || "-")}
                     ${td(
 						w
-							? `${w.accountName}: <a href="${
-									w.webLink
-							  }">${displayMeetingNumber(w.meetingNumber)}</a>`
+							? `${w.accountName}: <a href="${w.webLink}">${displayMeetingNumber(w.meetingNumber)}</a>`
 							: "(None)"
 					)}
                     ${td(w ? w.hostKey : "(None)")}
@@ -83,9 +69,8 @@ function CopyMeetingListButton({ disabled }: { disabled?: boolean }) {
 			variant="outline-primary"
 			className="bi-copy"
 			title="Copy meeting list"
-			onClick={() =>
-				copyMeetingList(selected, meetingEntities, wmEntities)
-			}
+			aria-label="Copy meeting list"
+			onClick={() => copyMeetingList(selected, meetingEntities, wmEntities)}
 			disabled={disabled || selected.length === 0}
 		/>
 	);

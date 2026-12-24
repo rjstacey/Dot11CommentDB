@@ -1,35 +1,13 @@
-import {
-	createAction,
-	createSelector,
-	Action,
-	PayloadAction,
-	EntityId,
-} from "@reduxjs/toolkit";
+import { createAction, createSelector, Action, PayloadAction, EntityId } from "@reduxjs/toolkit";
 import { v4 as uuid } from "uuid";
 
-import {
-	fetcher,
-	createAppTableDataSlice,
-	getAppTableDataSelectors,
-} from "@802tools/common";
+import { fetcher, createAppTableDataSlice, getAppTableDataSelectors } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";
-import {
-	getGroupOfficers,
-	selectOfficerEntities,
-	selectOfficerIds,
-	Officer,
-} from "./officers";
+import { getGroupOfficers, selectOfficerEntities, selectOfficerIds, Officer } from "./officers";
 
-import {
-	GroupType,
-	Group,
-	GroupCreate,
-	GroupUpdate,
-	groupsSchema,
-	groupTypesOrdered,
-} from "@802tools/schemas/groups";
+import { GroupType, Group, GroupCreate, GroupUpdate, groupsSchema, groupTypesOrdered } from "@802tools/schemas/groups";
 import { AccessLevel } from "@802tools/schemas/access";
 export type { GroupType, Group, GroupCreate, GroupUpdate };
 export { AccessLevel };
@@ -42,7 +20,7 @@ export const GroupTypeLabels: Record<GroupType, string> = {
 	tg: "Task Group",
 	sc: "Standing Committee",
 	ah: "Ad-hoc Group",
-	ti: "Topic Interest Group",
+	ti: "Topic Interest Group"
 } as const;
 
 export function getSubgroupTypes(parentType: GroupType): GroupType[] {
@@ -62,13 +40,12 @@ export function getSubgroupTypes(parentType: GroupType): GroupType[] {
 }
 
 export const GroupTypeOptions = Object.entries(GroupTypeLabels).map(
-	([value, label]) =>
-		({ value, label }) as { value: GroupType; label: string },
+	([value, label]) => ({ value, label }) as { value: GroupType; label: string }
 );
 
 export const GroupStatusOptions = [
 	{ value: 0, label: "Inactive" },
-	{ value: 1, label: "Active" },
+	{ value: 1, label: "Active" }
 ];
 
 export type GroupWithOfficers = Group & {
@@ -82,15 +59,12 @@ export const fields = {
 	type: { label: "Type", dataRenderer: (v: GroupType) => GroupTypeLabels[v] },
 	status: {
 		label: "Status",
-		dataRenderer: (v: number) => (v ? "Active" : "Inactive"),
+		dataRenderer: (v: number) => (v ? "Active" : "Inactive")
 	},
-	symbol: { label: "Committee" },
+	symbol: { label: "Committee" }
 };
 
-function arrangeIdsHeirarchically(
-	ids: string[],
-	entities: Record<string, Group>,
-) {
+function arrangeIdsHeirarchically(ids: string[], entities: Record<string, Group>) {
 	interface Node {
 		id: string;
 		children: Node[];
@@ -100,12 +74,8 @@ function arrangeIdsHeirarchically(
 	function compare(id1: string, id2: string) {
 		const g1 = entities[id1]!;
 		const g2 = entities[id2]!;
-		const g1TypeIndex = g1.type
-			? groupTypesOrdered.indexOf(g1.type)
-			: groupTypesOrdered.length;
-		const g2TypeIndex = g2.type
-			? groupTypesOrdered.indexOf(g2.type)
-			: groupTypesOrdered.length;
+		const g1TypeIndex = g1.type ? groupTypesOrdered.indexOf(g1.type) : groupTypesOrdered.length;
+		const g2TypeIndex = g2.type ? groupTypesOrdered.indexOf(g2.type) : groupTypesOrdered.length;
 		let n = g1TypeIndex - g2TypeIndex;
 		if (n === 0) n = g1.name.localeCompare(g2.name);
 		return n;
@@ -120,8 +90,7 @@ function arrangeIdsHeirarchically(
 
 	function flattenTree(nodes: Node[]): string[] {
 		let ids: string[] = [];
-		for (const node of nodes)
-			ids = ids.concat(node.id, flattenTree(node.children));
+		for (const node of nodes) ids = ids.concat(node.id, flattenTree(node.children));
 		return ids;
 	}
 
@@ -142,7 +111,7 @@ const initialState: {
 	lastLoad: Record<string, string | null>;
 } = {
 	topLevelGroupId: null,
-	lastLoad: {},
+	lastLoad: {}
 };
 const dataSet = "groups";
 const selectId = (entity: Group) => entity.id;
@@ -154,24 +123,21 @@ const slice = createAppTableDataSlice({
 	reducers: {
 		setTopLevelGroupId(state, action: PayloadAction<string | null>) {
 			state.topLevelGroupId = action.payload;
-		},
+		}
 	},
 	extraReducers: (builder, dataAdapter) => {
 		builder.addMatcher(
 			(action: Action) => action.type === getSuccess2.toString(),
-			(
-				state,
-				action: PayloadAction<{ groupName: string; groups: Group[] }>,
-			) => {
+			(state, action: PayloadAction<{ groupName: string; groups: Group[] }>) => {
 				const { groupName, groups } = action.payload;
 				dataAdapter.setMany(state, groups); // add or replace
 				state.lastLoad[groupName] = new Date().toISOString();
 				state.loading = false;
 				state.valid = true;
 				state.ids = arrangeIdsHeirarchically(state.ids, state.entities);
-			},
+			}
 		);
-	},
+	}
 });
 
 export default slice;
@@ -192,53 +158,39 @@ const {
 	setFilter,
 	clearFilter,
 	setTopLevelGroupId,
+	setUiProperties
 } = slice.actions;
 
-const getSuccess2 = createAction<{ groupName: string; groups: Group[] }>(
-	dataSet + "/getSuccess2",
-);
+const getSuccess2 = createAction<{ groupName: string; groups: Group[] }>(dataSet + "/getSuccess2");
 
-export { setSelected, setFilter, clearFilter, setTopLevelGroupId };
+export { setSelected, setFilter, clearFilter, setTopLevelGroupId, setUiProperties };
 
 /* Selectors */
 export const selectGroupsState = (state: RootState) => state[dataSet];
-export const selectGroupEntities = (state: RootState) =>
-	selectGroupsState(state).entities;
-export const selectGroupIds = (state: RootState) =>
-	selectGroupsState(state).ids;
+export const selectGroupEntities = (state: RootState) => selectGroupsState(state).entities;
+export const selectGroupIds = (state: RootState) => selectGroupsState(state).ids;
 const selectGroupsAge = (state: RootState, groupName: string) => {
 	const lastLoad = selectGroupsState(state).lastLoad[groupName];
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectGroup = (state: RootState, id: string) =>
-	selectGroupEntities(state)[id];
+export const selectGroup = (state: RootState, id: string) => selectGroupEntities(state)[id];
 
-export const selectWorkingGroups = createSelector(
-	selectGroupIds,
-	selectGroupEntities,
-	(ids, entities) =>
-		ids
-			.map((id) => entities[id]!)
-			.filter((g) => ["r", "c", "wg"].includes(g.type!)),
+export const selectWorkingGroups = createSelector(selectGroupIds, selectGroupEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!).filter((g) => ["r", "c", "wg"].includes(g.type!))
 );
 
 /** Select top level group by name. Only for root ("r"), committee (c) and working group (wg). Root is selected with groupName = "". */
-export const selectTopLevelGroupByName = (
-	state: RootState,
-	groupName: string,
-) => {
+export const selectTopLevelGroupByName = (state: RootState, groupName: string) => {
 	const groups = selectWorkingGroups(state);
 	return groups.find((g) => g.name === groupName);
 };
-export const selectTopLevelGroupId = (state: RootState) =>
-	selectGroupsState(state).topLevelGroupId;
+export const selectTopLevelGroupId = (state: RootState) => selectGroupsState(state).topLevelGroupId;
 export const selectWorkingGroup = (state: RootState) => {
 	const { topLevelGroupId, entities } = selectGroupsState(state);
 	return (topLevelGroupId && entities[topLevelGroupId]) || undefined;
 };
-export const selectWorkingGroupName = (state: RootState) =>
-	selectWorkingGroup(state)?.name || "";
+export const selectWorkingGroupName = (state: RootState) => selectWorkingGroup(state)?.name || "";
 
 export const selectWorkingGroupIds = createSelector(
 	selectGroupIds,
@@ -248,9 +200,7 @@ export const selectWorkingGroupIds = createSelector(
 		if (topLevelGroupId) {
 			const parent = entities[topLevelGroupId];
 			if (parent && (parent.type === "r" || parent.type === "c")) {
-				ids = ids.filter((id) =>
-					["r", "c", "wg"].includes(entities[id]!.type!),
-				);
+				ids = ids.filter((id) => ["r", "c", "wg"].includes(entities[id]!.type!));
 			}
 			function isWorkingGroupDescendent(id: string) {
 				if (id === topLevelGroupId) return true;
@@ -268,13 +218,11 @@ export const selectWorkingGroupIds = createSelector(
 				return g.type === "c" || g.type === "wg";
 			});
 		}
-	},
+	}
 );
 
-export const selectGroups = createSelector(
-	selectWorkingGroupIds,
-	selectGroupEntities,
-	(ids, entities) => ids.map((id) => entities[id]!),
+export const selectGroups = createSelector(selectWorkingGroupIds, selectGroupEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!)
 );
 
 const selectGroupEntitiesWithOfficers = createSelector(
@@ -287,22 +235,20 @@ const selectGroupEntitiesWithOfficers = createSelector(
 		groupIds.forEach((groupId) => {
 			const group: GroupWithOfficers = {
 				...groupEntities[groupId]!,
-				officers: getGroupOfficers(
-					officerIds,
-					officerEntities,
-					groupId,
-				),
+				officers: getGroupOfficers(officerIds, officerEntities, groupId)
 			};
 			entities[groupId] = group;
 		});
 		return entities;
-	},
+	}
 );
 
 export const groupsSelectors = getAppTableDataSelectors(selectGroupsState, {
 	selectIds: selectWorkingGroupIds,
-	selectEntities: selectGroupEntitiesWithOfficers,
+	selectEntities: selectGroupEntitiesWithOfficers
 });
+
+export const { selectUiProperties } = groupsSelectors;
 
 export const selectUserGroupsAccess = (state: RootState) => {
 	const group = selectWorkingGroup(state);
@@ -352,10 +298,7 @@ export const addGroup =
 			.post(baseUrl, [group])
 			.then((response) => {
 				const groups = groupsSchema.parse(response);
-				if (groups.length !== 1)
-					throw new TypeError(
-						`Unexpected response to POST ${baseUrl}`,
-					);
+				if (groups.length !== 1) throw new TypeError(`Unexpected response to POST ${baseUrl}`);
 				const group: Group = groups[0];
 				dispatch(updateOne({ id: group.id, changes: group }));
 				return group;
@@ -376,17 +319,11 @@ export const updateGroups =
 			.patch(baseUrl, updates)
 			.then((response) => {
 				const groups = groupsSchema.parse(response);
-				dispatch(
-					updateMany(groups.map((e) => ({ id: e.id, changes: e }))),
-				);
+				dispatch(updateMany(groups.map((e) => ({ id: e.id, changes: e }))));
 			})
 			.catch((error) => {
 				dispatch(setError("PATCH " + baseUrl, error));
-				dispatch(
-					updateMany(
-						originals.map((e) => ({ id: e.id, changes: e })),
-					),
-				);
+				dispatch(updateMany(originals.map((e) => ({ id: e.id, changes: e }))));
 			});
 	};
 

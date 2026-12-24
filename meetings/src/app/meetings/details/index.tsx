@@ -12,16 +12,7 @@ export function MeetingsDetails() {
 	const access = useAppSelector(selectUserMeetingsAccess);
 	const readOnly = access <= AccessLevel.ro;
 
-	const {
-		state,
-		hasChanges,
-		onChange,
-		submit,
-		cancel,
-		onSync,
-		onAdd,
-		onDelete,
-	} = useMeetingsEdit(readOnly);
+	const { state, hasChanges, onChange, submit, cancel, onSync, onAdd, onDelete } = useMeetingsEdit(readOnly);
 
 	const [syncing, setSyncing] = useState(false);
 	async function clickSync() {
@@ -37,39 +28,25 @@ export function MeetingsDetails() {
 		setDeleting(false);
 	}
 
-	let title = getIsSessionMeeting(state.session)
-		? "Session meeting"
-		: "Telecon";
+	let title = getIsSessionMeeting(state.session) ? "Session meeting" : "Telecon";
 	if (state.action === "add-by-slot") {
 		title = "Add session meeting to selected slots";
 	} else if (state.action === "add-by-date") {
-		title = state.edited.isSessionMeeting
-			? "Add session meeting"
-			: "Add telecon";
+		title = state.edited.isSessionMeeting ? "Add session meeting" : "Add telecon";
 	} else if (state.action === "update") {
-		if (hasChanges())
-			title = state.edited.isSessionMeeting
-				? "Update session meeting"
-				: "Update telecon";
+		if (hasChanges()) title = state.edited.isSessionMeeting ? "Update session meeting" : "Update telecon";
 	}
 
 	const actionButtons = (
-		<Col
-			xs="auto"
-			className="d-flex justify-content-end align-items-center gap-2"
-		>
+		<Col xs="auto" className="d-flex justify-content-end align-items-center gap-2">
 			<Button
 				variant="outline-primary"
 				className="bi-cloud-upload"
 				title="Sync meeting"
-				disabled={
-					state.action !== "update" ||
-					state.meetings.length === 0 ||
-					readOnly
-				}
+				disabled={state.action !== "update" || state.meetings.length === 0 || readOnly}
 				onClick={clickSync}
 			>
-				{" Sync"}
+				<span className="d-none-narrow">{" Sync"}</span>
 				{syncing && <Spinner size="sm" className="ms-2" />}
 			</Button>
 			<Button
@@ -80,20 +57,16 @@ export function MeetingsDetails() {
 				active={state.action === "add-by-date"}
 				onClick={onAdd}
 			>
-				{" Add"}
+				<span className="d-none-narrow">{" Add"}</span>
 			</Button>
 			<Button
 				variant="outline-primary"
 				className="bi-trash"
 				title="Delete meeting"
-				disabled={
-					state.action !== "update" ||
-					state.meetings.length === 0 ||
-					readOnly
-				}
+				disabled={state.action !== "update" || state.meetings.length === 0 || readOnly}
 				onClick={clickDelete}
 			>
-				{" Delete"}
+				<span className="d-none-narrow">{" Delete"}</span>
 				{deleting && <Spinner size="sm" className="ms-2" />}
 			</Button>
 		</Col>

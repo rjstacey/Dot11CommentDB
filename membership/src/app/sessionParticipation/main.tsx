@@ -1,19 +1,13 @@
 import { Row, Col } from "react-bootstrap";
-import {
-	AppTable,
-	ShowFilters,
-	GlobalFilter,
-	SplitPanel,
-	Panel,
-} from "@802tools/common";
-
+import { AppTable, ShowFilters, GlobalFilter, Panels, Panel } from "@802tools/common";
+import { useSessionParticipationLayout } from "@/hooks/sessionParticipationLayout";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
 	fields,
 	sessionParticipationSelectors,
 	sessionParticipationActions,
 	selectSessionParticipationSelected,
-	setSessionParticipationSelected,
+	setSessionParticipationSelected
 } from "@/store/sessionParticipation";
 
 import { MembersDetail } from "../members/detail";
@@ -26,6 +20,7 @@ export function SessionParticipationTable() {
 
 	const columns = useTableColumns();
 	const defaultTablesConfig = useDefaultTablesConfig();
+	const { panels, widths, setWidths } = useSessionParticipationLayout();
 
 	return (
 		<>
@@ -38,18 +33,12 @@ export function SessionParticipationTable() {
 					/>
 				</Col>
 				<Col xs={3} sm={2}>
-					<GlobalFilter
-						selectors={sessionParticipationSelectors}
-						actions={sessionParticipationActions}
-					/>
+					<GlobalFilter selectors={sessionParticipationSelectors} actions={sessionParticipationActions} />
 				</Col>
 			</Row>
 
-			<SplitPanel
-				selectors={sessionParticipationSelectors}
-				actions={sessionParticipationActions}
-			>
-				<Panel>
+			<Panels widths={widths} setWidths={setWidths}>
+				<Panel key="list" isVisible={panels.includes("list")}>
 					<AppTable
 						columns={columns}
 						estimatedRowHeight={50}
@@ -58,15 +47,13 @@ export function SessionParticipationTable() {
 						defaultTablesConfig={defaultTablesConfig}
 					/>
 				</Panel>
-				<Panel className="details-panel">
+				<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 					<MembersDetail
 						selected={selected}
-						setSelected={(ids) =>
-							dispatch(setSessionParticipationSelected(ids))
-						}
+						setSelected={(ids) => dispatch(setSessionParticipationSelected(ids))}
 					/>
 				</Panel>
-			</SplitPanel>
+			</Panels>
 		</>
 	);
 }

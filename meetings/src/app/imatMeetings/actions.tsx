@@ -1,35 +1,31 @@
-import { Row, Col, Button } from "react-bootstrap";
-import { SplitPanelButton, TableColumnSelector } from "@802tools/common";
+import { Button } from "react-bootstrap";
+import { TableColumnSelector } from "@802tools/common";
 
-import {
-	imatMeetingsSelectors,
-	imatMeetingsActions,
-} from "@/store/imatMeetings";
+import { imatMeetingsSelectors, imatMeetingsActions } from "@/store/imatMeetings";
 
 import { tableColumns, quickSelect } from "./tableColumns";
 import { refresh } from "./route";
 
 export function ImatMeetingsActions() {
 	return (
-		<Row className="w-100 justify-content-end m-3">
-			<Col
-				xs="auto"
-				className="d-flex justify-content-end align-items-center gap-2"
-			>
+		<div className="d-flex flex-wrap align-items-center gap-2 w-100 p-2">
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<TableColumnSelector
 					columns={tableColumns}
 					quickSelect={quickSelect}
 					selectors={imatMeetingsSelectors}
 					actions={imatMeetingsActions}
 				/>
-				<SplitPanelButton selectors={imatMeetingsSelectors} actions={imatMeetingsActions} />
+			</div>
+			<div className="d-flex align-items-center gap-2 ms-auto">
 				<Button
-					variant="outline-primary"
+					variant="outline-secondary"
 					className="bi-arrow-repeat"
 					title="Refresh"
+					aria-label="Refresh"
 					onClick={refresh}
 				/>
-			</Col>
-		</Row>
+			</div>
+		</div>
 	);
 }

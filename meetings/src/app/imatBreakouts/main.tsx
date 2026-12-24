@@ -1,26 +1,13 @@
-import {
-	AppTable,
-	SplitPanel,
-	Panel,
-	displayDateRange,
-	RowGetterProps,
-} from "@802tools/common";
+import { AppTable, Panels, Panel, displayDateRange, RowGetterProps } from "@802tools/common";
 
-import {
-	getField,
-	imatBreakoutsSelectors,
-	imatBreakoutsActions,
-} from "@/store/imatBreakouts";
+import { getField, imatBreakoutsSelectors, imatBreakoutsActions } from "@/store/imatBreakouts";
 import type { ImatMeeting } from "@/store/imatMeetings";
+import { usePanelsLayout } from "@/hooks/usePanelsLayout";
 
 import { ImatBreakoutsDetails } from "./details";
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
 
-export function ImatMeetingInfo({
-	imatMeeting,
-}: {
-	imatMeeting?: ImatMeeting;
-}) {
+export function ImatMeetingInfo({ imatMeeting }: { imatMeeting?: ImatMeeting }) {
 	const content = imatMeeting ? (
 		<>
 			<span>{imatMeeting.name}</span>
@@ -28,11 +15,7 @@ export function ImatMeetingInfo({
 			<span>{imatMeeting.timezone}</span>
 		</>
 	) : null;
-	return (
-		<div style={{ display: "flex", flexDirection: "column" }}>
-			{content}
-		</div>
-	);
+	return <div style={{ display: "flex", flexDirection: "column" }}>{content}</div>;
 }
 
 /*
@@ -43,26 +26,27 @@ function breakoutsRowGetter({ rowIndex, ids, entities }: RowGetterProps) {
 	b = {
 		...b,
 		dayDate: getField(b, "dayDate"),
-		timeRange: getField(b, "timeRange"),
+		timeRange: getField(b, "timeRange")
 	};
 	if (rowIndex > 0) {
 		const b_prev = entities[ids[rowIndex - 1]];
 		if (b.dayDate === getField(b_prev, "dayDate")) {
 			b = { ...b, dayDate: "" };
-			if (b.timeRange === getField(b_prev, "timeRange"))
-				b = { ...b, timeRange: "" };
+			if (b.timeRange === getField(b_prev, "timeRange")) b = { ...b, timeRange: "" };
 		}
 	}
 	return b;
 }
 
 export function ImatBreakoutsMain() {
+	const { panels, widths, setWidths } = usePanelsLayout({
+		selectUiProperties: imatBreakoutsSelectors.selectUiProperties,
+		setUiProperties: imatBreakoutsActions.setUiProperties
+	});
+
 	return (
-		<SplitPanel
-			selectors={imatBreakoutsSelectors}
-			actions={imatBreakoutsActions}
-		>
-			<Panel>
+		<Panels widths={widths} setWidths={setWidths}>
+			<Panel key="list" isVisible={panels.includes("list")}>
 				<AppTable
 					columns={tableColumns}
 					estimatedRowHeight={48}
@@ -72,9 +56,9 @@ export function ImatBreakoutsMain() {
 					actions={imatBreakoutsActions}
 				/>
 			</Panel>
-			<Panel className="details-panel">
+			<Panel key="detail" isVisible={panels.includes("detail")} className="details-panel">
 				<ImatBreakoutsDetails />
 			</Panel>
-		</SplitPanel>
+		</Panels>
 	);
 }
