@@ -186,7 +186,7 @@ function CommentHistoryDisplay() {
 			{commentsHistory.length > 0 ? (
 				commentsHistory.map((props) => <ChangeEntry key={props.id} {...props} />)
 			) : (
-				<div className="details-panel-placeholder">{loading ? "Loading..." : "No history"}</div>
+				<div className="details-placeholder">{loading ? "Loading..." : "No history"}</div>
 			)}
 		</div>
 	);

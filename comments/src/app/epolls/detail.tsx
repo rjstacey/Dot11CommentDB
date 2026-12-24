@@ -11,7 +11,7 @@ import { BallotEditForm } from "../ballots/details/BallotEditForm";
 import React from "react";
 
 const Placeholder = (props: React.ComponentProps<"span">) => (
-	<div className="details-panel-placeholder">
+	<div className="details-placeholder">
 		<span {...props} />
 	</div>
 );
@@ -21,8 +21,7 @@ export function EpollsDetail() {
 	const access = useAppSelector(selectBallotsAccess);
 	const readOnly = access < AccessLevel.admin;
 
-	const { state, onChange, hasChanges, submit, cancel } =
-		useEpollsEdit(readOnly);
+	const { state, onChange, hasChanges, submit, cancel } = useEpollsEdit(readOnly);
 
 	let title = "";
 	let content: React.ReactElement;
@@ -30,14 +29,7 @@ export function EpollsDetail() {
 		content = <Placeholder>{state.message}</Placeholder>;
 	} else if (state.action === "add") {
 		title = "Add Ballot";
-		content = (
-			<BallotAddForm
-				edited={state.edited}
-				onChange={onChange}
-				submit={submit}
-				cancel={cancel}
-			/>
-		);
+		content = <BallotAddForm edited={state.edited} onChange={onChange} submit={submit} cancel={cancel} />;
 	} else {
 		if (hasChanges()) title = "Update Ballot";
 		else title = "Ballot";

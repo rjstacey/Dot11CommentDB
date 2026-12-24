@@ -12,7 +12,7 @@ import ResultsActions from "./ResultsActions";
 import CommentsActions from "./CommentsActions";
 
 const Placeholder = (props: React.ComponentProps<"span">) => (
-	<div className="details-panel-placeholder">
+	<div className="details-placeholder">
 		<span {...props} />
 	</div>
 );

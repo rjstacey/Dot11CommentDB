@@ -8,7 +8,7 @@ import ShowAccess from "@/components/ShowAccess";
 import { useVotersEdit } from "@/hooks/votersEdit";
 
 const Placeholder = (props: React.ComponentProps<"span">) => (
-	<div className="details-panel-placeholder">
+	<div className="details-placeholder">
 		<span {...props} />
 	</div>
 );

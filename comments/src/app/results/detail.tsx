@@ -8,7 +8,7 @@ import ShowAccess from "@/components/ShowAccess";
 import { ResultEditForm } from "./ResultEditForm";
 
 const Placeholder = (props: React.ComponentProps<"span">) => (
-	<div className="details-panel-placeholder">
+	<div className="details-placeholder">
 		<span {...props} />
 	</div>
 );
