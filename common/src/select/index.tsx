@@ -10,35 +10,16 @@ import debounce from "lodash.debounce";
 
 import "./select.css";
 
-const Content = (props: React.ComponentProps<"button">) => (
-	<button className="content" type="button" {...props} />
-);
-const Loading = (props: React.ComponentProps<"div">) => (
-	<div className="loading" {...props} />
-);
+const Content = (props: React.ComponentProps<"button">) => <button className="content" type="button" {...props} />;
+const Loading = (props: React.ComponentProps<"div">) => <div className="loading" {...props} />;
 const Clear = (props: React.ComponentProps<"button">) => (
-	<button
-		type="button"
-		className="clear"
-		aria-label="Clear selection"
-		{...props}
-	/>
+	<button type="button" className="clear" aria-label="Clear selection" {...props} />
 );
-const Separator = (props: React.ComponentProps<"div">) => (
-	<div className="separator" {...props} />
-);
-const Placeholder = (props: React.ComponentProps<"div">) => (
-	<div className="placeholder" {...props} />
-);
-const NoData = ({ label }: { label: string }) => (
-	<div className="no-data">{label}</div>
-);
+const Separator = (props: React.ComponentProps<"div">) => <div className="separator" {...props} />;
+const Placeholder = (props: React.ComponentProps<"div">) => <div className="placeholder" {...props} />;
+const NoData = ({ label }: { label: string }) => <div className="no-data">{label}</div>;
 
-function defaultContentRenderer({
-	props,
-	state,
-	methods,
-}: SelectRendererProps<ItemType>): React.ReactNode {
+function defaultContentRenderer({ props, state, methods }: SelectRendererProps<ItemType>): React.ReactNode {
 	const values = props.values;
 	if (props.multi) {
 		return values.map((item) =>
@@ -46,15 +27,15 @@ function defaultContentRenderer({
 				item,
 				props,
 				state,
-				methods,
-			}),
+				methods
+			})
 		);
 	} else if (values.length > 0) {
 		return props.selectItemRenderer({
 			item: values[0],
 			props,
 			state,
-			methods,
+			methods
 		});
 	}
 	return null;
@@ -62,30 +43,22 @@ function defaultContentRenderer({
 
 const defaultAddItemRenderer = ({
 	item,
-	props,
+	props
 }: {
 	item: ItemType;
-} & SelectRendererProps<ItemType>): React.ReactNode => (
-	<span>{`Add "${item[props.labelField]}"`}</span>
-);
+} & SelectRendererProps<ItemType>): React.ReactNode => <span>{`Add "${item[props.labelField]}"`}</span>;
 
 const defaultItemRenderer = ({
 	item,
-	props,
+	props
 }: {
 	item: ItemType;
-} & SelectRendererProps<ItemType>): React.ReactNode => (
-	<span>{item[props.labelField]}</span>
-);
+} & SelectRendererProps<ItemType>): React.ReactNode => <span>{item[props.labelField]}</span>;
 
-async function defaultCreateOption({
-	props,
-	state,
-	methods,
-}: SelectRendererProps<ItemType>) {
+async function defaultCreateOption({ props, state, methods }: SelectRendererProps<ItemType>) {
 	return {
 		[props.valueField]: state.search,
-		[props.labelField]: state.search,
+		[props.labelField]: state.search
 	};
 }
 
@@ -104,8 +77,7 @@ export type SelectInputRendererProps<T> = {
 	inputRef: React.RefObject<HTMLInputElement | null>;
 } & SelectRendererProps<T>;
 
-export type SelectInternalProps<T> = SelectRequiredProps<T> &
-	SelectDefaultProps<T>;
+export type SelectInternalProps<T> = SelectRequiredProps<T> & SelectDefaultProps<T>;
 
 type SelectRequiredProps<T> = {
 	values: T[];
@@ -174,9 +146,7 @@ type SelectDefaultProps<T> = {
 
 	/* Content children */
 	selectItemRenderer: (props: SelectItemRendererProps<T>) => React.ReactNode;
-	multiSelectItemRenderer: (
-		props: SelectItemRendererProps<T>,
-	) => React.ReactNode;
+	multiSelectItemRenderer: (props: SelectItemRendererProps<T>) => React.ReactNode;
 	inputRenderer: (props: SelectInputRendererProps<T>) => React.ReactNode;
 
 	/* Dropdown */
@@ -233,7 +203,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 	const dropdownRef = useRef<HTMLDivElement>(null);
 	const state: SelectState<T> = useMemo(
 		() => ({ listboxId, isOpen, search, selectBounds, cursor, searchResults }),
-		[listboxId, isOpen, search, selectBounds, cursor, searchResults],
+		[listboxId, isOpen, search, selectBounds, cursor, searchResults]
 	);
 
 	const updateSelectBounds = useCallback(() => {
@@ -241,10 +211,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		setSelectBounds(selectRef.current.getBoundingClientRect());
 	}, []);
 
-	const debouncedUpdateSelectBounds = useMemo(
-		() => debounce(updateSelectBounds),
-		[updateSelectBounds],
-	);
+	const debouncedUpdateSelectBounds = useMemo(() => debounce(updateSelectBounds), [updateSelectBounds]);
 	const debouncedOnScrollRef = useRef<ReturnType<typeof debounce> | null>(null);
 
 	const close = useCallback(() => {
@@ -258,14 +225,17 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		props.onRequestClose?.();
 	}, [isOpen, props, search, debouncedUpdateSelectBounds]);
 
-	const onOutsideClick = useCallback((event: MouseEvent) => {
-		if (!isOpen) return;
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-		if (dropdownRef.current?.contains(target)) return;
-		if (selectRef.current?.contains(target)) return;
-		close();
-	}, [close, isOpen]);
+	const onOutsideClick = useCallback(
+		(event: MouseEvent) => {
+			if (!isOpen) return;
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (dropdownRef.current?.contains(target)) return;
+			if (selectRef.current?.contains(target)) return;
+			close();
+		},
+		[close, isOpen]
+	);
 
 	const onScroll = useCallback(() => {
 		if (props.closeOnScroll) {
@@ -305,9 +275,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		let nextCursor: number | null = null;
 		if (!props.multi && props.values.length > 0) {
 			const item = props.values[0];
-			const index = searchResults.findIndex((option) =>
-				props.valuesEqual(item, option),
-			);
+			const index = searchResults.findIndex((option) => props.valuesEqual(item, option));
 			if (index >= 0) nextCursor = index;
 		}
 		setIsOpen(true);
@@ -315,96 +283,111 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		props.onRequestOpen?.();
 	}, [isOpen, props, searchResults, updateSelectBounds]);
 
-	const isSelected = useCallback((item: ItemType) =>
-		props.values.some((selectedItem) => props.valuesEqual(selectedItem, item)),
-	[props.values, props.valuesEqual]);
+	const isSelected = useCallback(
+		(item: ItemType) => props.values.some((selectedItem) => props.valuesEqual(selectedItem, item)),
+		[props.values, props.valuesEqual]
+	);
 
-	const isDisabled = useCallback((item: T) =>
-		Boolean("disabled" in item && item.disabled), []);
+	const isDisabled = useCallback((item: T) => Boolean("disabled" in item && item.disabled), []);
 
-	const sort = useCallback((options: T[]) => {
-		const { sortBy } = props;
-		if (!sortBy) return options;
-		return [...options].sort((a, b) => {
-			const aValue = a[sortBy];
-			const bValue = b[sortBy];
-			if (aValue < bValue) return -1;
-			if (aValue > bValue) return 1;
-			return 0;
-		});
-	}, [props.sortBy]);
+	const sort = useCallback(
+		(options: T[]) => {
+			const { sortBy } = props;
+			if (!sortBy) return options;
+			return [...options].sort((a, b) => {
+				const aValue = a[sortBy];
+				const bValue = b[sortBy];
+				if (aValue < bValue) return -1;
+				if (aValue > bValue) return 1;
+				return 0;
+			});
+		},
+		[props.sortBy]
+	);
 
-	const filter = useCallback((options: T[]) => {
-		const searchBy = props.searchBy || props.labelField;
-		const safeString = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-		const regexp = new RegExp(safeString, "i");
-		return options.filter((item) =>
-			Array.isArray(searchBy)
-				? searchBy.reduce((result, key) => result || regexp.test(String(item[key as keyof T])), false)
-				: regexp.test(String(item[searchBy as keyof T])),
-		);
-	}, [props.searchBy, props.labelField, search]);
+	const filter = useCallback(
+		(options: T[]) => {
+			const searchBy = props.searchBy || props.labelField;
+			const safeString = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const regexp = new RegExp(safeString, "i");
+			return options.filter((item) =>
+				Array.isArray(searchBy)
+					? searchBy.reduce((result, key) => result || regexp.test(String(item[key as keyof T])), false)
+					: regexp.test(String(item[searchBy as keyof T]))
+			);
+		},
+		[props.searchBy, props.labelField, search]
+	);
 
-	const searchResultsFor = useCallback((nextSearch: string) => {
-		let options = [...props.options];
-		if (!props.keepSelectedInList)
-			options = options.filter((item) => !isSelected(item));
+	const searchResultsFor = useCallback(
+		(nextSearch: string) => {
+			let options = [...props.options];
+			if (!props.keepSelectedInList) options = options.filter((item) => !isSelected(item));
 
-		const safeString = nextSearch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-		const regexp = new RegExp(safeString, "i");
-		const searchBy = props.searchBy || props.labelField;
-		options = options.filter((item) =>
-			Array.isArray(searchBy)
-				? searchBy.reduce((result, key) => result || regexp.test(String(item[key as keyof T])), false)
-				: regexp.test(String(item[searchBy as keyof T])),
-		);
-		options = sort(options);
-		if (props.create && nextSearch) {
-			const newItem = {
-				[props.valueField]: nextSearch,
-				[props.labelField]: nextSearch,
-			};
-			options = [newItem as T, ...options];
-		}
-		return options;
-	}, [props, isSelected, sort]);
+			const safeString = nextSearch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const regexp = new RegExp(safeString, "i");
+			const searchBy = props.searchBy || props.labelField;
+			options = options.filter((item) =>
+				Array.isArray(searchBy)
+					? searchBy.reduce((result, key) => result || regexp.test(String(item[key as keyof T])), false)
+					: regexp.test(String(item[searchBy as keyof T]))
+			);
+			options = sort(options);
+			if (props.create && nextSearch) {
+				const newItem = {
+					[props.valueField]: nextSearch,
+					[props.labelField]: nextSearch
+				};
+				options = [newItem as T, ...options];
+			}
+			return options;
+		},
+		[props, isSelected, sort]
+	);
 
 	useEffect(() => {
 		setSearchResults(searchResultsFor(search));
 	}, [props.options, props.keepSelectedInList, props.create, props.values, search, searchResultsFor]);
 
-	const addItem = useCallback((item: T) => {
-		let values: T[];
-		if (props.multi) {
-			values = isSelected(item)
-				? props.values.filter((value) => !props.valuesEqual(value, item))
-				: [...props.values, item];
-		} else {
-			values = [item];
-			close();
-		}
-		props.onChange(values);
-		if (props.clearOnSelect) {
-			setSearchState("");
-			setCursor(0);
-		}
-	}, [close, isSelected, props]);
+	const addItem = useCallback(
+		(item: T) => {
+			let values: T[];
+			if (props.multi) {
+				values = isSelected(item)
+					? props.values.filter((value) => !props.valuesEqual(value, item))
+					: [...props.values, item];
+			} else {
+				values = [item];
+				close();
+			}
+			props.onChange(values);
+			if (props.clearOnSelect) {
+				setSearchState("");
+				setCursor(0);
+			}
+		},
+		[close, isSelected, props]
+	);
 
-	const removeItem = useCallback((item: T) => {
-		const values = props.values.filter(
-			(valueItem) => !props.valuesEqual(valueItem, item),
-		);
-		props.onChange(values);
-	}, [props]);
+	const removeItem = useCallback(
+		(item: T) => {
+			const values = props.values.filter((valueItem) => !props.valuesEqual(valueItem, item));
+			props.onChange(values);
+		},
+		[props]
+	);
 
-	const toggleItem = useCallback((item: T) => {
-		if (props.multi) {
-			if (isSelected(item)) removeItem(item);
-			else addItem(item);
-		} else {
-			addItem(item);
-		}
-	}, [addItem, isSelected, props.multi, removeItem]);
+	const toggleItem = useCallback(
+		(item: T) => {
+			if (props.multi) {
+				if (isSelected(item)) removeItem(item);
+				else addItem(item);
+			} else {
+				addItem(item);
+			}
+		},
+		[addItem, isSelected, props.multi, removeItem]
+	);
 
 	let methods: SelectMethods<T>;
 	const addSearchItem = useCallback(async () => {
@@ -420,25 +403,42 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 
 	const searchResultsMethod = useCallback(() => searchResults, [searchResults]);
 
-	methods = useMemo(() => ({
-		open,
-		close,
-		addItem,
-		addSearchItem,
-		toggleItem,
-		removeItem,
-		setSearch: (nextSearch: string) => {
-			if (nextSearch && !isOpen) open();
-			setSearchState(nextSearch);
-			setCursor(0);
-		},
-		getInputSize,
-		isSelected,
-		isDisabled,
-		sort,
-		filter,
-		searchResults: searchResultsMethod,
-	}), [open, close, addItem, addSearchItem, toggleItem, removeItem, isOpen, getInputSize, isSelected, isDisabled, sort, filter, searchResultsMethod]);
+	methods = useMemo(
+		() => ({
+			open,
+			close,
+			addItem,
+			addSearchItem,
+			toggleItem,
+			removeItem,
+			setSearch: (nextSearch: string) => {
+				if (nextSearch && !isOpen) open();
+				setSearchState(nextSearch);
+				setCursor(0);
+			},
+			getInputSize,
+			isSelected,
+			isDisabled,
+			sort,
+			filter,
+			searchResults: searchResultsMethod
+		}),
+		[
+			open,
+			close,
+			addItem,
+			addSearchItem,
+			toggleItem,
+			removeItem,
+			isOpen,
+			getInputSize,
+			isSelected,
+			isDisabled,
+			sort,
+			filter,
+			searchResultsMethod
+		]
+	);
 
 	const onClick: React.MouseEventHandler = (event) => {
 		if (event.detail === 0) return;
@@ -451,8 +451,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 	};
 
 	const onFocus: React.FocusEventHandler = (event) => {
-		if (inputRef.current && document.activeElement !== inputRef.current)
-			inputRef.current.focus();
+		if (inputRef.current && document.activeElement !== inputRef.current) inputRef.current.focus();
 		props.onFocus?.(event);
 	};
 
@@ -521,7 +520,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		const bounds = selectBounds;
 		if (!bounds) return null;
 		const style: Partial<React.CSSProperties> = {
-			width: props.dropdownWidth || bounds.width,
+			width: props.dropdownWidth || bounds.width
 		};
 
 		let className = "app-select-dropdown";
@@ -546,9 +545,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		const gap = props.dropdownGap;
 		if (position === "auto") {
 			const dropdownHeight = bounds.bottom + height + gap;
-			position = dropdownHeight > window.innerHeight && dropdownHeight > bounds.top
-				? "top"
-				: "bottom";
+			position = dropdownHeight > window.innerHeight && dropdownHeight > bounds.top ? "top" : "bottom";
 		}
 
 		if (props.portal) {
@@ -576,8 +573,7 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 	if (props.className) cn += ` ${props.className}`;
 
 	let content = props.contentRenderer({ props, state, methods });
-	if (!content && props.placeholder && !search)
-		content = <Placeholder>{props.placeholder}</Placeholder>;
+	if (!content && props.placeholder && !search) content = <Placeholder>{props.placeholder}</Placeholder>;
 
 	return (
 		<div
@@ -599,12 +595,14 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 		>
 			<Content id={`${selectId}-trigger`} style={{ minWidth: `${props.placeholder.length}ch` }}>
 				{content}
-				{!props.readOnly && props.searchable && props.inputRenderer({
-					inputRef,
-					props,
-					state,
-					methods,
-				})}
+				{!props.readOnly &&
+					props.searchable &&
+					props.inputRenderer({
+						inputRef,
+						props,
+						state,
+						methods
+					})}
 			</Content>
 			{props.loading && <Loading />}
 			{!props.readOnly && (
@@ -660,19 +658,20 @@ const selectDefaultProps = {
 	extraRenderer: () => null,
 	addItemRenderer: defaultAddItemRenderer,
 	itemRenderer: defaultItemRenderer,
-	noDataRenderer: ({ props }: SelectRendererProps<ItemType>) => <NoData label={props.noDataLabel} />,
+	noDataRenderer: ({ props }: SelectRendererProps<ItemType>) => <NoData label={props.noDataLabel} />
 } satisfies SelectDefaultProps<ItemType>;
 
-export type SelectProps<T extends ItemType> =
-	Omit<SelectRequiredProps<T>, "onChange"> &
-	Partial<SelectDefaultProps<T>> &
-	{ onChange?: (values: T[]) => void };
+export type SelectProps<T extends ItemType> = Omit<SelectRequiredProps<T>, "onChange"> &
+	Partial<SelectDefaultProps<T>> & { onChange?: (values: T[]) => void };
 
 export const Select = <T extends ItemType>(props: SelectProps<T>) => {
+	const definedProps = Object.fromEntries(
+		Object.entries(props).filter(([, value]) => value !== undefined)
+	) as SelectProps<T>;
 	const internalProps = {
 		...selectDefaultProps,
-		...props,
-		onChange: props.onChange ?? selectDefaultProps.onChange,
+		...definedProps,
+		onChange: props.onChange ?? selectDefaultProps.onChange
 	} as SelectInternalProps<T>;
 	return <SelectInternal<T> {...internalProps} />;
 };
