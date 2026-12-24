@@ -46,7 +46,7 @@ interface PanelProps extends React.HTMLProps<HTMLDivElement> {
 	children?: React.ReactNode;
 }
 
-export const Panel = ({ children, ...otherProps }: PanelProps) => <div {...otherProps}>{children}</div>;
+export const Panel2 = ({ children, ...otherProps }: PanelProps) => <div {...otherProps}>{children}</div>;
 
 export function SplitPanel({
 	style,

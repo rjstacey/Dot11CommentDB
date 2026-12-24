@@ -1,5 +1,4 @@
-import { AppTable, ShowFilters } from "@802tools/common";
-import { Panels, Panel } from "@/components/panels";
+import { AppTable, ShowFilters, Panels, Panel } from "@802tools/common";
 import { fields, votersSelectors, votersActions } from "@/store/voters";
 import { useVotersLayout } from "@/hooks/votersLayout";
 

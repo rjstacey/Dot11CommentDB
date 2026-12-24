@@ -1,6 +1,5 @@
 import { useMemo, useEffect } from "react";
-import { AppTable, ShowFilters } from "@802tools/common";
-import { Panels, Panel } from "@/components/panels";
+import { AppTable, ShowFilters, Panels, Panel } from "@802tools/common";
 
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {

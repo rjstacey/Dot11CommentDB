@@ -1,5 +1,4 @@
-import { AppTable } from "@802tools/common";
-import { Panels, Panel } from "@/components/panels";
+import { AppTable, Panels, Panel } from "@802tools/common";
 
 import { epollsSelectors, epollsActions } from "@/store/epolls";
 import { useEpollsLayout } from "@/hooks/epollsLayout";

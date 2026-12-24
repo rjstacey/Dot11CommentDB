@@ -1,8 +1,8 @@
+import { Panels, Panel } from "@802tools/common";
 import { panelKeys, type PanelKey, useCommentsLayout } from "@/hooks/commentsLayout";
 
 import { CommentsListFilters, CommentsList } from "./list";
 import { CommentsDetail } from "./details";
-import { Panels, Panel } from "@/components/panels";
 
 import "./comments.css";
 

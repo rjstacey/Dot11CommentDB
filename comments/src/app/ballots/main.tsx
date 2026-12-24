@@ -1,8 +1,7 @@
-import { AppTable, ShowFilters } from "@802tools/common";
+import { AppTable, ShowFilters, Panels, Panel } from "@802tools/common";
 import { useAppSelector } from "@/store/hooks";
 import { fields, selectBallotsAccess, ballotsSelectors, ballotsActions, AccessLevel } from "@/store/ballots";
 
-import { Panels, Panel } from "@/components/panels";
 import { BallotsActions } from "./actions";
 import { BallotsDetail } from "./details";
 import { tableColumns, defaultTablesConfig } from "./tableColumns";
