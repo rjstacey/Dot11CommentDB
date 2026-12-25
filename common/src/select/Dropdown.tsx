@@ -10,7 +10,7 @@ function ItemWrapper<T extends ItemType>({
 	setRowHeight,
 	props,
 	state,
-	methods,
+	methods
 }: RowComponentProps<
 	{
 		options: T[];
@@ -18,15 +18,19 @@ function ItemWrapper<T extends ItemType>({
 	} & SelectRendererProps<T>
 >) {
 	const ref = useRef<HTMLDivElement>(null);
+	const item = options[index];
+
 	useEffect(() => {
 		if (ref.current) {
 			const bounds = ref.current.getBoundingClientRect();
-			if (style.height !== bounds.height)
-				setRowHeight(item, bounds.height);
+			const height = Math.round(bounds.height * 100) / 100;
+			if (style.height !== height) {
+				console.log("new height:", style.height, height);
+				setRowHeight(item, height);
+			}
 		}
-	}, []);
+	}, [item, style.height]);
 
-	const item = options[index];
 	const isSelected = methods.isSelected(item);
 	const isDisabled = methods.isDisabled(item);
 	const isActive = state.cursor === index;
@@ -38,9 +42,7 @@ function ItemWrapper<T extends ItemType>({
 	if (isSelected) className += " selected";
 	if (isDisabled) className += " disabled";
 
-	const toggleItem = isNew
-		? () => methods.addSearchItem()
-		: () => methods.toggleItem(item);
+	const toggleItem = isNew ? () => methods.addSearchItem() : () => methods.toggleItem(item);
 
 	return (
 		<div style={style}>
@@ -59,32 +61,31 @@ function ItemWrapper<T extends ItemType>({
 							item,
 							props,
 							state,
-							methods,
+							methods
 						})
 					: props.itemRenderer({
 							item,
 							props,
 							state,
-							methods,
+							methods
 						})}
 			</div>
 		</div>
 	);
 }
 
-function Dropdown<T extends ItemType>({
-	props,
-	state,
-	methods,
-}: SelectRendererProps<T>) {
+function Dropdown<T extends ItemType>({ props, state, methods }: SelectRendererProps<T>) {
 	const listRef = useListRef(null);
 	const [heights, setHeights] = useState<Map<string, number>>(new Map());
 
-	const getItemKey = useCallback((item: T) => {
-		const value = item[props.valueField];
-		const label = item[props.labelField];
-		return `${String(value)}\u0000${String(label)}`;
-	}, [props.labelField, props.valueField]);
+	const getItemKey = useCallback(
+		(item: T) => {
+			const value = item[props.valueField];
+			const label = item[props.labelField];
+			return `${String(value)}\u0000${String(label)}`;
+		},
+		[props.labelField, props.valueField]
+	);
 
 	const setRowHeight = useCallback(
 		(item: T, height: number) => {
@@ -96,7 +97,7 @@ function Dropdown<T extends ItemType>({
 				return next;
 			});
 		},
-		[getItemKey],
+		[getItemKey]
 	);
 
 	const options = methods.searchResults();
@@ -104,11 +105,9 @@ function Dropdown<T extends ItemType>({
 	const getRowHeight = useCallback(
 		(index: number) => {
 			const item = options[index];
-			return item
-				? heights.get(getItemKey(item)) || props.estimatedItemHeight
-				: props.estimatedItemHeight;
+			return item ? heights.get(getItemKey(item)) || props.estimatedItemHeight : props.estimatedItemHeight;
 		},
-		[getItemKey, heights, options, props.estimatedItemHeight],
+		[getItemKey, heights, options, props.estimatedItemHeight]
 	);
 
 	useEffect(() => {
@@ -117,9 +116,7 @@ function Dropdown<T extends ItemType>({
 		}
 	}, [state.cursor]);
 
-	const style = props.dropdownHeight
-		? { maxHeight: props.dropdownHeight }
-		: undefined;
+	const style = props.dropdownHeight ? { maxHeight: props.dropdownHeight } : undefined;
 
 	return (
 		<>
@@ -135,7 +132,7 @@ function Dropdown<T extends ItemType>({
 						setRowHeight,
 						props,
 						state,
-						methods,
+						methods
 					}}
 					rowCount={options.length}
 					rowHeight={getRowHeight}

@@ -483,7 +483,10 @@ function SelectInternal<T extends ItemType>(props: SelectInternalProps<T>) {
 
 		if (enter) {
 			const item = searchResults[cursor || 0];
-			if (item && !isDisabled(item)) toggleItem(item);
+			if (item && !isDisabled(item)) {
+				if (props.create && state.search && cursor === 0) addSearchItem();
+				else toggleItem(item);
+			}
 			event.preventDefault();
 		}
 
@@ -649,7 +652,7 @@ const selectDefaultProps = {
 	dropdownHeight: 300,
 	dropdownPosition: "bottom",
 	dropdownAlign: "left",
-	estimatedItemHeight: 29.6667,
+	estimatedItemHeight: 34.67,
 	contentRenderer: defaultContentRenderer,
 	selectItemRenderer: (props: SelectItemRendererProps<ItemType>) => <SelectItem {...props} />,
 	multiSelectItemRenderer: (props: SelectItemRendererProps<ItemType>) => <MultiSelectItem {...props} />,
