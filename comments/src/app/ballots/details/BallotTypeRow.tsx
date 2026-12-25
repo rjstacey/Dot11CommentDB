@@ -3,13 +3,7 @@ import { Row, Col, Form } from "react-bootstrap";
 import { isMultiple } from "@802tools/common";
 
 import { useAppSelector } from "@/store/hooks";
-import {
-	BallotCreate,
-	BallotChange,
-	BallotType,
-	BallotTypeOptions,
-	selectBallots,
-} from "@/store/ballots";
+import { BallotCreate, BallotChange, BallotType, BallotTypeOptions, selectBallots } from "@/store/ballots";
 import type { BallotMultiple } from "@/hooks/ballotsEdit";
 
 import { BLANK_STR, MULTIPLE_STR } from "@/components/constants";
@@ -21,13 +15,7 @@ function useNextBallotNumber(id: number, type: number) {
 		if (type === BallotType.SA) return 0;
 		let maxNumber = 0;
 		for (const b of ballots) {
-			if (
-				b.id !== id &&
-				b.Type === type &&
-				b.number &&
-				b.number > maxNumber
-			)
-				maxNumber = b.number;
+			if (b.id !== id && b.Type === type && b.number && b.number > maxNumber) maxNumber = b.number;
 		}
 		return maxNumber + 1;
 	}, [ballots, id, type]);
@@ -39,7 +27,7 @@ function BallotTypeNumberCol({
 	type,
 	label,
 	onChange,
-	readOnly,
+	readOnly
 }: {
 	edited: BallotCreate | BallotMultiple;
 	saved?: BallotMultiple;
@@ -65,7 +53,7 @@ function BallotTypeNumberCol({
 			onChange({
 				Type: type,
 				prev_id: null,
-				number: Number(ballotNumber),
+				number: Number(ballotNumber)
 			});
 			if ("id" in edited && !isMultiple(edited.id)) {
 				onChange({ number: Number(ballotNumber) });
@@ -82,11 +70,9 @@ function BallotTypeNumberCol({
 	const cn = saved && saved.number !== edited.number ? "has-changes" : "";
 
 	return (
-		<Col
-			xs="auto"
-			className="d-flex flex-wrap align-items-center justify-content-end"
-		>
+		<Col xs="auto" className="d-flex flex-wrap align-items-center justify-content-end">
 			<Form.Check
+				id={`ballot-type-${type}`}
 				key={type}
 				label={label}
 				checked={edited.Type === type}
@@ -101,18 +87,14 @@ function BallotTypeNumberCol({
 					className={cn}
 					style={{
 						width: "10ch",
-						opacity: edited.Type !== type ? 0.3 : undefined,
+						opacity: edited.Type !== type ? 0.3 : undefined
 					}}
 					//htmlSize={4}
 					type="number"
 					name="number"
 					value={ballotNumber}
 					onChange={onChangeNumber}
-					placeholder={
-						isMultiple(edited.Type) || isMultiple(edited.number)
-							? MULTIPLE_STR
-							: BLANK_STR
-					}
+					placeholder={isMultiple(edited.Type) || isMultiple(edited.number) ? MULTIPLE_STR : BLANK_STR}
 					readOnly={readOnly || isMultiple(edited.number)}
 					disabled={edited.Type !== type}
 				/>
@@ -125,7 +107,7 @@ export function BallotTypeRow({
 	edited,
 	saved,
 	onChange,
-	readOnly,
+	readOnly
 }: {
 	edited: BallotCreate | BallotMultiple;
 	saved?: BallotMultiple;
@@ -136,7 +118,7 @@ export function BallotTypeRow({
 
 	return (
 		<Row className={"align-items-center mb-2"}>
-			<Form.Label as="span" column>
+			<Form.Label as="span" className="col">
 				Ballot type/number:
 			</Form.Label>
 			<Col xs="auto">

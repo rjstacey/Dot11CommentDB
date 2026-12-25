@@ -95,10 +95,10 @@ function ResultsActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boole
 	return (
 		<>
 			<Row className="align-items-center mb-2">
-				<Form.Label as="span" column xs="auto">
+				<Form.Label as={Col} xs="auto">
 					Results:
 				</Form.Label>
-				<Col xs="auto">
+				<Col xs="auto" className="mb-2">
 					<BallotResults ballot={ballot} />
 				</Col>
 				{!readOnly && (

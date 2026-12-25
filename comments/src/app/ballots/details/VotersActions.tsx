@@ -31,10 +31,10 @@ function VotersActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boolea
 	return (
 		<>
 			<Row className="align-items-center mb-2">
-				<Form.Label column xs="auto">
+				<Form.Label as={Col} xs="auto">
 					Voters:
 				</Form.Label>
-				<Col xs="auto">
+				<Col xs="auto" className="mb-2">
 					<Link to={`/${workingGroup.name}/voters/${getEncodedBallotLabel(ballot)}`}>{ballot.Voters}</Link>
 				</Col>
 				{!readOnly && (

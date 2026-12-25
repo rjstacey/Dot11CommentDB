@@ -287,10 +287,10 @@ function AddPublicReviewComments({ ballot }: { ballot: Ballot }) {
 function CommentsActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boolean }) {
 	return (
 		<Row className="align-items-center mb-2">
-			<Form.Label column xs="auto">
+			<Form.Label as={Col} xs="auto">
 				Comments:
 			</Form.Label>
-			<Col xs="auto">
+			<Col xs="auto" className="mb-2">
 				<BallotComments ballot={ballot} />
 			</Col>
 			{!readOnly && (

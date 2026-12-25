@@ -107,11 +107,12 @@ export function BallotSeriesRows({
 	return (
 		<>
 			<Form.Group as={Row} className="mb-2">
-				<Form.Label as="span" column>
+				<Form.Label as="span" className="col">
 					Ballot stage:
 				</Form.Label>
 				<Col xs="auto" className="d-flex flex-wrap align-items-center">
 					<Form.Check
+						id="ballot-initial"
 						className={cn1 + " me-4"}
 						label="Initial"
 						checked={!edited.prev_id}
@@ -121,6 +122,7 @@ export function BallotSeriesRows({
 						}}
 					/>
 					<Form.Check
+						id="ballot-recirc"
 						className={cn1 + " me-2"}
 						label="Recirculation"
 						checked={Boolean(edited.prev_id)}
@@ -133,12 +135,13 @@ export function BallotSeriesRows({
 				</Col>
 			</Form.Group>
 			<Form.Group as={Row} className="mb-2" readOnly={readOnly}>
-				<Form.Label as="span" column>
+				<Form.Label as="span" className="col">
 					Ballot series:
 				</Form.Label>
 				<Col xs="auto" className="d-flex justify-content-end align-items-center">
 					<div>{ballotSeriesNodes}</div>
 					<Form.Check
+						id="ballot-final"
 						className={cn2 + " me-2"}
 						label="Final in series"
 						checked={Boolean(edited.IsComplete)}
