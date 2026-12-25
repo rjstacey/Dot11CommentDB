@@ -61,7 +61,7 @@ export function AdHocSelect({
 }: {
 	value: AdHoc;
 	onChange: (value: AdHoc) => void;
-} & Pick<React.ComponentProps<typeof Select>, "placeholder" | "readOnly" | "disabled" | "style" | "id">) {
+} & Pick<React.ComponentProps<typeof Select>, "placeholder" | "readOnly" | "disabled" | "style" | "className" | "id">) {
 	const existingOptions = useAppSelector(selectAdHocOptions);
 	const [options, setOptions] = useState(existingOptions);
 
