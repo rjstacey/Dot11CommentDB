@@ -1,8 +1,4 @@
-import {
-	createSlice,
-	createEntityAdapter,
-	PayloadAction,
-} from "@reduxjs/toolkit";
+import { createSlice, createEntityAdapter, PayloadAction } from "@reduxjs/toolkit";
 import { fetcher } from "@802tools/common";
 
 import type { AppThunk, RootState } from ".";
@@ -11,7 +7,7 @@ import {
 	emailTemplatesSchema,
 	EmailTemplate,
 	EmailTemplateCreate,
-	EmailTemplateUpdate,
+	EmailTemplateUpdate
 } from "@802tools/schemas/emailTemplates";
 
 export type { EmailTemplate, EmailTemplateCreate, EmailTemplateUpdate };
@@ -28,7 +24,7 @@ const initialState = dataAdapter.getInitialState<ExtraState>({
 	valid: false,
 	loading: false,
 	groupName: null,
-	lastLoad: null,
+	lastLoad: null
 });
 const dataSet = "emailTemplates";
 const slice = createSlice({
@@ -54,15 +50,14 @@ const slice = createSlice({
 		},
 		setMany: dataAdapter.setMany,
 		addMany: dataAdapter.addMany,
-		removeMany: dataAdapter.removeMany,
-	},
+		removeMany: dataAdapter.removeMany
+	}
 });
 
 export default slice;
 
 /** Slice actions */
-const { getPending, getSuccess, getFailure, setMany, addMany, removeMany } =
-	slice.actions;
+const { getPending, getSuccess, getFailure, setMany, addMany, removeMany } = slice.actions;
 
 /** Selector */
 export const selectEmailTemplatesState = (state: RootState) => state[dataSet];
@@ -75,8 +70,7 @@ const selectEmailTemplatesAge = (state: RootState) => {
 /** Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
 
-let loading = false;
-let loadingPromise: Promise<void> = Promise.resolve();
+let loadingPromise: Promise<void> | undefined;
 export const loadEmailTemplates =
 	(groupName: string, force = false): AppThunk<void> =>
 	async (dispatch, getState) => {
@@ -84,12 +78,11 @@ export const loadEmailTemplates =
 		const currentGroupName = selectEmailTemplatesState(state).groupName;
 		const age = selectEmailTemplatesAge(state);
 		if (currentGroupName === groupName) {
-			if (loading || (!force && age && age < AGE_STALE))
-				return loadingPromise;
+			if (loadingPromise) return loadingPromise;
+			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
 		dispatch(getPending({ groupName }));
 		const url = `/api/${groupName}/email/templates`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response) => {
@@ -101,7 +94,7 @@ export const loadEmailTemplates =
 				dispatch(setError("GET " + url, error));
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};
