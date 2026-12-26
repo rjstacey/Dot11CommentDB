@@ -1,10 +1,7 @@
-/*
- * Voters API
- */
+/** Voters API */
 import { Request, Response, NextFunction, Router } from "express";
-import { ForbiddenError, NotFoundError, fileBufferOrThrow } from "@/utils/index.js";
+import { ForbiddenError, fileBufferOrThrow } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import { selectWorkingGroup } from "@/services/groups.js";
 import {
 	voterCreatesSchema,
 	voterUpdatesSchema,
@@ -20,14 +17,7 @@ import {
 	votersFromMembersSnapshot,
 	exportVoters
 } from "@/services/voters.js";
-
-function workingGroupOrThrow(req: Request) {
-	const workingGroup = selectWorkingGroup(req.groups!);
-	if (!workingGroup) {
-		throw new NotFoundError(`Can't find working group for ${req.groups![0].id}`);
-	}
-	return workingGroup;
-}
+import { workingGroupOrThrow } from "./workingGroupOrThrow.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	const access = req.permissions?.voters || AccessLevel.none;

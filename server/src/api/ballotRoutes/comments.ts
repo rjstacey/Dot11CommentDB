@@ -1,8 +1,6 @@
-/*
- * Comments API
- */
+/** Comments API */
 import { Request, Response, NextFunction, Router } from "express";
-import { NotFoundError, ForbiddenError, fileBufferOrThrow } from "@/utils/index.js";
+import { ForbiddenError, fileBufferOrThrow } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import {
 	commentUpdatesSchema,
@@ -24,15 +22,7 @@ import {
 } from "@/services/comments.js";
 import { exportResolutionsForMyProject } from "@/services/myProjectSpreadsheets.js";
 import { exportCommentsSpreadsheet } from "@/services/commentsSpreadsheet.js";
-import { selectWorkingGroup } from "@/services/groups.js";
-
-function workingGroupOrThrow(req: Request) {
-	const workingGroup = selectWorkingGroup(req.groups!);
-	if (!workingGroup) {
-		throw new NotFoundError(`Can't find working group for ${req.groups![0].id}`);
-	}
-	return workingGroup;
-}
+import { workingGroupOrThrow } from "./workingGroupOrThrow.js";
 
 async function patchStartCommentId(req: Request, res: Response, next: NextFunction) {
 	try {
