@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useParams } from "react-router";
 import { useAppSelector } from "@/store/hooks";
 import { selectTopLevelGroupByName, AccessLevel } from "@/store/groups";
-import { selectCurrentBallotID } from "@/store/ballots";
+import { selectEncodedCurrentBallotLabel } from "@/store/ballots";
 import { selectCommentsSearch } from "@/hooks/commentsLayout";
 
 type MenuPath = { pathname: string; search?: string };
@@ -11,13 +11,10 @@ type MenuItem = {
 	label: string;
 };
 
-export function useMenu () {
+export function useMenu() {
 	const { groupName } = useParams();
-	const group = useAppSelector(state =>
-		groupName ? selectTopLevelGroupByName(state, groupName) : undefined
-	);
-	let ballotId = useAppSelector(selectCurrentBallotID);
-	if (ballotId) ballotId = encodeURIComponent(ballotId);
+	const group = useAppSelector((state) => (groupName ? selectTopLevelGroupByName(state, groupName) : undefined));
+	const ballotLabel = useAppSelector(selectEncodedCurrentBallotLabel);
 	const commentsSearch = useAppSelector(selectCommentsSearch);
 
 	// Only display links for which the user has permissions
@@ -41,7 +38,7 @@ export function useMenu () {
 				label: "Ballots"
 			});
 			pathname = `/${group.name}/voters`;
-			if (ballotId) pathname += `/${ballotId}`;
+			if (ballotLabel) pathname += `/${ballotLabel}`;
 			menu.push({
 				to: { pathname },
 				label: "Voters"
@@ -50,7 +47,7 @@ export function useMenu () {
 
 		if (resultsAccess >= AccessLevel.ro) {
 			pathname = `/${group.name}/results`;
-			if (ballotId) pathname += `/${ballotId}`;
+			if (ballotLabel) pathname += `/${ballotLabel}`;
 			menu.push({
 				to: { pathname },
 				label: "Results"
@@ -60,8 +57,8 @@ export function useMenu () {
 		if (commentsAccess >= AccessLevel.ro) {
 			pathname = `/${group.name}/comments`;
 			let search: string | undefined;
-			if (ballotId) {
-				pathname += `/${ballotId}`;
+			if (ballotLabel) {
+				pathname += `/${ballotLabel}`;
 				if (commentsSearch) search = "?" + commentsSearch.toString();
 			}
 			menu.push({
@@ -70,7 +67,7 @@ export function useMenu () {
 			});
 
 			pathname = `/${group.name}/reports`;
-			if (ballotId) pathname += `/${ballotId}`;
+			if (ballotLabel) pathname += `/${ballotLabel}`;
 			menu.push({
 				to: { pathname },
 				label: "Reports"
@@ -78,5 +75,5 @@ export function useMenu () {
 		}
 
 		return menu;
-	}, [group, ballotId, commentsSearch]);
+	}, [group, ballotLabel, commentsSearch]);
 }

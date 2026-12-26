@@ -215,12 +215,14 @@ export const selectBallotIds = (state: RootState) => selectBallotsState(state).i
 export const selectBallotEntities = (state: RootState) => selectBallotsState(state).entities;
 export const selectCurrentBallotId = (state: RootState) => selectBallotsState(state).currentBallotId;
 export const selectCurrentGroupId = (state: RootState) => selectBallotsState(state).currentGroupId;
-export const selectCurrentBallotID = (state: RootState) => {
+export const selectCurrentBallotLabel = (state: RootState) => {
 	const { currentBallotId, entities } = selectBallotsState(state);
 	if (currentBallotId === null) return;
 	const ballot = entities[currentBallotId]!;
 	return ballot ? getBallotLabel(ballot) : undefined;
 };
+export const selectEncodedCurrentBallotLabel = (state: RootState) =>
+	encodeURIComponent(selectCurrentBallotLabel(state) ?? "");
 export const selectIncludeInactiveGroups = (state: RootState) => selectBallotsState(state).includeInactiveGroups;
 export const selectByGroup = (state: RootState) => selectBallotsState(state).byGroup;
 
