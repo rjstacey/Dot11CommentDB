@@ -7,7 +7,7 @@ export const resultSchema = z.object({
 	id: resultIdSchema,
 	ballot_id: z.number(),
 	SAPIN: z.number().optional(), // Present in WG ballots, but not SA ballots
-	Email: z.email(),
+	Email: z.union([z.email(), z.literal("")]),
 	Name: z.string(),
 	Affiliation: z.string(),
 	Status: z.string().nullable(),
@@ -16,19 +16,19 @@ export const resultSchema = z.object({
 	vote: z.string(),
 	commentCount: z.number(),
 	totalCommentCount: z.number().optional(),
-	notes: z.string().nullable(),
+	notes: z.string().nullable()
 });
 export const resultsSchema = resultSchema.array();
 
 export const resultChangeSchema = resultSchema
 	.pick({
 		vote: true,
-		notes: true,
+		notes: true
 	})
 	.partial();
 export const resultUpdateSchema = z.object({
 	id: resultIdSchema,
-	changes: resultChangeSchema,
+	changes: resultChangeSchema
 });
 export const resultUpdatesSchema = resultUpdateSchema.array();
 
@@ -38,6 +38,6 @@ export type ResultUpdate = z.infer<typeof resultUpdateSchema>;
 
 export const getResultsResponseSchema = z.object({
 	ballots: ballotsSchema,
-	results: resultsSchema,
+	results: resultsSchema
 });
 export type GetResultsResponse = z.infer<typeof getResultsResponseSchema>;

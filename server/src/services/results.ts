@@ -54,6 +54,9 @@ const createViewResultsCurrent = `
 
 export async function init() {
 	await db.query(createViewResultsCurrent);
+
+	await db.query("UPDATE results SET Name='' WHERE Name IS NULL");
+	await db.query("UPDATE results SET Affiliation='' WHERE Affiliation IS NULL");
 }
 
 const zeroResultsSummary: ResultsSummary = {
