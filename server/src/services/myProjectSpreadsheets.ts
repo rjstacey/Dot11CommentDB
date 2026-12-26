@@ -6,12 +6,8 @@ import { validateSpreadsheetHeader, parseSpreadsheet } from "../utils/index.js";
 import { fromHtml } from "./commentsSpreadsheet.js";
 import type { Response } from "express";
 import { getComments } from "./comments.js";
-import type {
-	CategoryType,
-	Comment,
-	CommentResolution,
-} from "@802tools/schemas/comments.js";
-import type { Member, UpdateRosterOptions } from "@802tools/schemas/members.js";
+import type { CategoryType, Comment, CommentResolution } from "@802tools/schemas/comments.js";
+import type { Member, UpdateRosterOptions, MemberStatus } from "@802tools/schemas/members.js";
 import type { Result } from "@802tools/schemas/results.js";
 import type { UserContext } from "./users.js";
 
@@ -39,7 +35,7 @@ const myProjectCommentsHeader = [
 	"Disposition Detail",
 	"Other1",
 	"Other2",
-	"Other3",
+	"Other3"
 ] as const;
 
 const reCommentID = /(I|R\d+)-(\d+)/;
@@ -78,24 +74,14 @@ function parseMyProjectComment(c: string[]) {
 		ProposedChange: c[18] || "", // Proposed Change
 		MustSatisfy: c[17].toLowerCase() === "yes", // Must be Satisfied
 		Clause: C_Clause,
-		Page,
+		Page
 	};
 
 	return comment;
 }
 
-export async function parseMyProjectComments(
-	startCommentId: number,
-	filename: string,
-	buffer: Buffer
-) {
-	const rows = await parseSpreadsheet(
-		filename,
-		buffer,
-		myProjectCommentsHeader,
-		0,
-		26
-	);
+export async function parseMyProjectComments(startCommentId: number, filename: string, buffer: Buffer) {
+	const rows = await parseSpreadsheet(filename, buffer, myProjectCommentsHeader, 0, 26);
 
 	// Parse each row and assign CommentID
 	return rows.map(parseMyProjectComment);
@@ -104,17 +90,13 @@ export async function parseMyProjectComments(
 const mapResnStatus = {
 	A: "ACCEPTED",
 	V: "REVISED",
-	J: "REJECTED",
+	J: "REJECTED"
 };
 
 /*
  * Add approved resolutions to an existing MyProject comment spreadsheet
  */
-async function myProjectAddResolutions(
-	buffer: Buffer,
-	dbComments: CommentResolution[],
-	res: Response
-) {
+async function myProjectAddResolutions(buffer: Buffer, dbComments: CommentResolution[], res: Response) {
 	const workbook = new ExcelJS.Workbook();
 	try {
 		await workbook.xlsx.load(buffer as unknown as ExcelJS.Buffer);
@@ -123,13 +105,11 @@ async function myProjectAddResolutions(
 	}
 
 	const worksheet = workbook.getWorksheet(1);
-	if (!worksheet)
-		throw new TypeError("Unexpected file format; worksheet not found");
+	if (!worksheet) throw new TypeError("Unexpected file format; worksheet not found");
 
 	// Check the column names to make sure we have the right file
 	const row = worksheet.getRow(1);
-	if (!row)
-		throw new TypeError("Unexpected file format; header row not found");
+	if (!row) throw new TypeError("Unexpected file format; header row not found");
 
 	const headerV = Array.isArray(row.values) ? row.values.slice(1, 26) : [];
 	const headerS = headerV.map((v) => v?.toString() || "");
@@ -138,17 +118,14 @@ async function myProjectAddResolutions(
 	worksheet.eachRow((row, i) => {
 		if (i === 1) return; // skip header
 		if (Array.isArray(row.values)) {
-			const values = row.values
-				.slice(1, 26)
-				.map((v) => v?.toString() || "");
+			const values = row.values.slice(1, 26).map((v) => v?.toString() || "");
 			const comment = parseMyProjectComment(values);
 
 			/* Find comment with matching identifier. */
 			const dbC = dbComments.find((c) => c.C_Index === comment.C_Index);
 			if (dbC && dbC.ApprovedByMotion) {
 				//console.log(`found ${comment.C_Index}`)
-				row.getCell(20).value =
-					(dbC.ResnStatus && mapResnStatus[dbC.ResnStatus]) || "";
+				row.getCell(20).value = (dbC.ResnStatus && mapResnStatus[dbC.ResnStatus]) || "";
 				row.getCell(21).value = fromHtml(dbC.Resolution || "");
 			}
 		}
@@ -157,14 +134,8 @@ async function myProjectAddResolutions(
 	return workbook.xlsx.write(res);
 }
 
-export async function exportResolutionsForMyProject(
-	ballot_id: number,
-	buffer: Buffer,
-	res: Response
-) {
-	const comments = (await getComments(ballot_id)).filter(
-		(c) => c.ResnStatus && c.ApprovedByMotion
-	);
+export async function exportResolutionsForMyProject(ballot_id: number, buffer: Buffer, res: Response) {
+	const comments = (await getComments(ballot_id)).filter((c) => c.ResnStatus && c.ApprovedByMotion);
 
 	res.attachment("comments_resolved.xlsx");
 	return myProjectAddResolutions(buffer, comments, res);
@@ -179,23 +150,18 @@ const myProjectResultsHeader = [
 	/Affiliation[s]{0,1}(s)/,
 	"Voter Classification",
 	"Current Vote",
-	"Comments",
+	"Comments"
 ] as const;
 
 export async function parseMyProjectResults(filename: string, buffer: Buffer) {
-	const rows = await parseSpreadsheet(
-		filename,
-		buffer,
-		myProjectResultsHeader,
-		1
-	);
+	const rows = await parseSpreadsheet(filename, buffer, myProjectResultsHeader, 1);
 
 	const results = rows.map((c) => {
 		const result: Partial<Result> = {
 			Name: c[0],
 			Email: c[1],
 			Affiliation: c[2],
-			vote: c[4],
+			vote: c[4]
 		};
 		return result;
 	});
@@ -222,7 +188,7 @@ const myProjectRosterHeader = [
 	"Employer",
 	"Affiliation",
 	"Officer Role",
-	"Involvement Level",
+	"Involvement Level"
 ] as const;
 
 const involvementLevelToStatus = {
@@ -233,17 +199,13 @@ const involvementLevelToStatus = {
 	Observer: "Observer",
 	"Corresponding Member": "Other",
 	Member: "Other",
-	"Nearly Member": "Other",
+	"Nearly Member": "Other"
 } as const;
 
-const mapInvolvementLevelToStatus = (involvementLevel: string) =>
+const mapInvolvementLevelToStatus = (involvementLevel: string): MemberStatus =>
 	involvementLevelToStatus[involvementLevel] || "Other";
 
-const activeInvolvementLevel = [
-	"Aspirant Member",
-	"Potential Member",
-	"Voting Member",
-];
+const activeInvolvementLevel = ["Aspirant Member", "Potential Member", "Voting Member"];
 
 const statusToInvolvementLevel = {
 	Observer: "Observer",
@@ -251,11 +213,10 @@ const statusToInvolvementLevel = {
 	"Potential Voter": "Potential Member",
 	Voter: "Voting Member",
 	ExOfficio: "Voting Member",
-	"Non-Voter": "Non-Voting Member",
+	"Non-Voter": "Non-Voting Member"
 } as const;
 
-const mapStatusToInvolvementLevel = (status: string) =>
-	statusToInvolvementLevel[status] || "Observer";
+const mapStatusToInvolvementLevel = (status: string) => statusToInvolvementLevel[status] || "Observer";
 
 const activeStatus = ["Aspirant", "Potential Voter", "Voter"];
 
@@ -267,15 +228,15 @@ type Col = {
 const myProjectRosterColumns: Record<string, Col> = {
 	"SA PIN": {
 		width: 19,
-		set: (m) => m.SAPIN,
+		set: (m) => m.SAPIN
 	},
 	"Last Name": {
 		width: 24,
-		set: (m) => m.LastName,
+		set: (m) => m.LastName
 	},
 	"First Name": {
 		width: 20,
-		set: (m) => m.FirstName,
+		set: (m) => m.FirstName
 	},
 	/*"Middle Name": {
 		width: 18,
@@ -283,7 +244,7 @@ const myProjectRosterColumns: Record<string, Col> = {
 	},*/
 	"Email Address": {
 		width: 41,
-		set: (m) => m.Email,
+		set: (m) => m.Email
 	},
 	/*"Street Address/PO Box": { width: 41 },
 	City: { width: 41 },
@@ -293,35 +254,34 @@ const myProjectRosterColumns: Record<string, Col> = {
 	Phone: { width: 31 },*/
 	Employer: {
 		width: 25,
-		set: (m) => m.Employer,
+		set: (m) => m.Employer
 	},
 	Affiliation: {
 		width: 30,
-		set: (m) => m.Affiliation,
+		set: (m) => m.Affiliation
 	},
 	"Officer Role": { width: 20 },
 	"Involvement Level": {
 		width: 26,
-		set: (m) => mapStatusToInvolvementLevel(m.Status),
-	},
+		set: (m) => mapStatusToInvolvementLevel(m.Status)
+	}
 };
 
 function parseRosterEntry(u: string[]) {
 	const LastName = u[1] || "";
 	const FirstName = u[2] || "";
-	const MI = u[3] || "";
-	const Name = FirstName + (MI ? " " + MI : "") + " " + LastName;
+	const Name = FirstName + " " + LastName;
 	return {
 		SAPIN: parseInt(u[0], 10),
 		Name,
 		LastName,
 		FirstName,
-		MI,
-		Email: u[4] || "",
-		Employer: u[11] || "",
-		Affiliation: u[12] || "",
-		OfficerRole: u[13] || "",
-		Status: mapInvolvementLevelToStatus(u[14]),
+		MI: "",
+		Email: u[3] || "",
+		Employer: u[4] || "",
+		Affiliation: u[5] || "",
+		OfficerRole: u[6] || "",
+		Status: mapInvolvementLevelToStatus(u[7])
 	};
 }
 
@@ -332,9 +292,7 @@ export async function parseMyProjectRosterSpreadsheet(buffer: Buffer) {
 	const rows: string[][] = [];
 	workbook.getWorksheet(1)?.eachRow((row) => {
 		if (Array.isArray(row.values)) {
-			const values = row.values
-				.slice(1, myProjectRosterHeader.length + 1)
-				.map((v) => v?.toString() || "");
+			const values = row.values.slice(1, myProjectRosterHeader.length + 1).map((v) => v?.toString() || "");
 			rows.push(values);
 		}
 	});
@@ -351,11 +309,7 @@ export async function parseMyProjectRosterSpreadsheet(buffer: Buffer) {
 /*
  * generate MyProject roster spreadsheet
  */
-export async function genMyProjectRosterSpreadsheet(
-	user: UserContext,
-	members: Member[],
-	res: Response
-) {
+export async function genMyProjectRosterSpreadsheet(user: UserContext, members: Member[], res: Response) {
 	const workbook = new ExcelJS.Workbook();
 	workbook.creator = user.Name;
 	workbook.created = new Date();
@@ -395,17 +349,13 @@ export async function updateMyProjectRoster(
 
 	const headerRow = ws.getRow(1);
 	if (!Array.isArray(headerRow.values)) throw new Error("Bad header row");
-	const headerValues = headerRow.values
-		.slice(1, myProjectCommentsHeader.length + 1)
-		.map((v) => v?.toString() || "");
+	const headerValues = headerRow.values.slice(1, myProjectCommentsHeader.length + 1).map((v) => v?.toString() || "");
 	validateSpreadsheetHeader(headerValues, myProjectRosterHeader);
 
 	const sapinColNum = myProjectRosterHeader.indexOf("SA PIN") + 1;
 	const emailColNum = myProjectRosterHeader.indexOf("Email Address") + 1;
-	const involvementLevelColNum =
-		myProjectRosterHeader.indexOf("Involvement Level") + 1;
-	if (sapinColNum <= 0 || emailColNum <= 0 || involvementLevelColNum <= 0)
-		throw new Error("indexing error");
+	const involvementLevelColNum = myProjectRosterHeader.indexOf("Involvement Level") + 1;
+	if (sapinColNum <= 0 || emailColNum <= 0 || involvementLevelColNum <= 0) throw new Error("indexing error");
 
 	const unchangedRows: number[] = []; // row numbers, highest to lowest
 	ws.eachRow((row) => {
@@ -413,26 +363,18 @@ export async function updateMyProjectRoster(
 		const sapin = Number(row.getCell(sapinColNum).text);
 		const email = row.getCell(emailColNum).text.toLowerCase();
 		const involvementLevel = row.getCell(involvementLevelColNum).text;
-		const currentlyActive =
-			activeInvolvementLevel.includes(involvementLevel);
+		const currentlyActive = activeInvolvementLevel.includes(involvementLevel);
 
 		let memberIndex = members.findIndex((m) => m.SAPIN === sapin);
-		if (memberIndex < 0)
-			memberIndex = members.findIndex(
-				(m) => m.Email.toLowerCase() === email
-			);
+		if (memberIndex < 0) memberIndex = members.findIndex((m) => m.Email.toLowerCase() === email);
 		if (memberIndex >= 0) {
 			// Member is in our database
 			const m = members[memberIndex];
 			members.splice(memberIndex, 1); // Handled this member so remove from list
 			const newInvolvementLevel = statusToInvolvementLevel[m.Status];
-			const newlyActive =
-				activeInvolvementLevel.includes(newInvolvementLevel);
+			const newlyActive = activeInvolvementLevel.includes(newInvolvementLevel);
 			// No change needed if the member is not currently active or has not become active
-			if (
-				(!currentlyActive && !newlyActive) ||
-				involvementLevel === newInvolvementLevel
-			) {
+			if ((!currentlyActive && !newlyActive) || involvementLevel === newInvolvementLevel) {
 				unchangedRows.unshift(row.number);
 				return;
 			}
@@ -455,7 +397,7 @@ export async function updateMyProjectRoster(
 		}); too slow */
 		const workbook2 = new ExcelJS.Workbook();
 		const ws2 = workbook2.addWorksheet("Roster Changes", {
-			properties: ws.properties,
+			properties: ws.properties
 		});
 		ws.eachRow((row) => {
 			if (!unchangedRows.includes(row.number)) {

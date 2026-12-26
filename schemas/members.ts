@@ -1,35 +1,21 @@
 import { z } from "zod";
 import { datetimeSchema } from "./common.js";
 
-export const activeMemberStatusValues = [
-	"Observer",
-	"Aspirant",
-	"Potential Voter",
-	"Voter",
-	"ExOfficio",
-] as const;
-export const memberStatusValues = [
-	"Non-Voter",
-	...activeMemberStatusValues,
-	"Obsolete",
-] as const;
+export const activeMemberStatusValues = ["Observer", "Aspirant", "Potential Voter", "Voter", "ExOfficio"] as const;
+export const memberStatusValues = ["Non-Voter", ...activeMemberStatusValues, "Obsolete"] as const;
 
 export const memberStatusSchema = z.enum(memberStatusValues);
 export type MemberStatus = z.infer<typeof memberStatusSchema>;
 
 // Historically we allowed additional values
-export const statusExtendedSchema = z.enum([
-	...memberStatusSchema.options,
-	"Nearly Voter",
-	"",
-]);
+export const statusExtendedSchema = z.enum([...memberStatusSchema.options, "Nearly Voter", ""]);
 
 const statusChangeEntrySchema = z.object({
 	id: z.number(),
 	Date: z.union([datetimeSchema, z.iso.date()]).nullable(),
 	OldStatus: z.string(),
 	NewStatus: z.string(),
-	Reason: z.string(),
+	Reason: z.string()
 });
 
 const contactEmailSchema = z.object({
@@ -37,7 +23,7 @@ const contactEmailSchema = z.object({
 	Email: z.string(), //.email(),
 	DateAdded: z.nullable(datetimeSchema),
 	Primary: z.boolean(),
-	Broken: z.boolean(),
+	Broken: z.boolean()
 });
 
 export const contactInfoSchema = z.object({
@@ -48,7 +34,7 @@ export const contactInfoSchema = z.object({
 	Zip: z.string(),
 	Country: z.string(),
 	Phone: z.optional(z.string()),
-	Fax: z.optional(z.string()),
+	Fax: z.optional(z.string())
 });
 
 const userSchema = z.object({
@@ -60,7 +46,7 @@ const userSchema = z.object({
 	Email: z.string(), //.email(), // Member account email (alternate unique identifier for IEEE SA account)
 	Employer: z.string(), // Member declared employer
 	ContactInfo: contactInfoSchema.nullable(),
-	ContactEmails: z.array(contactEmailSchema),
+	ContactEmails: z.array(contactEmailSchema)
 });
 
 const groupMemberSchema = z.object({
@@ -76,7 +62,7 @@ const groupMemberSchema = z.object({
 	DateAdded: z.nullable(datetimeSchema), // Date member was added
 	MemberID: z.number().nullable(), // Member identifier from Adrian's Access database
 	Notes: z.string().nullable(),
-	InRoster: z.boolean(), // Present in MyProject roster
+	InRoster: z.boolean() // Present in MyProject roster
 });
 
 export const memberSchema = userSchema.extend(groupMemberSchema.shape);
@@ -87,7 +73,7 @@ export const memberQuerySchema = z
 		SAPIN: z.union([z.number(), z.array(z.number())]),
 		Status: z.union([z.string(), z.array(z.string())]),
 		groupId: z.union([z.string(), z.array(z.string())]),
-		InRoster: z.boolean(),
+		InRoster: z.boolean()
 	})
 	.partial();
 
@@ -99,20 +85,20 @@ export const memberCreateSchema = userSchema
 		MI: true,
 		LastName: true,
 		Email: true,
-		Employer: true,
+		Employer: true
 	})
 	.extend(
 		userSchema
 			.pick({
 				ContactInfo: true,
-				ContactEmails: true,
+				ContactEmails: true
 			})
 			.partial().shape
 	)
 	.extend(
 		groupMemberSchema.pick({
 			Affiliation: true,
-			Status: true,
+			Status: true
 		}).shape
 	)
 	.extend(
@@ -123,18 +109,16 @@ export const memberCreateSchema = userSchema
 				StatusChangeOverride: true,
 				DateAdded: true,
 				MemberID: true,
-				Notes: true,
+				Notes: true
 			})
 			.partial().shape
 	);
 
 export const memberCreatesSchema = z.array(memberCreateSchema);
-export const memberChangeSchema = memberSchema
-	.extend({ StatusChangeReason: z.string() })
-	.partial();
+export const memberChangeSchema = memberSchema.extend({ StatusChangeReason: z.string() }).partial();
 export const memberUpdateSchema = z.object({
 	id: z.number(),
-	changes: memberChangeSchema,
+	changes: memberChangeSchema
 });
 export const memberUpdatesSchema = z.array(memberUpdateSchema);
 export const memberIdsSchema = z.array(z.number());
@@ -144,25 +128,24 @@ export type UpdateRosterOptions = {
 	removeUnchanged?: boolean;
 };
 
-export const membersExportFormatValues = [
-	"dvl",
-	"public",
-	"registration",
-	"publication",
-] as const;
+export const membersExportFormatValues = ["dvl", "public", "registration", "publication"] as const;
 export const membersExportQuerySchema = z.object({
 	status: memberStatusSchema.array().optional(),
 	format: z.enum(membersExportFormatValues).optional(),
-	date: z.string().optional(),
+	date: z.string().optional()
 });
 export type MembersExportQuery = z.infer<typeof membersExportQuerySchema>;
+
+export const membersUploadFormatValues = ["roster", "members", "sapins", "emails", "history"] as const;
+export const membersUploadFormatSchema = z.enum(membersUploadFormatValues);
+export type MembersUploadFormat = z.infer<typeof membersUploadFormatSchema>;
 
 /* Member info available to all */
 export const userMemberSchema = z.object({
 	SAPIN: z.number(),
 	Name: z.string(),
 	Status: memberStatusSchema,
-	Email: z.string().optional(), // Only available to users with admin rights
+	Email: z.string().optional() // Only available to users with admin rights
 });
 export const userMembersSchema = userMemberSchema.array();
 

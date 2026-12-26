@@ -11,7 +11,8 @@ import {
 	memberUpdatesSchema,
 	memberIdsSchema,
 	UpdateRosterOptions,
-	membersExportQuerySchema
+	membersExportQuerySchema,
+	membersUploadFormatSchema
 } from "@802tools/schemas/members.js";
 import {
 	getMembers,
@@ -27,7 +28,6 @@ import {
 	addMembers,
 	deleteMembers,
 	uploadMembers,
-	importMyProjectRoster,
 	exportMyProjectRoster,
 	updateMyProjectRosterWithMemberStatus,
 	exportMembersPublic,
@@ -210,20 +210,9 @@ async function getUser(req: Request, res: Response, next: NextFunction) {
 async function postUpload(req: Request, res: Response, next: NextFunction) {
 	try {
 		const group = req.group!;
-		const format = req.params.format as string;
+		const format = membersUploadFormatSchema.parse(req.params.format as string);
 		const { filename, buffer } = fileBufferOrThrow(req);
 		const data = await uploadMembers(group.id, format, filename, buffer);
-		res.json(data);
-	} catch (error) {
-		next(error);
-	}
-}
-
-async function postMyProjectRoster(req: Request, res: Response, next: NextFunction) {
-	try {
-		const group = req.group!;
-		const { filename, buffer } = fileBufferOrThrow(req);
-		const data = await importMyProjectRoster(group.id, filename, buffer);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -315,7 +304,6 @@ router
 	.all(/(.*)/, validatePermissions)
 	.get("/user", getUser)
 	.post("/upload/:format", postUpload)
-	.post("/MyProjectRoster", postMyProjectRoster)
 	.patch("/MyProjectRoster", patchMyProjectRoster)
 	.get("/MyProjectRoster", getMyProjectRoster)
 	.get("/public", getPublic)
