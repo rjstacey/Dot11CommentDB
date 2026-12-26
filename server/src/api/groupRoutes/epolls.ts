@@ -7,7 +7,7 @@
  */
 import { Request, Response, NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import { ForbiddenError } from "@/utils/index.js";
+import { BadRequestError, ForbiddenError } from "@/utils/index.js";
 import { getEpolls } from "@/services/epoll.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
@@ -30,7 +30,11 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 async function getAll(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupName = req.group!.name;
-		const n = typeof req.query.n === "string" ? Number(req.query.n) : 20;
+		let n: number | undefined;
+		if (typeof req.query.n === "string") {
+			n = Number(req.query.n);
+			if (isNaN(n)) throw new BadRequestError("Query parameter `n` must be a number");
+		}
 		const data = await getEpolls(req.user, groupName, n);
 		res.json(data);
 	} catch (error) {

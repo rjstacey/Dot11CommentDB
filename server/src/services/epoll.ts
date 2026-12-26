@@ -17,7 +17,7 @@ function parseDateTime(dateStr: string) {
 	dateStr = dateStr.slice(0, 20);
 	return (
 		DateTime.fromFormat(dateStr, "dd-MMM-yyyy HH:mm:ss", {
-			zone: "America/New_York",
+			zone: "America/New_York"
 		}).toISO() || ""
 	);
 }
@@ -42,7 +42,7 @@ function parseEpollsPage(body: string): Epoll[] {
 				topic: $(tds.eq(2)).children().eq(0).text(), // <p class="prose">
 				document: $(tds.eq(3)).children().eq(0).text(),
 				end: parseDateTime($(tds.eq(4)).children().eq(0).text()), // <div class="date_time">
-				resultsSummary: tds.eq(5).text(),
+				resultsSummary: tds.eq(5).text()
 			};
 			epolls.push(epoll);
 		});
@@ -56,19 +56,10 @@ function parseEpollsPage(body: string): Epoll[] {
  *
  * @param n number of entries to get
  */
-export async function getEpolls(
-	user: UserContext,
-	groupName: string,
-	n: number,
-): Promise<Epoll[]> {
+export async function getEpolls(user: UserContext, groupName: string, n: number = 20): Promise<Epoll[]> {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
-	async function recursivePageGet(
-		epolls: Epoll[],
-		n: number,
-		type: "open" | "closed",
-		page: number,
-	) {
+	async function recursivePageGet(epolls: Epoll[], n: number, type: "open" | "closed", page: number) {
 		//console.log("get epolls n=", n);
 
 		const url = `https://mentor.ieee.org/${groupName}/polls/${type}?n=${page}`;
@@ -113,13 +104,12 @@ export function parseEpollResultsHtml(body: string) {
 			.find("tr.b_data_row")
 			.each(function () {
 				const tds = $(this).find("td");
-				const emailLink =
-					$(tds.eq(2)).children().eq(0).attr("href") || "";
+				const emailLink = $(tds.eq(2)).children().eq(0).attr("href") || "";
 				const result = {
 					Vote: tds.eq(1).text(),
 					Name: tds.eq(2).text(),
 					Email: decodeURIComponent(emailLink.replace("mailto:", "")),
-					Affiliation: tds.eq(3).text(),
+					Affiliation: tds.eq(3).text()
 				};
 				//console.log(result)
 				results.push(result);
@@ -139,7 +129,7 @@ const epollCommentsHeader = [
 	"Page Number",
 	"Subclause",
 	"Line Number",
-	"Proposed Change", //, 'Must Be Satisfied'
+	"Proposed Change" //, 'Must Be Satisfied'
 ];
 
 type EpollComment = {
@@ -189,7 +179,7 @@ function parseEpollComment(cid: number, c: string[]): EpollComment | null {
 		Page,
 		Clause,
 		ProposedChange: c[9] || "",
-		MustSatisfy: c[10] === "1",
+		MustSatisfy: c[10] === "1"
 	};
 	return comment;
 }
@@ -197,15 +187,9 @@ function parseEpollComment(cid: number, c: string[]): EpollComment | null {
 export async function parseEpollComments(
 	startCommentId: number,
 	filename: string,
-	buffer: Buffer,
+	buffer: Buffer
 ): Promise<EpollComment[]> {
-	const rows = await parseSpreadsheet(
-		filename,
-		buffer,
-		epollCommentsHeader,
-		0,
-		epollCommentsHeader.length + 2,
-	);
+	const rows = await parseSpreadsheet(filename, buffer, epollCommentsHeader, 0, epollCommentsHeader.length + 2);
 
 	const comments: EpollComment[] = [];
 	let cid = startCommentId;
@@ -224,15 +208,10 @@ const epollUserCommentsHeader = [
 	"Subclause",
 	"Line Number",
 	"Proposed Change",
-	"Must Be Satisfied",
+	"Must Be Satisfied"
 ];
 
-function parseUserComment(
-	user: UserContext,
-	CommentID: number,
-	C_Index: number,
-	c: string[],
-): EpollComment {
+function parseUserComment(user: UserContext, CommentID: number, C_Index: number, c: string[]): EpollComment {
 	const C_Page = c[2] ? c[2].trim() : "";
 	const C_Line = c[4] ? c[4].trim() : "";
 	const Page = parseCommentPage(C_Page, C_Line);
@@ -257,7 +236,7 @@ function parseUserComment(
 		Page,
 		Clause,
 		ProposedChange: c[5] || "",
-		MustSatisfy,
+		MustSatisfy
 	} satisfies EpollComment;
 }
 
@@ -266,20 +245,13 @@ export async function parseEpollUserComments(
 	startCommentId: number,
 	startIndex: number,
 	filename: string,
-	buffer: Buffer,
+	buffer: Buffer
 ): Promise<EpollComment[]> {
-	const rows = await parseSpreadsheet(
-		filename,
-		buffer,
-		epollUserCommentsHeader,
-		3,
-	);
+	const rows = await parseSpreadsheet(filename, buffer, epollUserCommentsHeader, 3);
 
 	return rows
-		.map((row, index) =>
-			parseUserComment(user, startCommentId + index, startIndex + index, row),
-		)
-		.filter(c => c.Comment);	// only keep rows with a comment
+		.map((row, index) => parseUserComment(user, startCommentId + index, startIndex + index, row))
+		.filter((c) => c.Comment); // only keep rows with a comment
 }
 
 const epollResultsHeader = ["SA PIN", "Date", "Vote", "Email"];
@@ -290,16 +262,13 @@ type EpollResult = {
 	Vote: string;
 };
 
-export async function parseEpollResults(
-	filename: string,
-	buffer: Buffer,
-): Promise<EpollResult[]> {
+export async function parseEpollResults(filename: string, buffer: Buffer): Promise<EpollResult[]> {
 	const rows = await parseSpreadsheet(filename, buffer, epollResultsHeader);
 
 	return rows.map((c) => ({
 		SAPIN: Number(c[0]),
 		//Date: c[1],
 		Vote: c[2],
-		Email: c[3],
+		Email: c[3]
 	}));
 }
