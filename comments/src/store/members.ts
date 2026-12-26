@@ -1,13 +1,8 @@
-import {
-	createSlice,
-	createEntityAdapter,
-	createSelector,
-	PayloadAction,
-} from "@reduxjs/toolkit";
+import { createSlice, createEntityAdapter, createSelector, PayloadAction } from "@reduxjs/toolkit";
 import { fetcher, setError } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
-import { UserMember, userMembersSchema } from "@802tools/schemas/members";
+import { type UserMember, userMembersSchema } from "@802tools/schemas/members";
 
 export type { UserMember };
 
@@ -24,7 +19,7 @@ const initialState = dataAdapter.getInitialState<ExtraState>({
 	valid: false,
 	loading: false,
 	groupName: null,
-	lastLoad: null,
+	lastLoad: null
 });
 
 const dataSet = "members";
@@ -50,8 +45,8 @@ const slice = createSlice({
 		getFailure(state) {
 			state.loading = false;
 			state.lastLoad = null;
-		},
-	},
+		}
+	}
 });
 
 export default slice;
@@ -61,21 +56,16 @@ const { getPending, getSuccess, getFailure } = slice.actions;
 
 /* Selectors */
 export const selectMembersState = (state: RootState) => state[dataSet];
-export const selectMemberIds = (state: RootState) =>
-	selectMembersState(state).ids;
-export const selectMemberEntities = (state: RootState) =>
-	selectMembersState(state).entities;
-export const selectMember = (state: RootState, sapin: number) =>
-	selectMembersState(state).entities[sapin];
+export const selectMemberIds = (state: RootState) => selectMembersState(state).ids;
+export const selectMemberEntities = (state: RootState) => selectMembersState(state).entities;
+export const selectMember = (state: RootState, sapin: number) => selectMembersState(state).entities[sapin];
 const selectMembersAge = (state: RootState) => {
 	const lastLoad = selectMembersState(state).lastLoad;
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectMembers = createSelector(
-	selectMemberIds,
-	selectMemberEntities,
-	(ids, entities) => ids.map((id) => entities[id]!),
+export const selectMembers = createSelector(selectMemberIds, selectMemberEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!)
 );
 
 export const selectMemberName = (state: RootState, sapin: number) => {
@@ -85,21 +75,19 @@ export const selectMemberName = (state: RootState, sapin: number) => {
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<void>;
+let loadingPromise: Promise<void> | undefined;
 export const loadMembers =
 	(groupName: string): AppThunk =>
 	(dispatch, getState) => {
 		const state = getState();
 		const currentGroupName = selectMembersState(state).groupName;
 		if (currentGroupName === groupName) {
-			if (loading) return loadingPromise;
+			if (loadingPromise) return loadingPromise;
 			const age = selectMembersAge(state);
 			if (age && age < AGE_STALE) return Promise.resolve();
 		}
 		dispatch(getPending({ groupName }));
 		const url = `/api/${groupName}/members/user`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
@@ -111,7 +99,7 @@ export const loadMembers =
 				dispatch(setError("GET " + url, error));
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};

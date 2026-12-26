@@ -124,21 +124,19 @@ export const { selectUiProperties } = epollsSelectors;
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<void>;
+let loadingPromise: Promise<void> | undefined;
 export const loadEpolls =
 	(groupName: string, n = 20, force = false): AppThunk<void> =>
 	(dispatch, getState) => {
 		const state = getState();
 		const current = selectEpollsState(state);
 		if (groupName === current.groupName && n === current.n) {
-			if (loading) return loadingPromise;
+			if (loadingPromise) return loadingPromise;
 			const age = selectEpollsAge(state);
 			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
 		dispatch(getPending({ groupName, n }));
 		const url = `/api/${groupName}/epolls`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url, { n })
 			.then((response: unknown) => {
@@ -150,7 +148,7 @@ export const loadEpolls =
 				dispatch(setError("GET " + url, error));
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};

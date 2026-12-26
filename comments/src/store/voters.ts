@@ -99,21 +99,19 @@ export const { selectUiProperties } = votersSelectors;
 const baseUrl = "/api/voters";
 
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<void>;
+let loadingPromise: Promise<void> | undefined;
 export const loadVoters =
 	(ballotId: number, force = false): AppThunk =>
 	(dispatch, getState) => {
 		const state = getState();
 		const currentBallotId = selectVotersState(state).ballotId;
 		if (currentBallotId === ballotId) {
-			if (loading) return loadingPromise;
+			if (loadingPromise) return loadingPromise;
 			const age = selectVotersAge(state);
 			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
 		dispatch(getPending({ ballotId }));
 		const url = `${baseUrl}/${ballotId}`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
@@ -127,7 +125,7 @@ export const loadVoters =
 				dispatch(setError("GET " + url, error));
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};
