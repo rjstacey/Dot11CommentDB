@@ -11,13 +11,9 @@ import {
 	selectMeetingsAge,
 	MeetingCreate,
 	MeetingUpdate,
-	MeetingsQuery,
+	MeetingsQuery
 } from "./meetingsSelectors";
-import {
-	meetingsGetResponse,
-	meetingsUpdateResponse,
-	MeetingsUpdateResponse,
-} from "@802tools/schemas/meetings";
+import { meetingsGetResponse, meetingsUpdateResponse, MeetingsUpdateResponse } from "@802tools/schemas/meetings";
 
 export const meetingsActions = slice.actions;
 
@@ -34,11 +30,10 @@ const {
 	toggleSelected,
 	setSelectedSlots,
 	toggleSelectedSlots,
-	setPanelIsSplit,
+	setPanelIsSplit
 } = slice.actions;
 
-export const setMeetingsCurrentPanelIsSplit = (isSplit: boolean) =>
-	setPanelIsSplit({ isSplit });
+export const setMeetingsCurrentPanelIsSplit = (isSplit: boolean) => setPanelIsSplit({ isSplit });
 
 export {
 	setProperty as setUiProperty,
@@ -48,37 +43,31 @@ export {
 	setSelectedSlots,
 	toggleSelectedSlots,
 	upsertMany as upsertMeetings,
-	clearMeetings,
+	clearMeetings
 };
 
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<void>;
+let loadingPromise: Promise<void> | undefined;
 export const loadMeetings =
 	(
 		groupName: string,
 		query?: MeetingsQuery, //LoadMeetingsConstraints,
-		force = false,
+		force = false
 	): AppThunk<void> =>
 	(dispatch, getState) => {
 		const state = getState();
 		const current = selectMeetingsState(state);
-		if (
-			current.groupName === groupName &&
-			shallowEqual(current.query, query)
-		) {
-			if (loading) return loadingPromise;
+		if (current.groupName === groupName && shallowEqual(current.query, query)) {
+			if (loadingPromise) return loadingPromise;
 			const age = selectMeetingsAge(state);
 			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
 		dispatch(getPending({ groupName, query }));
 		const url = `/api/${groupName}/meetings`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url, query)
 			.then((response) => {
-				const { meetings, webexMeetings } =
-					meetingsGetResponse.parse(response);
+				const { meetings, webexMeetings } = meetingsGetResponse.parse(response);
 				dispatch(getSuccess(meetings));
 				dispatch(setSelectedSlots([]));
 				dispatch(setWebexMeetings(webexMeetings));
@@ -88,7 +77,7 @@ export const loadMeetings =
 				dispatch(setError("GET " + url, error));
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};

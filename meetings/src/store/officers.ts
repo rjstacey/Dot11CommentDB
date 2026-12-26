@@ -1,9 +1,4 @@
-import {
-	createSlice,
-	createEntityAdapter,
-	createSelector,
-	PayloadAction,
-} from "@reduxjs/toolkit";
+import { createSlice, createEntityAdapter, createSelector, PayloadAction } from "@reduxjs/toolkit";
 import type { EntityId } from "@reduxjs/toolkit";
 
 import { fetcher, setError } from "@802tools/common";
@@ -25,7 +20,7 @@ const initialState = dataAdapter.getInitialState<ExtraState>({
 	valid: false,
 	loading: false,
 	groupName: null,
-	lastLoad: null,
+	lastLoad: null
 });
 
 export type OfficersState = typeof initialState;
@@ -53,8 +48,8 @@ const slice = createSlice({
 		getFailure(state) {
 			state.loading = false;
 			state.lastLoad = null;
-		},
-	},
+		}
+	}
 });
 
 export default slice;
@@ -69,45 +64,34 @@ const selectOfficersAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectOfficerIds = (state: RootState) =>
-	selectOfficersState(state).ids;
-export const selectOfficerEntities = (state: RootState) =>
-	selectOfficersState(state).entities;
+export const selectOfficerIds = (state: RootState) => selectOfficersState(state).ids;
+export const selectOfficerEntities = (state: RootState) => selectOfficersState(state).entities;
 export function selectGroupOfficers(state: OfficersState, group_id: EntityId) {
 	const { ids, entities } = state;
-	return ids
-		.filter((id) => entities[id]!.group_id === group_id)
-		.map((id) => entities[id]!);
+	return ids.filter((id) => entities[id]!.group_id === group_id).map((id) => entities[id]!);
 }
-const selectOfficers = createSelector(
-	selectOfficerIds,
-	selectOfficerEntities,
-	(ids, entities) => ids.map((id) => entities[id]!)
+const selectOfficers = createSelector(selectOfficerIds, selectOfficerEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!)
 );
 
-export const createGroupOfficersSelector = (
-	state: RootState,
-	group_id: EntityId
-) => createSelector(selectOfficersState, () => group_id, selectGroupOfficers);
+export const createGroupOfficersSelector = (state: RootState, group_id: EntityId) =>
+	createSelector(selectOfficersState, () => group_id, selectGroupOfficers);
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<Officer[]>;
+let loadingPromise: Promise<Officer[]> | undefined;
 export const loadOfficers =
 	(groupName: string): AppThunk<Officer[]> =>
 	(dispatch, getState) => {
 		const state = getState();
 		const { groupName: currentGroupName } = selectOfficersState(state);
 		if (currentGroupName === groupName) {
-			if (loading) return loadingPromise;
+			if (loadingPromise) return loadingPromise;
 			const age = selectOfficersAge(state);
-			if (age && age < AGE_STALE)
-				return Promise.resolve(selectOfficers(state));
+			if (age && age < AGE_STALE) return Promise.resolve(selectOfficers(state));
 		}
 		dispatch(getPending({ groupName }));
 		const url = `/api/${groupName}/officers`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
@@ -121,7 +105,7 @@ export const loadOfficers =
 				return selectOfficers(getState());
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};

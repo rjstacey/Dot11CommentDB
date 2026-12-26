@@ -1,22 +1,12 @@
 import { createSelector, createAction, type EntityId } from "@reduxjs/toolkit";
 import { DateTime } from "luxon";
 
-import {
-	createAppTableDataSlice,
-	FieldType,
-	fetcher,
-	displayDate,
-	getAppTableDataSelectors,
-} from "@802tools/common";
+import { createAppTableDataSlice, FieldType, fetcher, displayDate, getAppTableDataSelectors } from "@802tools/common";
 
 import type { RootState, AppThunk } from ".";
 import { setError } from ".";
 import { selectCurrentSessionId } from "./current";
-import {
-	selectGroupEntities,
-	selectTopLevelGroupByName,
-	AccessLevel,
-} from "./groups";
+import { selectGroupEntities, selectTopLevelGroupByName, AccessLevel } from "./groups";
 
 import {
 	Session,
@@ -25,7 +15,7 @@ import {
 	SessionCreate,
 	SessionChanges,
 	sessionSchema,
-	sessionsSchema,
+	sessionsSchema
 } from "@802tools/schemas/sessions";
 
 export type { Session, Room, Timeslot, SessionCreate, SessionChanges };
@@ -35,18 +25,16 @@ export const SessionTypeLabels = {
 	p: "Plenary",
 	i: "Interim",
 	o: "Other",
-	g: "General",
+	g: "General"
 } as const;
 
 export type SessionType = keyof typeof SessionTypeLabels;
 
 export const SessionTypeOptions = Object.entries(SessionTypeLabels).map(
-	([value, label]) =>
-		({ value, label }) as { value: SessionType; label: string },
+	([value, label]) => ({ value, label }) as { value: SessionType; label: string }
 );
 
-export const displaySessionType = (type: SessionType | null) =>
-	type ? SessionTypeLabels[type] : "";
+export const displaySessionType = (type: SessionType | null) => (type ? SessionTypeLabels[type] : "");
 
 export type Credit = "Normal" | "Extra" | "Zero" | "Other";
 
@@ -69,7 +57,7 @@ export function getCredit(creditStr: string): {
 	return {
 		credit,
 		creditOverrideNumerator,
-		creditOverrideDenominator,
+		creditOverrideDenominator
 	};
 }
 
@@ -79,9 +67,7 @@ export function getSessionDates(session: Session): string[] {
 	const end = DateTime.fromISO(session.endDate).plus({ days: 1 });
 	const nDays = end.diff(start, "days").days;
 	if (nDays > 0) {
-		dates = new Array(nDays)
-			.fill(null)
-			.map((d, i) => start.plus({ days: i }).toISODate()!);
+		dates = new Array(nDays).fill(null).map((d, i) => start.plus({ days: i }).toISODate()!);
 	}
 	return dates;
 }
@@ -93,21 +79,21 @@ export const fields = {
 	type: {
 		label: "Session type",
 		dataRenderer: displaySessionType,
-		options: SessionTypeOptions,
+		options: SessionTypeOptions
 	},
 	groupId: { label: "Organizing group ID" },
 	groupName: { label: "Organizing group" },
 	imatMeetingId: {
-		label: "IMAT meeting" /*, dataRenderer: displayImatMeetingId*/,
+		label: "IMAT meeting" /*, dataRenderer: displayImatMeetingId*/
 	},
 	startDate: {
 		label: "Start",
 		dataRenderer: displayDate,
-		type: FieldType.DATE,
+		type: FieldType.DATE
 	},
 	endDate: { label: "End", dataRenderer: displayDate, type: FieldType.DATE },
 	timezone: { label: "Timezone" },
-	attendees: { label: "Attendees" },
+	attendees: { label: "Attendees" }
 };
 
 /*
@@ -119,8 +105,7 @@ type ExtraState = {
 };
 const initialState: ExtraState = { groupName: null, lastLoad: null };
 const sortComparer = (a: Session, b: Session) =>
-	DateTime.fromISO(b.startDate).toMillis() -
-	DateTime.fromISO(a.startDate).toMillis();
+	DateTime.fromISO(b.startDate).toMillis() - DateTime.fromISO(a.startDate).toMillis();
 const dataSet = "sessions";
 const slice = createAppTableDataSlice({
 	name: dataSet,
@@ -139,16 +124,16 @@ const slice = createAppTableDataSlice({
 						state.groupName = groupName;
 						dataAdapter.removeAll(state);
 					}
-				},
+				}
 			)
 			.addMatcher(
 				(action) => action.type === clearSessions.toString(),
 				(state) => {
 					dataAdapter.removeAll(state);
 					state.valid = false;
-				},
+				}
 			);
-	},
+	}
 });
 
 export default slice;
@@ -156,17 +141,8 @@ export default slice;
 /* Slice actions */
 export const sessionsActions = slice.actions;
 
-const {
-	getSuccess,
-	getFailure,
-	updateOne,
-	addOne,
-	setOne,
-	removeMany,
-	setSelected,
-	setUiProperties,
-	setPanelIsSplit,
-} = slice.actions;
+const { getSuccess, getFailure, updateOne, addOne, setOne, removeMany, setSelected, setUiProperties, setPanelIsSplit } =
+	slice.actions;
 
 export { setSelected, setUiProperties, setPanelIsSplit };
 
@@ -181,14 +157,10 @@ const selectSessionsAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectSessionIds = (state: RootState) =>
-	selectSessionsState(state).ids;
-export const selectSessionEntities = (state: RootState) =>
-	selectSessionsState(state).entities;
-const selectSessionsGroupName = (state: RootState) =>
-	selectSessionsState(state).groupName;
-export const selectSessionsSelected = (state: RootState) =>
-	selectSessionsState(state).selected;
+export const selectSessionIds = (state: RootState) => selectSessionsState(state).ids;
+export const selectSessionEntities = (state: RootState) => selectSessionsState(state).entities;
+const selectSessionsGroupName = (state: RootState) => selectSessionsState(state).groupName;
+export const selectSessionsSelected = (state: RootState) => selectSessionsState(state).selected;
 
 export const selectCurrentSession = (state: RootState) => {
 	const id = selectCurrentSessionId(state);
@@ -196,10 +168,8 @@ export const selectCurrentSession = (state: RootState) => {
 	return entities[id!];
 };
 
-export const selectSessions = createSelector(
-	selectSessionIds,
-	selectSessionEntities,
-	(ids, entities) => ids.map((id) => entities[id]!),
+export const selectSessions = createSelector(selectSessionIds, selectSessionEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!)
 );
 
 export const selectSessionByNumber = (state: RootState, number: number) => {
@@ -207,10 +177,7 @@ export const selectSessionByNumber = (state: RootState, number: number) => {
 	return sessions.find((session) => session.number === number);
 };
 
-export const selectSessionByImatMeetingId = (
-	state: RootState,
-	imatMeetingId: number,
-) => {
+export const selectSessionByImatMeetingId = (state: RootState, imatMeetingId: number) => {
 	const sessions = selectSessions(state);
 	return sessions.find((session) => session.imatMeetingId === imatMeetingId);
 };
@@ -225,48 +192,41 @@ export const selectSyncedSessionEntities = createSelector(
 	(sessions, groupEntities) => {
 		const entities: Record<EntityId, SyncedSession> = {};
 		for (const [id, session] of Object.entries(sessions)) {
-			const group = session!.groupId
-				? groupEntities[session!.groupId]
-				: undefined;
+			const group = session!.groupId ? groupEntities[session!.groupId] : undefined;
 			entities[id] = {
 				...session!,
-				groupName: group ? group.name : "Unknown",
+				groupName: group ? group.name : "Unknown"
 			};
 		}
 		return entities;
-	},
+	}
 );
 
 export const sessionsSelectors = getAppTableDataSelectors(selectSessionsState, {
-	selectEntities: selectSyncedSessionEntities,
+	selectEntities: selectSyncedSessionEntities
 });
 
 export const selectUserSessionsAccess = (state: RootState) => {
 	const { groupName } = selectSessionsState(state);
-	const group = groupName
-		? selectTopLevelGroupByName(state, groupName)
-		: undefined;
+	const group = groupName ? selectTopLevelGroupByName(state, groupName) : undefined;
 	return group?.permissions.meetings || AccessLevel.none;
 };
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<Session[]>;
+let loadingPromise: Promise<Session[]> | undefined;
 export const loadSessions =
 	(groupName: string, force = false): AppThunk<Session[]> =>
 	(dispatch, getState) => {
 		const state = getState();
 		const currentGroupName = selectSessionsState(state).groupName;
 		if (currentGroupName === groupName) {
-			if (loading) return loadingPromise;
+			if (loadingPromise) return loadingPromise;
 			const age = selectSessionsAge(state);
-			if (!force && age && age < AGE_STALE)
-				return Promise.resolve(selectSessions(state));
+			if (!force && age && age < AGE_STALE) return Promise.resolve(selectSessions(state));
 		}
 		dispatch(getPending({ groupName }));
 		const url = `/api/${groupName}/sessions`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response) => {
@@ -280,7 +240,7 @@ export const loadSessions =
 				return [];
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};
@@ -336,8 +296,7 @@ export const deleteSessions =
 /*
  * Functions to convert date/slot/room to/from id
  */
-export const toSlotId = (date: string, slotId: number, roomId: number) =>
-	`${date}/${slotId}/${roomId}`;
+export const toSlotId = (date: string, slotId: number, roomId: number) => `${date}/${slotId}/${roomId}`;
 export const fromSlotId = (id: string) => {
 	const p = id.split("/");
 	return [p[0], parseInt(p[1]), parseInt(p[2])] as const;

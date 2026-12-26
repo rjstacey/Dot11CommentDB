@@ -7,54 +7,36 @@ import {
 	selectWebexMeetingsAge,
 	selectWebexMeetingsState,
 	WebexMeeting,
-	WebexMeetingChange,
+	WebexMeetingChange
 } from "./webexMeetingsSelectors";
 import { webexMeetingsSchema, WebexMeetingsQuery } from "@802tools/schemas/webex";
 
 export const webexMeetingsActions = slice.actions;
 
-const {
-	getSuccess,
-	getFailure,
-	removeMany,
-	addMany,
-	upsertMany,
-	setMany,
-	setSelected,
-	setProperty,
-} = slice.actions;
+const { getSuccess, getFailure, removeMany, addMany, upsertMany, setMany, setSelected, setProperty } = slice.actions;
 
 export {
 	getSuccess as setWebexMeetings,
 	upsertMany as upsertWebexMeetings,
 	setSelected,
 	setProperty as setUiProperty,
-	clearWebexMeetings,
+	clearWebexMeetings
 };
 
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<void>;
+let loadingPromise: Promise<void> | undefined;
 export const loadWebexMeetings =
-	(
-		groupName: string,
-		query?: WebexMeetingsQuery,
-		force = false
-	): AppThunk<void> =>
+	(groupName: string, query?: WebexMeetingsQuery, force = false): AppThunk<void> =>
 	(dispatch, getState) => {
 		const state = getState();
 		const current = selectWebexMeetingsState(state);
-		if (
-			current.groupName === groupName &&
-			shallowEqual(current.query, query)
-		) {
-			if (loading) return loadingPromise;
+		if (current.groupName === groupName && shallowEqual(current.query, query)) {
+			if (loadingPromise) return loadingPromise;
 			const age = selectWebexMeetingsAge(state);
 			if (!force && age && age < AGE_STALE) return Promise.resolve();
 		}
 		dispatch(getPending({ groupName, query }));
 		const url = `/api/${groupName}/webex/meetings`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url, query)
 			.then((response: unknown) => {
@@ -66,16 +48,13 @@ export const loadWebexMeetings =
 				dispatch(setError("GET " + url, error));
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};
 
 export const addWebexMeeting =
-	(
-		accountId: number,
-		webexMeeting: Omit<WebexMeetingChange, "accountId" | "id">
-	): AppThunk<string | null> =>
+	(accountId: number, webexMeeting: Omit<WebexMeetingChange, "accountId" | "id">): AppThunk<string | null> =>
 	async (dispatch, getState) => {
 		const { groupName } = selectWebexMeetingsState(getState());
 		const url = `/api/${groupName}/webex/meetings`;
@@ -84,8 +63,7 @@ export const addWebexMeeting =
 		try {
 			const response = await fetcher.post(url, meetings);
 			webexMeetings = webexMeetingsSchema.parse(response);
-			if (webexMeetings.length !== 1)
-				throw new Error("Unexpected response to POST " + url);
+			if (webexMeetings.length !== 1) throw new Error("Unexpected response to POST " + url);
 		} catch (error) {
 			dispatch(setError("POST " + url, error));
 			return null;
@@ -122,7 +100,7 @@ export const deleteWebexMeetings =
 		const url = `/api/${groupName}/webex/meetings`;
 		const meetings = webexMeetings.map(({ accountId, id }) => ({
 			accountId,
-			id,
+			id
 		}));
 		const ids = meetings.map((m) => m.id);
 		try {

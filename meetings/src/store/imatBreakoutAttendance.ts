@@ -1,24 +1,12 @@
 import { createAction, createSelector } from "@reduxjs/toolkit";
 
-import {
-	fetcher,
-	createAppTableDataSlice,
-	getAppTableDataSelectors,
-	FieldType,
-	Fields,
-} from "@802tools/common";
+import { fetcher, createAppTableDataSlice, getAppTableDataSelectors, FieldType, Fields } from "@802tools/common";
 
 import type { AppThunk, RootState } from ".";
 import { setError } from ".";
 import { selectImatMeetingEntities } from "./imatMeetings";
-import {
-	selectBreakoutMeetingId,
-	selectBreakoutEntities,
-} from "./imatBreakouts";
-import {
-	imatBreakoutAttendancesSchema,
-	ImatBreakoutAttendance,
-} from "@802tools/schemas/imat";
+import { selectBreakoutMeetingId, selectBreakoutEntities } from "./imatBreakouts";
+import { imatBreakoutAttendancesSchema, ImatBreakoutAttendance } from "@802tools/schemas/imat";
 
 export type { ImatBreakoutAttendance };
 
@@ -27,7 +15,7 @@ export const fields: Fields = {
 	Name: { label: "Name" },
 	Email: { label: "Email" },
 	Affiliation: { label: "Affiliation" },
-	Timestamp: { label: "Timestamp", type: FieldType.DATE },
+	Timestamp: { label: "Timestamp", type: FieldType.DATE }
 };
 
 type ExtraState = {
@@ -41,7 +29,7 @@ const initialState: ExtraState = {
 	groupName: null,
 	imatMeetingId: null,
 	imatBreakoutId: null,
-	lastLoad: null,
+	lastLoad: null
 };
 
 const selectId = (entity: ImatBreakoutAttendance) => entity.SAPIN;
@@ -57,8 +45,7 @@ const slice = createAppTableDataSlice({
 			.addMatcher(
 				(action) => action.type === getPending.toString(),
 				(state, action: ReturnType<typeof getPending>) => {
-					const { groupName, imatMeetingId, imatBreakoutId } =
-						action.payload;
+					const { groupName, imatMeetingId, imatBreakoutId } = action.payload;
 					if (
 						state.groupName !== groupName ||
 						state.imatMeetingId !== imatMeetingId ||
@@ -82,7 +69,7 @@ const slice = createAppTableDataSlice({
 					dataAdapter.removeAll(state);
 				}
 			);
-	},
+	}
 });
 
 export default slice;
@@ -102,17 +89,14 @@ const getPending = createAction<{
 export const clearBreakoutAttendance = createAction(dataSet + "/clear");
 
 /* Selectors */
-export const selectBreakoutAttendanceState = (state: RootState) =>
-	state[dataSet];
+export const selectBreakoutAttendanceState = (state: RootState) => state[dataSet];
 const selectBreakoutAttendanceAge = (state: RootState) => {
 	const lastLoad = selectBreakoutAttendanceState(state).lastLoad;
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-const selectBreakoutAttendanceIds = (state: RootState) =>
-	selectBreakoutAttendanceState(state).ids;
-const selectBreakoutAttendanceEntities = (state: RootState) =>
-	selectBreakoutAttendanceState(state).entities;
+const selectBreakoutAttendanceIds = (state: RootState) => selectBreakoutAttendanceState(state).ids;
+const selectBreakoutAttendanceEntities = (state: RootState) => selectBreakoutAttendanceState(state).entities;
 export const selectImatBreakoutAttendances = createSelector(
 	selectBreakoutAttendanceIds,
 	selectBreakoutAttendanceEntities,
@@ -125,24 +109,18 @@ export const selectImatMeeting = (state: RootState) => {
 };
 
 export const selectImatBreakout = (state: RootState) => {
-	const { imatMeetingId, imatBreakoutId } =
-		selectBreakoutAttendanceState(state);
+	const { imatMeetingId, imatBreakoutId } = selectBreakoutAttendanceState(state);
 	if (imatMeetingId === selectBreakoutMeetingId(state)) {
 		const imatBreakoutEntities = selectBreakoutEntities(state);
-		return imatBreakoutId
-			? imatBreakoutEntities[imatBreakoutId]
-			: undefined;
+		return imatBreakoutId ? imatBreakoutEntities[imatBreakoutId] : undefined;
 	}
 };
 
-export const imatBreakoutAttendanceSelectors = getAppTableDataSelectors(
-	selectBreakoutAttendanceState
-);
+export const imatBreakoutAttendanceSelectors = getAppTableDataSelectors(selectBreakoutAttendanceState);
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<ImatBreakoutAttendance[]>;
+let loadingPromise: Promise<ImatBreakoutAttendance[]> | undefined;
 export const loadBreakoutAttendance =
 	(
 		groupName: string,
@@ -158,18 +136,16 @@ export const loadBreakoutAttendance =
 			imatMeetingId === current.imatMeetingId &&
 			imatBreakoutId === current.imatBreakoutId
 		) {
-			if (loading) return loadingPromise;
+			if (loadingPromise) return loadingPromise;
 			const age = selectBreakoutAttendanceAge(state);
-			if (!force && age && age < AGE_STALE)
-				return Promise.resolve(selectImatBreakoutAttendances(state));
+			if (!force && age && age < AGE_STALE) return Promise.resolve(selectImatBreakoutAttendances(state));
 		}
 		dispatch(getPending({ groupName, imatMeetingId, imatBreakoutId }));
 		const url = `/api/${groupName}/imat/attendance/${imatMeetingId}/${imatBreakoutId}`;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
-				const imatBreakoutAttendances =
-					imatBreakoutAttendancesSchema.parse(response);
+				const imatBreakoutAttendances = imatBreakoutAttendancesSchema.parse(response);
 				dispatch(getSuccess(imatBreakoutAttendances));
 				return selectImatBreakoutAttendances(getState());
 			})
@@ -179,7 +155,7 @@ export const loadBreakoutAttendance =
 				return [];
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};

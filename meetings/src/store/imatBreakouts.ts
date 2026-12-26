@@ -1,13 +1,7 @@
 import { createSelector, createAction, PayloadAction } from "@reduxjs/toolkit";
 import { DateTime } from "luxon";
 
-import {
-	fetcher,
-	createAppTableDataSlice,
-	FieldType,
-	getAppTableDataSelectors,
-	Fields,
-} from "@802tools/common";
+import { fetcher, createAppTableDataSlice, FieldType, getAppTableDataSelectors, Fields } from "@802tools/common";
 
 import type { AppThunk, RootState } from ".";
 import { setError } from ".";
@@ -18,7 +12,7 @@ import {
 	ImatTimeslot,
 	ImatCommittee,
 	breakoutsSchema,
-	getImatBreakoutsResponseSchema,
+	getImatBreakoutsResponseSchema
 } from "@802tools/schemas/imat";
 
 export type { Breakout, ImatTimeslot, ImatCommittee };
@@ -42,40 +36,25 @@ export const fields: Fields = {
 	location: { label: "Location" },
 	symbol: { label: "Group", dataRenderer: displayGroup },
 	name: { label: "Name" },
-	credit: { label: "Credit" },
+	credit: { label: "Credit" }
 };
 
 export const getField = (entity: Breakout, dataKey: string) => {
-	if (dataKey === "weekDay")
-		return DateTime.fromISO(entity.start, { setZone: true }).weekdayShort;
-	if (dataKey === "date")
-		return DateTime.fromISO(entity.start, { setZone: true }).toFormat(
-			"dd LLL yyyy",
-		);
-	if (dataKey === "dayDate")
-		return DateTime.fromISO(entity.start, { setZone: true }).toFormat(
-			"EEE, d LLL yyyy",
-		);
-	if (dataKey === "startTime")
-		return DateTime.fromISO(entity.start, { setZone: true }).toFormat(
-			"HH:mm",
-		);
-	if (dataKey === "endTime")
-		return DateTime.fromISO(entity.end, { setZone: true }).toFormat(
-			"HH:mm",
-		);
+	if (dataKey === "weekDay") return DateTime.fromISO(entity.start, { setZone: true }).weekdayShort;
+	if (dataKey === "date") return DateTime.fromISO(entity.start, { setZone: true }).toFormat("dd LLL yyyy");
+	if (dataKey === "dayDate") return DateTime.fromISO(entity.start, { setZone: true }).toFormat("EEE, d LLL yyyy");
+	if (dataKey === "startTime") return DateTime.fromISO(entity.start, { setZone: true }).toFormat("HH:mm");
+	if (dataKey === "endTime") return DateTime.fromISO(entity.end, { setZone: true }).toFormat("HH:mm");
 	if (dataKey === "timeRange")
 		return (
-			DateTime.fromISO(entity.start, { setZone: true }).toFormat(
-				"HH:mm",
-			) +
+			DateTime.fromISO(entity.start, { setZone: true }).toFormat("HH:mm") +
 			"-" +
 			DateTime.fromISO(entity.end, { setZone: true }).toFormat("HH:mm")
 		);
 	if (dataKey === "duration")
 		return DateTime.fromFormat(entity.endTime, "HH:mm").diff(
 			DateTime.fromFormat(entity.startTime, "HH:mm"),
-			"hours",
+			"hours"
 		).hours;
 	return entity[dataKey as keyof Breakout];
 };
@@ -87,10 +66,7 @@ const sortComparer = (a: Breakout, b: Breakout) => {
 	const v1 = a.day - b.day;
 	if (v1 === 0) {
 		// If equal, sort by end
-		return (
-			DateTime.fromFormat(a.endTime, "HH:mm").toMillis() -
-			DateTime.fromFormat(b.endTime, "HH:mm").toMillis()
-		);
+		return DateTime.fromFormat(a.endTime, "HH:mm").toMillis() - DateTime.fromFormat(b.endTime, "HH:mm").toMillis();
 	}
 	return v1;
 };
@@ -108,7 +84,7 @@ const initialState: ExtraState = {
 	imatMeetingId: null,
 	timeslots: [],
 	committees: [],
-	lastLoad: null,
+	lastLoad: null
 };
 
 const dataSet = "imatBreakouts";
@@ -121,7 +97,7 @@ const slice = createAppTableDataSlice({
 	reducers: {
 		setDetails(state, action: PayloadAction<Partial<ExtraState>>) {
 			return { ...state, ...action.payload };
-		},
+		}
 	},
 	extraReducers(builder, dataAdapter) {
 		builder
@@ -129,16 +105,13 @@ const slice = createAppTableDataSlice({
 				(action) => action.type === getPending.toString(),
 				(state, action: ReturnType<typeof getPending>) => {
 					const { groupName, imatMeetingId } = action.payload;
-					if (
-						state.groupName !== groupName ||
-						state.imatMeetingId !== imatMeetingId
-					) {
+					if (state.groupName !== groupName || state.imatMeetingId !== imatMeetingId) {
 						state.groupName = groupName;
 						state.imatMeetingId = imatMeetingId;
 						dataAdapter.removeAll(state);
 					}
 					state.lastLoad = new Date().toISOString();
-				},
+				}
 			)
 			.addMatcher(
 				(action) => action.type === clearBreakouts.toString(),
@@ -148,9 +121,9 @@ const slice = createAppTableDataSlice({
 					state.committees = [];
 					state.imatMeetingId = null;
 					state.valid = false;
-				},
+				}
 			);
-	},
+	}
 });
 
 export default slice;
@@ -158,29 +131,18 @@ export default slice;
 /* Slice actions */
 export const imatBreakoutsActions = slice.actions;
 
-const {
-	getSuccess,
-	getFailure,
-	setDetails,
-	addMany,
-	setMany,
-	upsertMany,
-	removeMany,
-	setSelected,
-	toggleSelected,
-} = slice.actions;
+const { getSuccess, getFailure, setDetails, addMany, setMany, upsertMany, removeMany, setSelected, toggleSelected } =
+	slice.actions;
 
 export {
 	getSuccess as setBreakouts,
 	upsertMany as upsertBreakouts,
 	setSelected as setSelectedBreakouts,
-	toggleSelected as toggleSelectedBreakouts,
+	toggleSelected as toggleSelectedBreakouts
 };
 
 // Override the default getPending()
-const getPending = createAction<{ groupName: string; imatMeetingId: number }>(
-	dataSet + "/getPending",
-);
+const getPending = createAction<{ groupName: string; imatMeetingId: number }>(dataSet + "/getPending");
 export const clearBreakouts = createAction(dataSet + "/clear");
 
 /* Selectors */
@@ -190,26 +152,21 @@ const selectBreakoutsAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectBreakoutEntities = (state: RootState) =>
-	selectBreakoutsState(state).entities;
-export const selectBreakoutIds = (state: RootState) =>
-	selectBreakoutsState(state).ids;
+export const selectBreakoutEntities = (state: RootState) => selectBreakoutsState(state).entities;
+export const selectBreakoutIds = (state: RootState) => selectBreakoutsState(state).ids;
 export const selectBreakouts = (state: RootState) => {
 	const { ids, entities } = selectBreakoutsState(state);
 	return ids.map((id) => entities[id]!);
 };
-export const selectBreakoutMeetingId = (state: RootState) =>
-	selectBreakoutsState(state).imatMeetingId;
-export const selectBreakoutTimeslots = (state: RootState) =>
-	selectBreakoutsState(state).timeslots;
+export const selectBreakoutMeetingId = (state: RootState) => selectBreakoutsState(state).imatMeetingId;
+export const selectBreakoutTimeslots = (state: RootState) => selectBreakoutsState(state).timeslots;
 export const selectBreakoutMeeting = (state: RootState) => {
 	const imatMeetingId = selectBreakoutMeetingId(state);
 	const imatMeetingEntities = selectSyncedImatMeetingEntities(state);
 	return imatMeetingId ? imatMeetingEntities[imatMeetingId] : undefined;
 };
 
-export const selectImatCommmittees = (state: RootState) =>
-	selectBreakoutsState(state).committees;
+export const selectImatCommmittees = (state: RootState) => selectBreakoutsState(state).committees;
 
 export type SyncedBreakout = Breakout & {
 	imatMeetingId: number | null;
@@ -225,55 +182,42 @@ export const selectSyncedBreakoutEntities = createSelector(
 		for (const breakout of Object.values(breakoutEntities)) {
 			const id = breakout!.id;
 			const meeting = Object.values(meetingEntities).find(
-				(m) =>
-					m!.imatMeetingId === imatMeetingId &&
-					m!.imatBreakoutId === id,
+				(m) => m!.imatMeetingId === imatMeetingId && m!.imatBreakoutId === id
 			);
 			newEntities[id] = {
 				...breakout!,
 				imatMeetingId,
-				meetingId: meeting?.id || null,
+				meetingId: meeting?.id || null
 			};
 		}
 		return newEntities;
-	},
+	}
 );
 
-export const imatBreakoutsSelectors = getAppTableDataSelectors(
-	selectBreakoutsState,
-	{ selectEntities: selectSyncedBreakoutEntities, getField },
-);
+export const imatBreakoutsSelectors = getAppTableDataSelectors(selectBreakoutsState, {
+	selectEntities: selectSyncedBreakoutEntities,
+	getField
+});
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
-let loading = false;
-let loadingPromise: Promise<Breakout[]>;
+let loadingPromise: Promise<Breakout[]> | undefined;
 export const loadBreakouts =
-	(
-		groupName: string,
-		imatMeetingId: number,
-		force = false,
-	): AppThunk<Breakout[]> =>
+	(groupName: string, imatMeetingId: number, force = false): AppThunk<Breakout[]> =>
 	(dispatch, getState) => {
 		const state = getState();
 		const current = selectBreakoutsState(state);
-		if (
-			current.groupName === groupName &&
-			current.imatMeetingId === imatMeetingId
-		) {
-			if (loading) return loadingPromise;
+		if (current.groupName === groupName && current.imatMeetingId === imatMeetingId) {
+			if (loadingPromise) return loadingPromise;
 			const age = selectBreakoutsAge(state);
-			if (!force && age && age < AGE_STALE)
-				return Promise.resolve(selectBreakouts(state));
+			if (!force && age && age < AGE_STALE) return Promise.resolve(selectBreakouts(state));
 		}
 		dispatch(getPending({ groupName, imatMeetingId }));
 		const url = `/api/${groupName}/imat/breakouts/${imatMeetingId}`;
-		loading = true;
 		loadingPromise = fetcher
 			.get(url)
 			.then((response: unknown) => {
-				const { breakouts, timeslots, committees } =
-					getImatBreakoutsResponseSchema.parse(response);
+				const { breakouts, timeslots, committees } = getImatBreakoutsResponseSchema.parse(response);
 				dispatch(getSuccess(breakouts));
 				dispatch(setDetails({ timeslots, committees }));
 				return selectBreakouts(getState());
@@ -284,7 +228,7 @@ export const loadBreakouts =
 				return selectBreakouts(getState());
 			})
 			.finally(() => {
-				loading = false;
+				loadingPromise = undefined;
 			});
 		return loadingPromise;
 	};
