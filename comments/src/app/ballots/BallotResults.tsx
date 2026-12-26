@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useAppSelector } from "@/store/hooks";
-import { getEncodedBallotLabel, selectBallotsAccess, BallotType, Ballot, AccessLevel } from "@/store/ballots";
+import { getBallotLabel, selectBallotsAccess, BallotType, type Ballot, AccessLevel } from "@/store/ballots";
 
 export function BallotResults({ ballot }: { ballot: Ballot }) {
 	const access = useAppSelector(selectBallotsAccess);
@@ -17,9 +17,6 @@ export function BallotResults({ ballot }: { ballot: Ballot }) {
 		}
 		if (!str) str = "None";
 	}
-	return access >= AccessLevel.admin ? (
-		<Link to={`../results/${getEncodedBallotLabel(ballot)}`}>{str}</Link>
-	) : (
-		<>{str}</>
-	);
+	const path = `../results/${encodeURIComponent(getBallotLabel(ballot))}`;
+	return access >= AccessLevel.admin ? <Link to={path}>{str}</Link> : <>{str}</>;
 }

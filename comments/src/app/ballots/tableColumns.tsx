@@ -18,7 +18,6 @@ import { selectGroupEntities } from "@/store/groups";
 import {
 	fields,
 	getBallotLabel,
-	getEncodedBallotLabel,
 	selectBallotsAccess,
 	ballotsSelectors,
 	ballotsActions,
@@ -102,8 +101,9 @@ function BallotVoters({ ballot }: { ballot: Ballot }) {
 	while (ballotInitial.prev_id && entities[ballotInitial.prev_id]) ballotInitial = entities[ballotInitial.prev_id]!;
 
 	if (ballotInitial.Type === BallotType.WG && !ballotInitial.prev_id) {
+		const path = `../voters/${encodeURIComponent(getBallotLabel(ballot))}`;
 		return access >= AccessLevel.admin ? (
-			<Link to={`../voters/${getEncodedBallotLabel(ballot)}`}>{ballotInitial.Voters}</Link>
+			<Link to={path}>{ballotInitial.Voters}</Link>
 		) : (
 			<>{ballotInitial.Voters}</>
 		);

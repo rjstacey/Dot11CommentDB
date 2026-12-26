@@ -1,6 +1,5 @@
 import { Link } from "react-router";
-
-import { getEncodedBallotLabel, Ballot } from "@/store/ballots";
+import { getBallotLabel, type Ballot } from "@/store/ballots";
 
 export function BallotComments({ ballot }: { ballot: Ballot }) {
 	const comments = ballot.Comments;
@@ -8,5 +7,6 @@ export function BallotComments({ ballot }: { ballot: Ballot }) {
 		comments && comments.Count > 0
 			? `${comments.CommentIDMin}-${comments.CommentIDMax} (${comments.Count})`
 			: "None";
-	return <Link to={`../comments/${getEncodedBallotLabel(ballot)}`}>{str}</Link>;
+	const path = `../comments/${encodeURIComponent(getBallotLabel(ballot))}`;
+	return <Link to={`../comments/${getBallotLabel(ballot)}`}>{str}</Link>;
 }

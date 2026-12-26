@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useParams } from "react-router";
 import { useAppSelector } from "@/store/hooks";
 import { selectTopLevelGroupByName, AccessLevel } from "@/store/groups";
-import { selectEncodedCurrentBallotLabel } from "@/store/ballots";
+import { selectCurrentBallotLabel } from "@/store/ballots";
 import { selectCommentsSearch } from "@/hooks/commentsLayout";
 
 type MenuPath = { pathname: string; search?: string };
@@ -14,7 +14,7 @@ type MenuItem = {
 export function useMenu() {
 	const { groupName } = useParams();
 	const group = useAppSelector((state) => (groupName ? selectTopLevelGroupByName(state, groupName) : undefined));
-	const ballotLabel = useAppSelector(selectEncodedCurrentBallotLabel);
+	const ballotLabel = encodeURIComponent(useAppSelector(selectCurrentBallotLabel));
 	const commentsSearch = useAppSelector(selectCommentsSearch);
 
 	// Only display links for which the user has permissions

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Row, Col, Form, DropdownButton } from "react-bootstrap";
 import { VotersImportForm } from "../../voters/VotersImport";
 import { useAppSelector } from "@/store/hooks";
-import { getEncodedBallotLabel, selectBallotsWorkingGroup, Ballot, BallotType } from "@/store/ballots";
+import { getBallotLabel, selectBallotsWorkingGroup, type Ballot, BallotType } from "@/store/ballots";
 
 function VotersImportButton({ ballot }: { ballot: Ballot }) {
 	const [show, setShow] = useState(false);
@@ -24,7 +24,9 @@ function VotersImportButton({ ballot }: { ballot: Ballot }) {
 }
 
 function VotersActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boolean }) {
-	const workingGroup = useAppSelector(selectBallotsWorkingGroup)!;
+	const workingGroupName = encodeURIComponent(useAppSelector(selectBallotsWorkingGroup)!.name);
+	const ballotLabel = encodeURIComponent(getBallotLabel(ballot));
+	const path = `/${workingGroupName}/voters/${ballotLabel}`;
 
 	if (ballot.Type !== BallotType.WG) return null;
 
@@ -35,7 +37,7 @@ function VotersActions({ ballot, readOnly }: { ballot: Ballot; readOnly?: boolea
 					Voters:
 				</Form.Label>
 				<Col xs="auto" className="mb-2">
-					<Link to={`/${workingGroup.name}/voters/${getEncodedBallotLabel(ballot)}`}>{ballot.Voters}</Link>
+					<Link to={path}>{ballot.Voters}</Link>
 				</Col>
 				{!readOnly && (
 					<Col xs={12} className="d-flex flex-row flex-wrap justify-content-start gap-2">

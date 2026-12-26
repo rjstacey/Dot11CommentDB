@@ -73,8 +73,6 @@ export function getStage(ballot: Ballot) {
 	return ballot.stage === 0 ? "Initial" : `Recirc ${ballot.stage}`;
 }
 
-export const getEncodedBallotLabel = (ballot: Ballot) => encodeURIComponent(getBallotLabel(ballot));
-
 export function getField(entity: SyncedBallot, dataKey: string) {
 	if (dataKey === "Stage") {
 		if (entity.Type === BallotType.SA || entity.Type === BallotType.WG) {
@@ -217,12 +215,12 @@ export const selectCurrentBallotId = (state: RootState) => selectBallotsState(st
 export const selectCurrentGroupId = (state: RootState) => selectBallotsState(state).currentGroupId;
 export const selectCurrentBallotLabel = (state: RootState) => {
 	const { currentBallotId, entities } = selectBallotsState(state);
-	if (currentBallotId === null) return;
-	const ballot = entities[currentBallotId]!;
-	return ballot ? getBallotLabel(ballot) : undefined;
+	if (currentBallotId !== null) {
+		const ballot = entities[currentBallotId];
+		if (ballot) return getBallotLabel(ballot);
+	}
+	return "";
 };
-export const selectEncodedCurrentBallotLabel = (state: RootState) =>
-	encodeURIComponent(selectCurrentBallotLabel(state) ?? "");
 export const selectIncludeInactiveGroups = (state: RootState) => selectBallotsState(state).includeInactiveGroups;
 export const selectByGroup = (state: RootState) => selectBallotsState(state).byGroup;
 

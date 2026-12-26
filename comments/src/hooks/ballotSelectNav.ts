@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "react-router";
 import { createSelector } from "@reduxjs/toolkit";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
-	getEncodedBallotLabel,
 	getBallotLabel,
 	setCurrentBallotId,
 	setCurrentGroupId,
@@ -134,10 +133,10 @@ export function useBallotSelectNav() {
 	const onGroupChange = useCallback(
 		async (groupId: string | null) => {
 			const ballot = await dispatch(setCurrentGroupId(groupId));
-			const ballotLabel = ballot ? getEncodedBallotLabel(ballot) : "";
+			const ballotLabel = ballot ? getBallotLabel(ballot) : "";
 			const search = new URLSearchParams(location.search);
 			search.delete("cid");
-			navigate({ pathname: ballotLabel, search: search.toString() });
+			navigate({ pathname: encodeURIComponent(ballotLabel), search: search.toString() });
 		},
 		[navigate]
 	);
@@ -145,10 +144,10 @@ export function useBallotSelectNav() {
 	const onBallotChange = useCallback(
 		async (value: number | null) => {
 			const ballot = await dispatch(setCurrentBallotId(value));
-			const ballotLabel = ballot ? getEncodedBallotLabel(ballot) : "";
+			const ballotLabel = ballot ? getBallotLabel(ballot) : "";
 			const search = new URLSearchParams(location.search);
 			search.delete("cid");
-			navigate({ pathname: ballotLabel, search: search.toString() });
+			navigate({ pathname: encodeURIComponent(ballotLabel), search: search.toString() });
 		},
 		[navigate]
 	);
