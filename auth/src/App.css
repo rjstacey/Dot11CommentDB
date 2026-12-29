@@ -172,6 +172,11 @@ form a {
 	text-decoration: none;
 }
 
+form button:disabled {
+	cursor: wait;
+	opacity: 0.65;
+}
+
 form button span {
 	color: inherit;
 	font-weight: 500;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./App.css";
 
 const ieeeSA_forgotPasswordLink =
@@ -7,10 +7,7 @@ const ieeeSA_forgotPasswordLink =
 const logoutUrl = "/logout";
 
 async function errHandler(res: Response) {
-	if (
-		res.status === 400 &&
-		res.headers.get("Content-Type")?.search("application/json") !== -1
-	) {
+	if (res.status === 400 && res.headers.get("Content-Type")?.search("application/json") !== -1) {
 		const ret = await res.json();
 		return Promise.reject(ret.message);
 	}
@@ -28,7 +25,7 @@ async function post(url: string, params: object) {
 
 	options.headers = {
 		Accept: "application/json",
-		"Content-Type": "application/json",
+		"Content-Type": "application/json"
 	};
 
 	const res = await fetch(url, options);
@@ -63,33 +60,19 @@ async function login(username: string, password: string) {
 }
 
 const leftArrowIcon = (
-	<svg
-		className="icon"
-		viewBox="0 0 64 64"
-		xmlns="http://www.w3.org/2000/svg"
-	>
+	<svg className="icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
 		<path d="M12.636 30.158H58v3.423H12.372l9.148 9.055L19.132 45 6 32l13.132-13 2.388 2.364-8.884 8.794z"></path>
 	</svg>
 );
 
 const rightArrowIcon = (
-	<svg
-		className="icon"
-		viewBox="0 0 64 64"
-		fill="white"
-		xmlns="http://www.w3.org/2000/svg"
-	>
+	<svg className="icon" viewBox="0 0 64 64" fill="white" xmlns="http://www.w3.org/2000/svg">
 		<path d="M51.364 30.158H6v3.423h45.628l-9.148 9.055L44.868 45 58 32 44.868 19l-2.388 2.364 8.884 8.794z"></path>
 	</svg>
 );
 
 const userIcon = (
-	<svg
-		className="icon"
-		viewBox="0 0 64 64"
-		fill="#989BA3"
-		xmlns="http://www.w3.org/2000/svg"
-	>
+	<svg className="icon" viewBox="0 0 64 64" fill="#989BA3" xmlns="http://www.w3.org/2000/svg">
 		<path
 			fillRule="evenodd"
 			clipRule="evenodd"
@@ -99,12 +82,7 @@ const userIcon = (
 );
 
 const passwordIcon = (
-	<svg
-		className="icon"
-		viewBox="0 0 24 24"
-		fill="#989BA3"
-		xmlns="http://www.w3.org/2000/svg"
-	>
+	<svg className="icon" viewBox="0 0 24 24" fill="#989BA3" xmlns="http://www.w3.org/2000/svg">
 		<path
 			fillRule="evenodd"
 			clipRule="evenodd"
@@ -114,26 +92,20 @@ const passwordIcon = (
 );
 
 const GoBackButton = () => (
-	<button>
+	<button type="button" onClick={() => window.history.back()}>
 		{leftArrowIcon}
 		<span>Go back</span>
 	</button>
 );
 
-const SignInButton = () => (
-	<button type="submit">
-		<span>Sign In</span>
+const SignInButton = ({ disabled }: { disabled: boolean }) => (
+	<button type="submit" disabled={disabled}>
+		<span>{disabled ? "Signing In" : "Sign In"}</span>
 		{rightArrowIcon}
 	</button>
 );
 
-const InputEmail = ({
-	value,
-	onChange,
-}: {
-	value: string;
-	onChange: (value: string) => void;
-}) => (
+const InputEmail = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
 	<div className="field">
 		<label htmlFor="email">Email address:</label>
 		<div className="input_container">
@@ -143,6 +115,7 @@ const InputEmail = ({
 				type="email"
 				name="email"
 				autoComplete="username"
+				required
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
 			/>
@@ -150,13 +123,7 @@ const InputEmail = ({
 	</div>
 );
 
-const InputPassword = ({
-	value,
-	onChange,
-}: {
-	value: string;
-	onChange: (value: string) => void;
-}) => (
+const InputPassword = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
 	<div className="field">
 		<label htmlFor="password">Password:</label>
 		<div className="input_container">
@@ -166,6 +133,7 @@ const InputPassword = ({
 				type="password"
 				name="password"
 				autoComplete="current-password"
+				required
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
 			/>
@@ -184,16 +152,27 @@ const ForgotPassword = () => (
 function App() {
 	const [credentials, setCredentials] = useState({
 		username: "",
-		password: "",
+		password: ""
 	});
-	const urlParams = new URLSearchParams(window.location.search);
-	const redirect = urlParams.get("redirect");
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const submittingRef = useRef(false);
 
 	const submit = async (e: React.SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		const user = await login(credentials.username, credentials.password);
-		if (user && redirect) {
-			window.location.href = redirect;
+		if (submittingRef.current) return;
+
+		submittingRef.current = true;
+		setIsSubmitting(true);
+		try {
+			const search = new URLSearchParams(window.location.search);
+			const redirect = search.get("redirect") ?? "/";
+			const user = await login(credentials.username, credentials.password);
+			if (user && redirect) {
+				window.location.href = redirect;
+			}
+		} finally {
+			submittingRef.current = false;
+			setIsSubmitting(false);
 		}
 	};
 
@@ -202,7 +181,7 @@ function App() {
 			<div className="overlay" />
 
 			<main>
-				<div className="header">IEEE 802.11 - Sign in for access</div>
+				<div className="header">IEEE 802 - Sign in for access</div>
 
 				<div className="go_back">
 					<GoBackButton />
@@ -215,18 +194,14 @@ function App() {
 				<form onSubmit={submit}>
 					<InputEmail
 						value={credentials.username}
-						onChange={(value) =>
-							setCredentials({ ...credentials, username: value })
-						}
+						onChange={(value) => setCredentials({ ...credentials, username: value })}
 					/>
 					<InputPassword
 						value={credentials.password}
-						onChange={(value) =>
-							setCredentials({ ...credentials, password: value })
-						}
+						onChange={(value) => setCredentials({ ...credentials, password: value })}
 					/>
 					<ForgotPassword />
-					<SignInButton />
+					<SignInButton disabled={isSubmitting} />
 				</form>
 			</main>
 		</>

@@ -1,7 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
 import Login from "./Login";
+
+import "@802tools/common/styles/index.css";
 
 if (window.location.pathname.endsWith("logout")) {
 	localStorage.removeItem("User");
@@ -11,6 +12,6 @@ if (window.location.pathname.endsWith("logout")) {
 	createRoot(rootEl).render(
 		<StrictMode>
 			<Login />
-		</StrictMode>,
+		</StrictMode>
 	);
 }
