@@ -3,6 +3,7 @@ import { groupIdSchema } from "./groups.js";
 
 const officerIdSchema = z.uuid();
 export type OfficerId = z.infer<typeof officerIdSchema>;
+export const officerIdsSchema = z.array(officerIdSchema);
 
 export const officerSchema = z.object({
 	id: officerIdSchema,
@@ -36,5 +37,3 @@ export const officerUpdateSchema = z.object({
 });
 export type OfficerUpdate = z.infer<typeof officerUpdateSchema>;
 export const officerUpdatesSchema = z.array(officerUpdateSchema);
-
-export const officerIdsSchema = z.array(officerIdSchema);

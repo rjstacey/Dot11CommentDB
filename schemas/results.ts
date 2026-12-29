@@ -18,6 +18,7 @@ export const resultSchema = z.object({
 	totalCommentCount: z.number().optional(),
 	notes: z.string().nullable()
 });
+export type Result = z.infer<typeof resultSchema>;
 export const resultsSchema = resultSchema.array();
 
 export const resultChangeSchema = resultSchema
@@ -26,15 +27,14 @@ export const resultChangeSchema = resultSchema
 		notes: true
 	})
 	.partial();
+export type ResultChange = z.infer<typeof resultChangeSchema>;
+
 export const resultUpdateSchema = z.object({
 	id: resultIdSchema,
 	changes: resultChangeSchema
 });
-export const resultUpdatesSchema = resultUpdateSchema.array();
-
-export type Result = z.infer<typeof resultSchema>;
-export type ResultChange = z.infer<typeof resultChangeSchema>;
 export type ResultUpdate = z.infer<typeof resultUpdateSchema>;
+export const resultUpdatesSchema = resultUpdateSchema.array();
 
 export const getResultsResponseSchema = z.object({
 	ballots: ballotsSchema,

@@ -2,14 +2,7 @@ import { z } from "zod";
 import { commentResolutionsSchema } from "./comments.js";
 import { commentsSummarySchema } from "./ballots.js";
 
-export const toUpdateOptions = [
-	"cid",
-	"clausepage",
-	"adhoc",
-	"assignee",
-	"resolution",
-	"editing",
-] as const;
+export const toUpdateOptions = ["cid", "clausepage", "adhoc", "assignee", "resolution", "editing"] as const;
 const toUpdateSchema = z.enum(toUpdateOptions);
 export type FieldToUpdate = z.infer<typeof toUpdateSchema>;
 
@@ -25,12 +18,9 @@ export const resolutionsUploadParamsSchema = z.object({
 	toUpdate: z.union([toUpdateSchema, toUpdateSchema.array()]),
 	matchAlgorithm: matchAlgoSchema,
 	matchUpdate: matchUpdateSchema,
-	sheetName: z.string(),
+	sheetName: z.string()
 });
-
-export type ResolutionsUploadParams = z.infer<
-	typeof resolutionsUploadParamsSchema
->;
+export type ResolutionsUploadParams = z.infer<typeof resolutionsUploadParamsSchema>;
 
 export const uploadResolutionsResponseSchema = z.object({
 	comments: commentResolutionsSchema,
@@ -39,8 +29,6 @@ export const uploadResolutionsResponseSchema = z.object({
 	unmatched: z.number().array(),
 	added: z.string().array(),
 	remaining: z.string().array(),
-	updated: z.number(),
+	updated: z.number()
 });
-export type UploadResolutionsResponse = z.infer<
-	typeof uploadResolutionsResponseSchema
->;
+export type UploadResolutionsResponse = z.infer<typeof uploadResolutionsResponseSchema>;

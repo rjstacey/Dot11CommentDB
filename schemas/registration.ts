@@ -8,17 +8,13 @@ const sessionRegistraionSchema = z.object({
 	FirstName: z.string(),
 	LastName: z.string(),
 	Email: z.string(),
-	RegType: z.string(),
+	RegType: z.string()
 });
-
+export type SessionRegistration = z.infer<typeof sessionRegistraionSchema>;
 export const sessionRegistrationsSchema = sessionRegistraionSchema.array();
 
 export const uploadSessionRegistrationResponseSchema = z.object({
 	attendances: sessionAttendanceSummariesSchema,
-	registrations: sessionRegistrationsSchema,
+	registrations: sessionRegistrationsSchema
 });
-
-export type SessionRegistration = z.infer<typeof sessionRegistraionSchema>;
-export type UploadSessionRegistrationResponse = z.infer<
-	typeof uploadSessionRegistrationResponseSchema
->;
+export type UploadSessionRegistrationResponse = z.infer<typeof uploadSessionRegistrationResponseSchema>;

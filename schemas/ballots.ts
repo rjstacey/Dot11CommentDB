@@ -50,6 +50,7 @@ export const ballotSchema = z.object({
 	Comments: commentsSummarySchema,
 	Voters: z.number()
 });
+export type Ballot = z.infer<typeof ballotSchema>;
 export const ballotsSchema = ballotSchema.array();
 
 export const ballotQuerySchema = z
@@ -61,6 +62,7 @@ export const ballotQuerySchema = z
 		Type: z.union([z.number(), z.number().array()])
 	})
 	.partial();
+export type BallotQuery = z.infer<typeof ballotQuerySchema>;
 
 export const ballotCreateSchema = ballotSchema.pick({
 	groupId: true,
@@ -76,7 +78,9 @@ export const ballotCreateSchema = ballotSchema.pick({
 	EpollNum: true,
 	prev_id: true
 });
+export type BallotCreate = z.infer<typeof ballotCreateSchema>;
 export const ballotCreatesSchema = ballotCreateSchema.array();
+
 export const ballotChangeSchema = ballotSchema
 	.omit({
 		stage: true,
@@ -85,19 +89,18 @@ export const ballotChangeSchema = ballotSchema
 		Voters: true
 	})
 	.partial();
+export type BallotChange = z.infer<typeof ballotChangeSchema>;
+
 export const ballotUpdateSchema = z.object({
 	id: z.number(),
 	changes: ballotChangeSchema
 });
+export type BallotUpdate = z.infer<typeof ballotUpdateSchema>;
 export const ballotUpdatesSchema = ballotUpdateSchema.array();
+
 export const ballotIdsSchema = z.number().array();
 
-export type Ballot = z.infer<typeof ballotSchema>;
-export type BallotQuery = z.infer<typeof ballotQuerySchema>;
-export type BallotCreate = z.infer<typeof ballotCreateSchema>;
-export type BallotUpdate = z.infer<typeof ballotUpdateSchema>;
-export type BallotChange = z.infer<typeof ballotChangeSchema>;
-
+/** Form a unique label for the ballot */
 export function getBallotLabel(ballot: Ballot) {
 	if (ballot.Type === BallotType.CC) {
 		return "CC" + (ballot.number || "(Blank)");

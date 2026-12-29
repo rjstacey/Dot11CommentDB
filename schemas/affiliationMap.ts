@@ -7,24 +7,23 @@ export const affiliationMapSchema = z.object({
 	id: z.number(),
 	groupId: groupIdSchema,
 	match: z.string(),
-	shortAffiliation: z.string(),
+	shortAffiliation: z.string()
 });
+export type AffiliationMap = z.infer<typeof affiliationMapSchema>;
 export const affiliationMapsSchema = affiliationMapSchema.array();
 
 const affiliationMapCreateSchema = affiliationMapSchema.omit({
 	id: true,
-	groupId: true,
+	groupId: true
 });
+export type AffiliationMapCreate = z.infer<typeof affiliationMapCreateSchema>;
 export const affiliationMapCreatesSchema = affiliationMapCreateSchema.array();
 
 const affiliationMapChangeSchema = affiliationMapCreateSchema.partial();
 
 const affiliationMapUpdateSchema = z.object({
 	id: z.number(),
-	changes: affiliationMapChangeSchema,
+	changes: affiliationMapChangeSchema
 });
-export const affiliationMapUpdatesSchema = affiliationMapUpdateSchema.array();
-
-export type AffiliationMap = z.infer<typeof affiliationMapSchema>;
-export type AffiliationMapCreate = z.infer<typeof affiliationMapCreateSchema>;
 export type AffiliationMapUpdate = z.infer<typeof affiliationMapUpdateSchema>;
+export const affiliationMapUpdatesSchema = affiliationMapUpdateSchema.array();

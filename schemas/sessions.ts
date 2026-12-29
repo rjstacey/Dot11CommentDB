@@ -4,7 +4,7 @@ import { groupIdSchema } from "./groups.js";
 export const roomSchema = z.object({
 	id: z.number(),
 	name: z.string(),
-	description: z.string(),
+	description: z.string()
 });
 export type Room = z.infer<typeof roomSchema>;
 
@@ -12,7 +12,7 @@ export const timeslotSchema = z.object({
 	id: z.number(),
 	name: z.string(),
 	startTime: z.string(),
-	endTime: z.string(),
+	endTime: z.string()
 });
 export type Timeslot = z.infer<typeof timeslotSchema>;
 
@@ -25,6 +25,7 @@ export const sessionTypeSchema = z.enum(["p", "i", "o", "g"]);
 export type SessionType = z.infer<typeof sessionTypeSchema>;
 
 export const sessionIdSchema = z.number();
+export const sessionIdsSchema = sessionIdSchema.array();
 
 export const sessionSchema = z.object({
 	id: sessionIdSchema,
@@ -41,8 +42,9 @@ export const sessionSchema = z.object({
 	attendees: z.number(),
 	rooms: roomSchema.array(),
 	timeslots: timeslotSchema.array(),
-	defaultCredits: defaultCreditsSchema,
+	defaultCredits: defaultCreditsSchema
 });
+export type Session = z.infer<typeof sessionSchema>;
 export const sessionsSchema = sessionSchema.array();
 
 export const sessionsQuerySchema = z
@@ -54,31 +56,28 @@ export const sessionsQuerySchema = z
 		timezone: z.union([z.string(), z.string().array()]),
 		groupId: z.union([groupIdSchema, groupIdSchema.array()]),
 		isCancelled: z.union([z.boolean(), z.boolean().array()]),
-		limit: z.coerce.number(),
+		limit: z.coerce.number()
 	})
 	.partial();
+export type SessionsQuery = z.infer<typeof sessionsQuerySchema>;
 
 export const sessionCreateSchema = sessionSchema.omit({
 	id: true,
-	attendees: true,
+	attendees: true
 });
+export type SessionCreate = z.infer<typeof sessionCreateSchema>;
 export const sessionCreatesSchema = sessionCreateSchema.array();
 
 export const sessionChangesSchema = sessionSchema
 	.omit({
-		attendees: true,
+		attendees: true
 	})
 	.partial();
+export type SessionChanges = z.infer<typeof sessionChangesSchema>;
+
 export const sessionUpdateSchema = z.object({
 	id: sessionIdSchema,
-	changes: sessionChangesSchema,
+	changes: sessionChangesSchema
 });
-export const sessionUpdatesSchema = sessionUpdateSchema.array();
-
-export const sessionIdsSchema = sessionIdSchema.array();
-
-export type Session = z.infer<typeof sessionSchema>;
-export type SessionsQuery = z.infer<typeof sessionsQuerySchema>;
-export type SessionCreate = z.infer<typeof sessionCreateSchema>;
-export type SessionChanges = z.infer<typeof sessionChangesSchema>;
 export type SessionUpdate = z.infer<typeof sessionUpdateSchema>;
+export const sessionUpdatesSchema = sessionUpdateSchema.array();

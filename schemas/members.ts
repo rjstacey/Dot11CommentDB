@@ -3,7 +3,6 @@ import { datetimeSchema, queryBooleanSchema } from "./common.js";
 
 export const activeMemberStatusValues = ["Observer", "Aspirant", "Potential Voter", "Voter", "ExOfficio"] as const;
 export const memberStatusValues = ["Non-Voter", ...activeMemberStatusValues, "Obsolete"] as const;
-
 export const memberStatusSchema = z.enum(memberStatusValues);
 export type MemberStatus = z.infer<typeof memberStatusSchema>;
 
@@ -20,16 +19,17 @@ export const statusChangeEntrySchema = z.object({
 	NewStatus: z.string(),
 	Reason: z.string()
 });
+export type StatusChangeEntry = z.infer<typeof statusChangeEntrySchema>;
 export const statusChangeEntriesSchema = z.array(statusChangeEntrySchema);
+
 export const statusChangeEntryUpdateSchema = z.object({
 	id: z.number(),
 	changes: statusChangeEntrySchema.partial()
 });
-export const statusChangeEntryUpdatesSchema = z.array(statusChangeEntryUpdateSchema);
-export const statusChangeEntryIdsSchema = z.array(z.number());
-
-export type StatusChangeEntry = z.infer<typeof statusChangeEntrySchema>;
 export type StatusChangeEntryUpdate = z.infer<typeof statusChangeEntryUpdateSchema>;
+export const statusChangeEntryUpdatesSchema = z.array(statusChangeEntryUpdateSchema);
+
+export const statusChangeEntryIdsSchema = z.array(z.number());
 
 const contactEmailSchema = z.object({
 	id: z.number(),
@@ -84,7 +84,6 @@ export type GroupMember = z.infer<typeof groupMemberSchema>;
 
 export const memberSchema = userSchema.extend(groupMemberSchema.shape);
 export type Member = z.infer<typeof memberSchema>;
-
 export const membersSchema = memberSchema.array();
 
 export const memberQuerySchema = z

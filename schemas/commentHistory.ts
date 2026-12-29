@@ -12,14 +12,11 @@ const commentHistoryEntrySchema = z.object({
 	comment_id: z.number(),
 	comment: commentSchema,
 	resolution_id: z.string().optional(),
-	resolution: resolutionSchema.optional(),
+	resolution: resolutionSchema.optional()
 });
-
 export type CommentHistoryEntry = z.infer<typeof commentHistoryEntrySchema>;
 
 export const commentHistoryGetResponseSchema = z.object({
-	history: z.array(commentHistoryEntrySchema),
+	history: z.array(commentHistoryEntrySchema)
 });
-export type CommentHistoryGetResponse = z.infer<
-	typeof commentHistoryGetResponseSchema
->;
+export type CommentHistoryGetResponse = z.infer<typeof commentHistoryGetResponseSchema>;

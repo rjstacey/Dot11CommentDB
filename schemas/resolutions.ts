@@ -1,9 +1,13 @@
 import { z } from "zod";
 
 export const resnStatusTypeSchema = z.enum(["", "A", "V", "J"]);
-export const editStatusTypeSchema = z.enum(["", "I", "N", "M"]);
+export type ResnStatusType = z.infer<typeof resnStatusTypeSchema>;
 
-export const resolutionIdSchema = z.string().uuid();
+export const editStatusTypeSchema = z.enum(["", "I", "N", "M"]);
+export type EditStatusType = z.infer<typeof editStatusTypeSchema>;
+
+export const resolutionIdSchema = z.uuid();
+export const resolutionIdsSchema = resolutionIdSchema.array();
 
 export const resolutionSchema = z.object({
 	id: resolutionIdSchema,
@@ -20,8 +24,9 @@ export const resolutionSchema = z.object({
 	EditNotes: z.string().nullable(),
 	EditInDraft: z.string().nullable(),
 	LastModifiedBy: z.number().nullable(),
-	LastModifiedTime: z.iso.datetime().nullable(),
+	LastModifiedTime: z.iso.datetime().nullable()
 });
+export type Resolution = z.infer<typeof resolutionSchema>;
 
 export const resolutionChangeSchema = resolutionSchema
 	.pick({
@@ -35,29 +40,21 @@ export const resolutionChangeSchema = resolutionSchema
 		ApprovedByMotion: true,
 		EditStatus: true,
 		EditNotes: true,
-		EditInDraft: true,
+		EditInDraft: true
 	})
 	.partial();
+export type ResolutionChange = z.infer<typeof resolutionChangeSchema>;
 
 export const resolutionCreateSchema = resolutionSchema
 	.pick({ comment_id: true })
 	.extend(resolutionSchema.pick({ id: true }).partial().shape)
 	.extend(resolutionChangeSchema.shape);
-
+export type ResolutionCreate = z.infer<typeof resolutionCreateSchema>;
 export const resolutionCreatesSchema = resolutionCreateSchema.array();
 
 export const resolutionUpdateSchema = z.object({
 	id: resolutionIdSchema,
-	changes: resolutionChangeSchema,
+	changes: resolutionChangeSchema
 });
-
-export const resolutionUpdatesSchema = resolutionUpdateSchema.array();
-
-export const resolutionIdsSchema = resolutionIdSchema.array();
-
-export type ResnStatusType = z.infer<typeof resnStatusTypeSchema>;
-export type EditStatusType = z.infer<typeof editStatusTypeSchema>;
-export type Resolution = z.infer<typeof resolutionSchema>;
-export type ResolutionCreate = z.infer<typeof resolutionCreateSchema>;
-export type ResolutionChange = z.infer<typeof resolutionChangeSchema>;
 export type ResolutionUpdate = z.infer<typeof resolutionUpdateSchema>;
+export const resolutionUpdatesSchema = resolutionUpdateSchema.array();

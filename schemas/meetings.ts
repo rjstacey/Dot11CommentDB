@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { errorsSchema } from "./error.js";
-import {
-	webexMeetingCreateSchema,
-	webexMeetingChangeSchema,
-	webexMeetingsSchema,
-} from "./webex.js";
+import { webexMeetingCreateSchema, webexMeetingChangeSchema, webexMeetingsSchema } from "./webex.js";
 import { groupIdSchema } from "./groups.js";
 import { breakoutsSchema } from "./imat.js";
 
@@ -30,8 +26,9 @@ export const meetingSchema = z.object({
 	imatGracePeriod: z.number(),
 	sessionId: z.number(),
 	roomId: z.number().nullable(),
-	roomName: z.string().nullable().optional(),
+	roomName: z.string().nullable().optional()
 });
+export type Meeting = z.infer<typeof meetingSchema>;
 export const meetingsSchema = meetingSchema.array();
 
 /** Query schema. Will coerce strings to numbers so that it can be used with URL search params. */
@@ -44,69 +41,58 @@ export const meetingsQuerySchema = z
 		toDate: z.iso.date(),
 		timezone: z.string(),
 		organizationId: z.union([z.string(), z.string().array()]),
-		imatMeetingId: z.number(),
+		imatMeetingId: z.number()
 	})
 	.partial();
+export type MeetingsQuery = z.infer<typeof meetingsQuerySchema>;
 
 export const meetingCreateWebexParamsSchema = webexMeetingCreateSchema.omit({
 	start: true,
 	end: true,
 	timezone: true,
 	title: true,
-	integrationTags: true,
+	integrationTags: true
 });
+export type MeetingCreateWebexParams = z.infer<typeof meetingCreateWebexParamsSchema>;
+
 export const meetingChangeWebexParamsSchema = webexMeetingChangeSchema.omit({
 	start: true,
 	end: true,
 	timezone: true,
 	title: true,
-	integrationTags: true,
+	integrationTags: true
 });
+export type MeetingChangeWebexParams = z.infer<typeof meetingChangeWebexParamsSchema>;
 
-export const meetingCreateSchema = meetingSchema
-	.omit({ id: true, roomName: true })
-	.extend({
-		imatBreakoutId: z.union([z.number(), z.null(), z.literal("$add")]),
-		webexMeetingId: z.union([z.string(), z.null(), z.literal("$add")]),
-		webexMeeting: z
-			.union([
-				meetingCreateWebexParamsSchema,
-				meetingChangeWebexParamsSchema,
-			])
-			.optional(),
-	});
+export const meetingCreateSchema = meetingSchema.omit({ id: true, roomName: true }).extend({
+	imatBreakoutId: z.union([z.number(), z.null(), z.literal("$add")]),
+	webexMeetingId: z.union([z.string(), z.null(), z.literal("$add")]),
+	webexMeeting: z.union([meetingCreateWebexParamsSchema, meetingChangeWebexParamsSchema]).optional()
+});
+export type MeetingCreate = z.infer<typeof meetingCreateSchema>;
 export const meetingCreatesSchema = meetingCreateSchema.array();
 
 export const meetingChangeSchema = meetingCreateSchema.partial();
+export type MeetingChange = z.infer<typeof meetingChangeSchema>;
 
 export const meetingUpdateSchema = z.object({
 	id: z.number(),
-	changes: meetingChangeSchema,
+	changes: meetingChangeSchema
 });
+export type MeetingUpdate = z.infer<typeof meetingUpdateSchema>;
 export const meetingUpdatesSchema = meetingUpdateSchema.array();
 
 export const meetingsGetResponse = z.object({
 	meetings: meetingsSchema,
-	webexMeetings: webexMeetingsSchema,
+	webexMeetings: webexMeetingsSchema
 	//breakouts: breakoutsSchema,
 });
+export type MeetingsGetResponse = z.infer<typeof meetingsGetResponse>;
+
 export const meetingsUpdateResponse = z.object({
 	meetings: meetingsSchema,
 	webexMeetings: webexMeetingsSchema,
 	breakouts: breakoutsSchema,
-	errors: errorsSchema.optional(),
+	errors: errorsSchema.optional()
 });
-
-export type Meeting = z.infer<typeof meetingSchema>;
-export type MeetingsQuery = z.infer<typeof meetingsQuerySchema>;
-export type MeetingCreate = z.infer<typeof meetingCreateSchema>;
-export type MeetingChange = z.infer<typeof meetingChangeSchema>;
-export type MeetingUpdate = z.infer<typeof meetingUpdateSchema>;
-export type MeetingCreateWebexParams = z.infer<
-	typeof meetingCreateWebexParamsSchema
->;
-export type MeetingChangeWebexParams = z.infer<
-	typeof meetingChangeWebexParamsSchema
->;
-export type MeetingsGetResponse = z.infer<typeof meetingsGetResponse>;
 export type MeetingsUpdateResponse = z.infer<typeof meetingsUpdateResponse>;

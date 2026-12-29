@@ -10,39 +10,34 @@ export const googleCalendarSchema = z.object({
 	summary: z.string(), // Title of the calendar.
 	description: z.string().optional(), // Description of the calendar.
 	location: z.string().optional(), // Geographic location of the calendar as free-form text.
-	timeZone: z.string(), // The time zone of the calendar. (Formatted as an IANA Time Zone Database name, e.g. "Europe/Zurich".)
+	timeZone: z.string() // The time zone of the calendar. (Formatted as an IANA Time Zone Database name, e.g. "Europe/Zurich".)
 });
-
 export type GoogleCalendar = z.infer<typeof googleCalendarSchema>;
 
 export const calendarAccountCreateSchema = z.object({
-	name: z.string(),
+	name: z.string()
 });
+export type CalendarAccountCreate = z.infer<typeof calendarAccountCreateSchema>;
 
-export const calendarAccountChangeSchema =
-	calendarAccountCreateSchema.partial();
+export const calendarAccountChangeSchema = calendarAccountCreateSchema.partial();
+export type CalendarAccountChange = z.infer<typeof calendarAccountChangeSchema>;
 
 export const calendarAccountsQuery = z
 	.object({
 		id: z.coerce.number(),
 		name: z.string(),
-		groupId: groupIdSchema,
+		groupId: groupIdSchema
 	})
 	.partial();
-
-export const calendarAccountSchema = oAuthAccountSchema
-	.omit({ authParams: true })
-	.extend({
-		authUrl: z.url(),
-		displayName: z.string().optional(),
-		userName: z.string().optional(),
-		primaryCalendar: googleCalendarSchema.optional(),
-		calendarList: z.any().array(),
-		lastAccessed: z.iso.datetime().nullable(),
-	});
-export const calendarAccountsSchema = calendarAccountSchema.array();
-
-export type CalendarAccount = z.infer<typeof calendarAccountSchema>;
-export type CalendarAccountCreate = z.infer<typeof calendarAccountCreateSchema>;
-export type CalendarAccountChange = z.infer<typeof calendarAccountChangeSchema>;
 export type CalendarAccountsQuery = z.infer<typeof calendarAccountsQuery>;
+
+export const calendarAccountSchema = oAuthAccountSchema.omit({ authParams: true }).extend({
+	authUrl: z.url(),
+	displayName: z.string().optional(),
+	userName: z.string().optional(),
+	primaryCalendar: googleCalendarSchema.optional(),
+	calendarList: z.any().array(),
+	lastAccessed: z.iso.datetime().nullable()
+});
+export type CalendarAccount = z.infer<typeof calendarAccountSchema>;
+export const calendarAccountsSchema = calendarAccountSchema.array();

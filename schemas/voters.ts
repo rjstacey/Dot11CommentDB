@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ballotSchema } from "./ballots.js";
 
 export const voterIdSchema = z.guid(); // guid -- zod's more permissive UUID validator
+export const voterIdsSchema = voterIdSchema.array();
 
 export const voterSchema = z.object({
 	id: voterIdSchema,
@@ -18,6 +19,7 @@ export const voterSchema = z.object({
 	ballot_id: z.number(),
 	initial_id: z.number()
 });
+export type Voter = z.infer<typeof voterSchema>;
 export const votersSchema = voterSchema.array();
 
 export const voterQuerySchema = z
@@ -27,6 +29,7 @@ export const voterQuerySchema = z
 		sapin: z.union([z.number(), z.number().array()])
 	})
 	.partial();
+export type VoterQuery = z.infer<typeof voterQuerySchema>;
 
 export const voterCreateSchema = voterSchema
 	.pick({
@@ -43,6 +46,7 @@ export const voterCreateSchema = voterSchema
 			})
 			.partial().shape
 	);
+export type VoterCreate = z.infer<typeof voterCreateSchema>;
 export const voterCreatesSchema = voterCreateSchema.array();
 
 export const voterChangeSchema = voterSchema
@@ -52,26 +56,22 @@ export const voterChangeSchema = voterSchema
 		Status: true
 	})
 	.partial();
+export type VoterChange = z.infer<typeof voterChangeSchema>;
 
 export const voterUpdateSchema = z.object({
 	id: voterIdSchema,
 	changes: voterChangeSchema
 });
+export type VoterUpdate = z.infer<typeof voterUpdateSchema>;
 export const voterUpdatesSchema = voterUpdateSchema.array();
-export const voterIdsSchema = voterIdSchema.array();
 
 export const voterMemberSnapshotParamsSchema = z.object({
 	date: z.iso.date()
 });
+export type VoterMemberSnapshotParams = z.infer<typeof voterMemberSnapshotParamsSchema>;
 
 export const votersResponseSchema = z.object({
 	voters: votersSchema,
 	ballots: ballotSchema.pick({ id: true, Voters: true }).array().optional()
 });
 export type VotersResponse = z.infer<typeof votersResponseSchema>;
-export type VoterMemberSnapshotParams = z.infer<typeof voterMemberSnapshotParamsSchema>;
-export type Voter = z.infer<typeof voterSchema>;
-export type VoterQuery = z.infer<typeof voterQuerySchema>;
-export type VoterCreate = z.infer<typeof voterCreateSchema>;
-export type VoterChange = z.infer<typeof voterChangeSchema>;
-export type VoterUpdate = z.infer<typeof voterUpdateSchema>;

@@ -68,11 +68,12 @@ export type GroupCreate = z.infer<typeof groupCreateSchema>;
 export const groupCreatesSchema = z.array(groupCreateSchema);
 
 export const groupChangesSchema = groupCreateSchema.partial();
+
 export const groupUpdateSchema = z.object({
 	id: groupIdSchema,
 	changes: groupChangesSchema
 });
 export type GroupUpdate = z.infer<typeof groupUpdateSchema>;
-
 export const groupUpdatesSchema = z.array(groupUpdateSchema);
+
 export const groupIdsSchema = z.array(groupIdSchema);

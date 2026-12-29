@@ -37,6 +37,7 @@ export const commentSchema = z.object({
 	LastModifiedBy: z.number().nullable(),
 	LastModifiedTime: z.iso.datetime().nullable()
 });
+export type Comment = z.infer<typeof commentSchema>;
 
 export const commentsUploadParamsSchema = z.object({
 	startCommentId: z.coerce.number().optional()
@@ -46,11 +47,10 @@ export type CommentsUploadParams = z.infer<typeof commentsUploadParamsSchema>;
 export const commentsUploadUserParamsSchema = z.object({
 	SAPIN: z.coerce.number()
 });
-export type CommentsUploadUserParams = z.infer<
-	typeof commentsUploadUserParamsSchema
->;
+export type CommentsUploadUserParams = z.infer<typeof commentsUploadUserParamsSchema>;
 
 export const commentCreateSchema = commentSchema.omit({ id: true }).partial();
+export type CommentCreate = z.infer<typeof commentCreateSchema>;
 
 export const commentChangeSchema = commentSchema
 	.pick({
@@ -65,18 +65,16 @@ export const commentChangeSchema = commentSchema
 		AdHocStatus: true
 	})
 	.partial();
+export type CommentChange = z.infer<typeof commentChangeSchema>;
 
 export const commentUpdateSchema = z.object({
 	id: commentSchema.shape.id,
 	changes: commentChangeSchema
 });
-export const commentUpdatesSchema = commentUpdateSchema.array();
-export const commentIdsSchema = z.number().array();
-
-export type Comment = z.infer<typeof commentSchema>;
-export type CommentCreate = z.infer<typeof commentCreateSchema>;
-export type CommentChange = z.infer<typeof commentChangeSchema>;
 export type CommentUpdate = z.infer<typeof commentUpdateSchema>;
+export const commentUpdatesSchema = commentUpdateSchema.array();
+
+export const commentIdsSchema = z.number().array();
 
 export const commentResolutionSchema = commentSchema
 	.omit({ id: true })
@@ -90,48 +88,31 @@ export const commentResolutionSchema = commentSchema
 		Vote: z.string().nullable(),
 		CID: z.string()
 	});
+export type CommentResolution = z.infer<typeof commentResolutionSchema>;
 export const commentResolutionsSchema = commentResolutionSchema.array();
 
-export const commentResolutionChangeSchema = commentChangeSchema.extend(
-	resolutionChangeSchema.shape
-);
+export const commentResolutionChangeSchema = commentChangeSchema.extend(resolutionChangeSchema.shape);
+export type CommentResolutionChange = z.infer<typeof commentResolutionChangeSchema>;
 
-export const commentResolutionQuerySchema = z
-	.object({
-		modifiedSince: z.iso.datetime()
-	})
-	.partial();
-
-export type CommentResolution = z.infer<typeof commentResolutionSchema>;
-export type CommentResolutionChange = z.infer<
-	typeof commentResolutionChangeSchema
->;
-export type CommentResolutionQuery = z.infer<
-	typeof commentResolutionQuerySchema
->;
+export const commentResolutionQuerySchema = z.object({ modifiedSince: z.iso.datetime() }).partial();
+export type CommentResolutionQuery = z.infer<typeof commentResolutionQuerySchema>;
 
 const commentsExportFormatSchema = z.enum(["modern", "legacy", "myproject"]);
-const commentsExportStyleSchema = z.enum([
-	"AllComments",
-	"TabPerAdHoc",
-	"TabPerCommentGroup"
-]);
+export type CommentsExportFormat = z.infer<typeof commentsExportFormatSchema>;
+const commentsExportStyleSchema = z.enum(["AllComments", "TabPerAdHoc", "TabPerCommentGroup"]);
+export type CommentsExportStyle = z.infer<typeof commentsExportStyleSchema>;
 export const commentsExportParamsSchema = z.object({
 	format: commentsExportFormatSchema.optional(),
 	style: commentsExportStyleSchema.optional(),
 	appendSheets: z.enum(["true", "false"]).optional()
 });
 export type CommentsExportParams = z.infer<typeof commentsExportParamsSchema>;
-export type CommentsExportFormat = z.infer<typeof commentsExportFormatSchema>;
-export type CommentsExportStyle = z.infer<typeof commentsExportStyleSchema>;
 
 export const uploadCommentsResponseSchema = z.object({
 	comments: commentResolutionsSchema,
 	ballot: z.object({ id: z.number(), Comments: commentsSummarySchema })
 });
-export type UploadCommentsResponse = z.infer<
-	typeof uploadCommentsResponseSchema
->;
+export type UploadCommentsResponse = z.infer<typeof uploadCommentsResponseSchema>;
 
 export const commentStatusOrder = [
 	"",
@@ -142,18 +123,15 @@ export const commentStatusOrder = [
 	"Ready for motion",
 	"Resolution approved"
 ] as const;
+export type CommentStatusType = (typeof commentStatusOrder)[number];
 
-export type CommentStatusType = typeof commentStatusOrder[number];
-
-export function getCommentStatus (c: CommentResolution): CommentStatusType {
+export function getCommentStatus(c: CommentResolution): CommentStatusType {
 	let Status: CommentStatusType = "";
 	if (c.ApprovedByMotion) Status = "Resolution approved";
 	else if (c.ReadyForMotion) Status = "Ready for motion";
 	else if (c.ResnStatus) Status = "Resolution drafted";
-	else if (c.AdHocStatus === AdHocStatus.SubmissionRequired)
-		Status = "Submission required";
-	else if (c.AdHocStatus === AdHocStatus.MoreWorkRequired)
-		Status = "More work required";
+	else if (c.AdHocStatus === AdHocStatus.SubmissionRequired) Status = "Submission required";
+	else if (c.AdHocStatus === AdHocStatus.MoreWorkRequired) Status = "More work required";
 	else if (c.AssigneeName) Status = "Assigned";
 	return Status;
 }

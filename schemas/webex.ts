@@ -4,7 +4,7 @@ import { oAuthAccountSchema } from "./oauthAccounts.js";
 
 export const webexMeetingAlwaysSchema = z.object({
 	accountId: z.number(),
-	accountName: z.string().optional(),
+	accountName: z.string().optional()
 });
 export type WebexMeetingAlways = z.infer<typeof webexMeetingAlwaysSchema>;
 
@@ -31,26 +31,19 @@ export const webexMeetingOptionsSchema = z.object({
 	enabledFileTransfer: z.boolean().optional(),
 	/** Whether or not to allow any attendee to share Universal Communications Format media files in the meeting.
 	 *  The value of this attribute also depends on the sessionType. */
-	enabledUCFRichMedia: z.boolean().optional(),
+	enabledUCFRichMedia: z.boolean().optional()
 });
 export type WebexMeetingOptions = z.infer<typeof webexMeetingOptionsSchema>;
 
 const entryAndExitToneSchema = z.enum([
 	"beep", // All call-in users joining the meeting will hear the beep.
 	"announceName", // All call-in users joining the meeting will hear their names.
-	"noTone", // Turn off beeps and name announcements.
+	"noTone" // Turn off beeps and name announcements.
 ]);
 export type WebexEntryExitTone = z.infer<typeof entryAndExitToneSchema>;
 
-const audioConnectionTypeSchema = z.enum([
-	"webexAudio",
-	"VoIP",
-	"other",
-	"none",
-]);
-export type WebexAudioConnectionType = z.infer<
-	typeof audioConnectionTypeSchema
->;
+const audioConnectionTypeSchema = z.enum(["webexAudio", "VoIP", "other", "none"]);
+export type WebexAudioConnectionType = z.infer<typeof audioConnectionTypeSchema>;
 
 export const webexAudioConnectionOptionsSchema = z.object({
 	/** Whether or not to allow attendees to unmute themselves. */
@@ -68,11 +61,9 @@ export const webexAudioConnectionOptionsSchema = z.object({
 	/** Whether or not to show global call-in numbers to attendees. */
 	enabledGlobalCallIn: z.boolean().optional(),
 	/** Whether or not to show toll-free call-in numbers. */
-	enabledTollFreeCallIn: z.boolean(),
+	enabledTollFreeCallIn: z.boolean()
 });
-export type WebexAudioConnectionOptions = z.infer<
-	typeof webexAudioConnectionOptionsSchema
->;
+export type WebexAudioConnectionOptions = z.infer<typeof webexAudioConnectionOptionsSchema>;
 
 export const webexMeetingCreateSchema = webexMeetingAlwaysSchema.extend({
 	/** Meeting title. The title can be a maximum of 128 characters long. */
@@ -122,8 +113,9 @@ export const webexMeetingCreateSchema = webexMeetingAlwaysSchema.extend({
 	meetingOptions: webexMeetingOptionsSchema.optional(),
 	/** Audio connection options. */
 	audioConnectionOptions: webexAudioConnectionOptionsSchema.optional(),
-	integrationTags: z.string().array().optional(),
+	integrationTags: z.string().array().optional()
 });
+export type WebexMeetingCreate = z.infer<typeof webexMeetingCreateSchema>;
 export const webexMeetingCreatesSchema = webexMeetingCreateSchema.array();
 
 export const webexMeetingChangeSchema = webexMeetingCreateSchema
@@ -131,6 +123,7 @@ export const webexMeetingChangeSchema = webexMeetingCreateSchema
 	.partial()
 	.extend({ id: z.string() })
 	.extend(webexMeetingAlwaysSchema.shape);
+export type WebexMeetingChange = z.infer<typeof webexMeetingChangeSchema>;
 export const webexMeetingChangesSchema = webexMeetingChangeSchema.array();
 
 const callInNumberSchema = z.object({
@@ -139,7 +132,7 @@ const callInNumberSchema = z.object({
 	/** Call-in number to join the teleconference from a phone. */
 	callInNumber: z.string(),
 	/** Type of toll for the call-in number. */
-	tollType: z.enum(["toll", "tollFree"]),
+	tollType: z.enum(["toll", "tollFree"])
 });
 
 const linksForTelephonySchema = z.object({
@@ -148,7 +141,7 @@ const linksForTelephonySchema = z.object({
 	/** Target resource URI (conforming with RFC5998). */
 	href: z.string(),
 	/** Target resource method (conforming with RFC5998). */
-	method: z.string(),
+	method: z.string()
 });
 
 const telephonySchema = z.object({
@@ -157,7 +150,7 @@ const telephonySchema = z.object({
 	/** Array of call-in numbers for joining a teleconference from a phone. */
 	callInNumbers: callInNumberSchema.array(),
 	/** HATEOAS information of global call-in numbers for joining a teleconference from a phone. */
-	links: linksForTelephonySchema.array(),
+	links: linksForTelephonySchema.array()
 });
 
 export const webexMeetingSchema = webexMeetingCreateSchema
@@ -171,7 +164,7 @@ export const webexMeetingSchema = webexMeetingCreateSchema
 		meetingType: z.enum([
 			"meetingSeries", // Instance from a primary meeting series.
 			"scheduledMeeting", // Meeting instance that is in progress or has completed.
-			"meeting", // Meeting instance that is in progress or has completed.
+			"meeting" // Meeting instance that is in progress or has completed.
 		]),
 		/** Meeting state */
 		state: z.enum([
@@ -184,7 +177,7 @@ export const webexMeetingSchema = webexMeetingCreateSchema
 			"ended", // Applies to scheduled meetings and meeting instances. For scheduled meetings, indicates that the meeting was started and is now over.
 			// For meeting instances, indicates that the meeting instance has concluded.
 			"missed", // This state only applies to scheduled meetings. Indicates that the meeting was scheduled in the past but never happened.
-			"expired", // This state only applies to a meeting series. Indicates that all scheduled meetings of this series have passed.
+			"expired" // This state only applies to a meeting series. Indicates that all scheduled meetings of this series have passed.
 		]),
 		/** Link to a meeting information page where the meeting client is launched if the meeting is ready to start or join. */
 		webLink: z.string(),
@@ -201,14 +194,16 @@ export const webexMeetingSchema = webexMeetingCreateSchema
 		/** Email address for the meeting host. */
 		hostEmail: z.string(),
 		/** Display name for the meeting host. */
-		hostDisplayName: z.string(),
+		hostDisplayName: z.string()
 	});
+export type WebexMeeting = z.infer<typeof webexMeetingSchema>;
 export const webexMeetingsSchema = webexMeetingSchema.array();
 
 export const webexMeetingDeleteSchema = webexMeetingSchema.pick({
 	accountId: true,
-	id: true,
+	id: true
 });
+export type WebexMeetingDelete = z.infer<typeof webexMeetingDeleteSchema>;
 export const webexMeetingDeletesSchema = webexMeetingDeleteSchema.array();
 
 /** Query schema. Will coerce strings to numbers so that it can be used with URL search params. */
@@ -219,10 +214,9 @@ export const webexMeetingsQuerySchema = z
 		fromDate: z.iso.date(),
 		toDate: z.iso.date(),
 		timezone: z.string(),
-		ids: webexMeetingSchema.shape.id.array(),
+		ids: webexMeetingSchema.shape.id.array()
 	})
 	.partial();
-
 export type WebexMeetingsQuery = z.infer<typeof webexMeetingsQuerySchema>;
 
 export const webexMeetingTemplateSchema = z.object({
@@ -232,34 +226,27 @@ export const webexMeetingTemplateSchema = z.object({
 	siteUrl: z.string(), // Site URL for the meeting template.
 	templateType: z.enum(["meeting", "webinar"]),
 	isDefault: z.boolean(), // Whether or not the meeting template is a default template.
-	isStandard: z.boolean(), // Whether or not the meeting template is a standard template.
+	isStandard: z.boolean() // Whether or not the meeting template is a standard template.
 });
 export type WebexMeetingTemplate = z.infer<typeof webexMeetingTemplateSchema>;
 
 export const webexAudioPreferencesSchema = z.object({
-	defaultAudioType: z.enum([
-		"webexAudio",
-		"voipOnly",
-		"otherTeleconferenceService",
-		"none",
-	]),
+	defaultAudioType: z.enum(["webexAudio", "voipOnly", "otherTeleconferenceService", "none"]),
 	otherTeleconferenceDescription: z.string(),
 	enabledGlobalCallIn: z.boolean(),
 	enabledAutoConnection: z.boolean(),
 	audioPin: z.string(),
 	officeNumber: z.any(),
-	mobileNumber: z.any(),
+	mobileNumber: z.any()
 });
 export type WebexAudioPreferences = z.infer<typeof webexAudioPreferencesSchema>;
 
 export const webexSchedulingOptionsSchema = z.object({
 	enabledJoinBeforeHost: z.boolean(),
 	joinBeforeHostMinutes: z.number(),
-	enabledAutoShareRecording: z.boolean(),
+	enabledAutoShareRecording: z.boolean()
 });
-export type WebexSchedulingOptions = z.infer<
-	typeof webexSchedulingOptionsSchema
->;
+export type WebexSchedulingOptions = z.infer<typeof webexSchedulingOptionsSchema>;
 
 export const webexPersonSchema = z.object({
 	id: z.string(),
@@ -267,7 +254,7 @@ export const webexPersonSchema = z.object({
 	phoneNumbers: z.object({}),
 	displayName: z.string(),
 	userName: z.string(), // Email address
-	orgId: z.string(),
+	orgId: z.string()
 });
 export type WebexPerson = z.infer<typeof webexPersonSchema>;
 
@@ -275,52 +262,40 @@ export const webexMeetingPreferencesSchema = z.object({
 	audio: webexAudioPreferencesSchema,
 	schedulingOptions: webexSchedulingOptionsSchema,
 	sites: z.any(),
-	personalMeetingRoom: z.any(),
+	personalMeetingRoom: z.any()
 });
-export type WebexMeetingPreferences = z.infer<
-	typeof webexMeetingPreferencesSchema
->;
+export type WebexMeetingPreferences = z.infer<typeof webexMeetingPreferencesSchema>;
 
 export const webexSitesSchema = z.object({
 	siteUrl: z.string(),
-	default: z.boolean(),
+	default: z.boolean()
 });
 export type WebexSites = z.infer<typeof webexSitesSchema>;
 
-export type WebexMeeting = z.infer<typeof webexMeetingSchema>;
-export type WebexMeetingCreate = z.infer<typeof webexMeetingCreateSchema>;
-export type WebexMeetingChange = z.infer<typeof webexMeetingChangeSchema>;
-export type WebexMeetingDelete = z.infer<typeof webexMeetingDeleteSchema>;
-
-export const webexAccountSchema = oAuthAccountSchema
-	.omit({ authParams: true })
-	.extend({
-		authUrl: z.url(),
-		displayName: z.string().optional(),
-		userName: z.string().optional(),
-		owner: webexPersonSchema.optional(),
-		siteUrl: z.url().optional(),
-		preferences: webexMeetingPreferencesSchema.optional(),
-		templates: webexMeetingTemplateSchema.array().optional(),
-		lastAccessed: z.iso.datetime().nullable(),
-	});
+export const webexAccountSchema = oAuthAccountSchema.omit({ authParams: true }).extend({
+	authUrl: z.url(),
+	displayName: z.string().optional(),
+	userName: z.string().optional(),
+	owner: webexPersonSchema.optional(),
+	siteUrl: z.url().optional(),
+	preferences: webexMeetingPreferencesSchema.optional(),
+	templates: webexMeetingTemplateSchema.array().optional(),
+	lastAccessed: z.iso.datetime().nullable()
+});
+export type WebexAccount = z.infer<typeof webexAccountSchema>;
 export const webexAccountsSchema = webexAccountSchema.array();
 
-export const webexAccountCreateSchema = z.object({
-	name: z.string(),
-});
+export const webexAccountCreateSchema = z.object({ name: z.string() });
+export type WebexAccountCreate = z.infer<typeof webexAccountCreateSchema>;
 
 export const webexAccountChangeSchema = webexAccountCreateSchema.partial();
+export type WebexAccountChange = z.infer<typeof webexAccountChangeSchema>;
 
 export const webexAccountsQuery = z
 	.object({
 		id: z.coerce.number(),
 		name: z.string(),
-		groupId: groupIdSchema,
+		groupId: groupIdSchema
 	})
 	.partial();
-
-export type WebexAccount = z.infer<typeof webexAccountSchema>;
-export type WebexAccountCreate = z.infer<typeof webexAccountCreateSchema>;
-export type WebexAccountChange = z.infer<typeof webexAccountChangeSchema>;
 export type WebexAccountsQuery = z.infer<typeof webexAccountsQuery>;

@@ -7,8 +7,7 @@ export const epollScheam = z.object({
 	end: z.string(),
 	topic: z.string(),
 	document: z.string(),
-	resultsSummary: z.string(),
+	resultsSummary: z.string()
 });
-export const epollsSchema = epollScheam.array();
-
 export type Epoll = z.infer<typeof epollScheam>;
+export const epollsSchema = epollScheam.array();
