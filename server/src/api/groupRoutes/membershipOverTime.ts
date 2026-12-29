@@ -12,7 +12,7 @@ import {
 	removeMembershipOverTimeEvents,
 	uploadMembershipOverTime,
 	exportMembershipOverTime
-} from "@/services/membershipOverTime.js";
+} from "@/services/membership/membershipOverTime.js";
 import { fileBufferOrThrow } from "@/utils/index.js";
 
 async function getAll(req: Request, res: Response, next: NextFunction) {

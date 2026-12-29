@@ -8,7 +8,7 @@ import {
 	updateCalendarAccount,
 	revokeAuthCalendarAccount,
 	deleteCalendarAccount
-} from "@/services/calendar.js";
+} from "@/services/meetings/calendar.js";
 import { calendarAccountChangeSchema, calendarAccountCreateSchema } from "@802tools/schemas/calendar.js";
 
 function accountIdOrThrow(req: Request): number {

@@ -2,7 +2,7 @@
 import { type Request, type Response, type NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
-import { getEpolls } from "@/services/epoll.js";
+import { getEpolls } from "@/services/commentResolution/epoll.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {

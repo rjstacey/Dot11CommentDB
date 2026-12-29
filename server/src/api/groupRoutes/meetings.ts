@@ -2,7 +2,7 @@
 import { type Request, type Response, type NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { ForbiddenError } from "@/utils/index.js";
-import { getMeetings, updateMeetings, addMeetings, deleteMeetings } from "@/services/meetings.js";
+import { getMeetings, updateMeetings, addMeetings, deleteMeetings } from "@/services/meetings/meetings.js";
 import {
 	meetingCreatesSchema,
 	meetingUpdatesSchema,

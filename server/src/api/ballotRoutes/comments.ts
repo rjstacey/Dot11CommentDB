@@ -19,9 +19,9 @@ import {
 	uploadComments,
 	uploadUserComments,
 	uploadPublicReviewComments
-} from "@/services/comments.js";
-import { exportResolutionsForMyProject } from "@/services/myProjectSpreadsheets.js";
-import { exportCommentsSpreadsheet } from "@/services/commentsSpreadsheet.js";
+} from "@/services/commentResolution/comments.js";
+import { exportResolutionsForMyProject } from "@/services/commentResolution/myProjectBallotSpreadsheets.js";
+import { exportCommentsSpreadsheet } from "@/services/commentResolution/commentsSpreadsheet.js";
 import { workingGroupOrThrow } from "./workingGroupOrThrow.js";
 
 async function patchStartCommentId(req: Request, res: Response, next: NextFunction) {

@@ -3,7 +3,7 @@ import { type Request, type Response, type NextFunction, Router } from "express"
 import { ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { ballotCreatesSchema, ballotUpdatesSchema, ballotIdsSchema } from "@802tools/schemas/ballots.js";
-import { getBallots, updateBallots, addBallots, deleteBallots } from "@/services/ballots.js";
+import { getBallots, updateBallots, addBallots, deleteBallots } from "@/services/commentResolution/ballots.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {

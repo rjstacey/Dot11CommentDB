@@ -1,7 +1,7 @@
 import { type Request, type Response, type NextFunction, Router } from "express";
 import { ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import { getTemplates, addTemplates, updateTemplates, deleteTemplates } from "@/services/emailTemplates.js";
+import { getTemplates, addTemplates, updateTemplates, deleteTemplates } from "@/services/membership/emailTemplates.js";
 import { sendEmail, sendEmails } from "@/services/emailSend.js";
 import { emailSchema, emailsSchema } from "@802tools/schemas/email.js";
 import {

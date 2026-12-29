@@ -16,7 +16,7 @@ import {
 	uploadVoters,
 	votersFromMembersSnapshot,
 	exportVoters
-} from "@/services/voters.js";
+} from "@/services/commentResolution/voters.js";
 import { workingGroupOrThrow } from "./workingGroupOrThrow.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {

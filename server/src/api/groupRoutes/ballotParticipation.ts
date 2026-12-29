@@ -2,7 +2,7 @@
 import { type Request, type Response, type NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { ForbiddenError } from "@/utils/index.js";
-import { getBallotSeriesParticipation } from "@/services/ballotParticipation.js";
+import { getBallotSeriesParticipation } from "@/services/membership/ballotParticipation.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {

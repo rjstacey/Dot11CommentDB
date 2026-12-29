@@ -1,18 +1,15 @@
 import { v4 as uuid } from "uuid";
-
-import db from "../utils/database.js";
+import db from "@/utils/database.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import { ForbiddenError, NotFoundError } from "../utils/index.js";
+import { ForbiddenError, NotFoundError } from "@/utils/index.js";
+
 import type { UserContext } from "./users.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import { getBallots } from "./ballots.js";
-import { getSessions } from "./sessions.js";
-import type {
-	Group,
-	GroupsQuery,
-	GroupCreate,
-	GroupUpdate,
-} from "@802tools/schemas/groups.js";
+import { getBallots } from "./commentResolution/ballots.js";
+import { getSessions } from "./meetings/sessions.js";
+import type { Group, GroupsQuery, GroupCreate, GroupUpdate } from "@802tools/schemas/groups.js";
+
+export type { Group };
 
 const selectGroupsSql = `
 	SELECT
@@ -47,9 +44,7 @@ export async function getGroupAndSubgroupIds(id: string) {
 		)
 		SELECT BIN_TO_UUID(id) as id FROM cte
 	`;
-	return (await db.query<(RowDataPacket & { id: string })[]>(sql)).map(
-		(g) => g.id,
-	);
+	return (await db.query<(RowDataPacket & { id: string })[]>(sql)).map((g) => g.id);
 }
 
 /**
@@ -71,9 +66,7 @@ export async function getGroupAndSubgroupIdsByName(groupName: string) {
 		SELECT BIN_TO_UUID(id) as id FROM cte
 	`;
 
-	return (await db.query<(RowDataPacket & { id: string })[]>(sql)).map(
-		(g) => g.id,
-	);
+	return (await db.query<(RowDataPacket & { id: string })[]>(sql)).map((g) => g.id);
 }
 
 /**
@@ -116,22 +109,13 @@ function groupCmp(g1: Group, g2: Group) {
  * @param groupEntities Group entity record that includes all parents (ancestors) of the group
  * @returns The rolled up permissions for the group
  */
-function rollupGroupUserPermissions(
-	user: UserContext,
-	group: Group,
-	groupEntities: Record<string, Group>,
-) {
+function rollupGroupUserPermissions(user: UserContext, group: Group, groupEntities: Record<string, Group>) {
 	const permissions = { ...getGroupUserPermissions(user, group) };
 	const parent = group.parent_id ? groupEntities[group.parent_id] : undefined;
 	if (parent) {
-		const parentPermissions = rollupGroupUserPermissions(
-			user,
-			parent,
-			groupEntities,
-		);
+		const parentPermissions = rollupGroupUserPermissions(user, parent, groupEntities);
 		Object.entries(parentPermissions).forEach(([scope, access]) => {
-			if (!permissions[scope] || permissions[scope] < access)
-				permissions[scope] = access;
+			if (!permissions[scope] || permissions[scope] < access) permissions[scope] = access;
 		});
 	}
 	return permissions;
@@ -181,9 +165,7 @@ export async function getGroups(user: UserContext, query?: GroupsQuery) {
 	// Get a list of parents that are missing
 	const ids = groups
 		.map((group) => group.parent_id)
-		.filter(
-			(parent_id) => parent_id !== null && !groupEntities[parent_id],
-		) as string[];
+		.filter((parent_id) => parent_id !== null && !groupEntities[parent_id]) as string[];
 
 	// If any parents are missing, add them and their ancestors
 	// (we need this to correctly roll up permissions)
@@ -197,11 +179,7 @@ export async function getGroups(user: UserContext, query?: GroupsQuery) {
 	// Roll up group user permissions
 	for (const group of groups) {
 		group.permissionsRaw = getGroupUserPermissions(user, group);
-		group.permissions = rollupGroupUserPermissions(
-			user,
-			group,
-			groupEntities,
-		);
+		group.permissions = rollupGroupUserPermissions(user, group, groupEntities);
 	}
 
 	return groups;
@@ -213,13 +191,9 @@ export async function getGroups(user: UserContext, query?: GroupsQuery) {
  * @param id - The group identifier
  * @returns An array of groups where the first entry is the group and successive entries the parents
  */
-export async function getGroupHierarchy(
-	user: UserContext,
-	id: string,
-): Promise<Group[]> {
+export async function getGroupHierarchy(user: UserContext, id: string): Promise<Group[]> {
 	let groups = await getGroupsAndParentGroups([id]);
-	if (groups.length === 0)
-		throw new NotFoundError(`Group id=${id} not found`);
+	if (groups.length === 0) throw new NotFoundError(`Group id=${id} not found`);
 
 	// Normalize
 	const groupEntities: Record<string, Group> = {};
@@ -231,11 +205,7 @@ export async function getGroupHierarchy(
 	do {
 		group.permissionsRaw = getGroupUserPermissions(user, group);
 		// Roll up group user permissions
-		group.permissions = rollupGroupUserPermissions(
-			user,
-			group,
-			groupEntities,
-		);
+		group.permissions = rollupGroupUserPermissions(user, group, groupEntities);
 		groups.push(group);
 		group = group.parent_id ? groupEntities[group.parent_id] : undefined;
 	} while (group);
@@ -243,10 +213,7 @@ export async function getGroupHierarchy(
 	return groups;
 }
 
-export async function getGroupByName(
-	user: UserContext,
-	name: string,
-): Promise<Group | undefined> {
+export async function getGroupByName(user: UserContext, name: string): Promise<Group | undefined> {
 	const [group] = await getGroups(user, { name });
 	return group;
 }
@@ -255,10 +222,7 @@ export function selectWorkingGroup(groups: Group[]) {
 	return groups.find((group) => group.type === "wg");
 }
 
-export async function getWorkingGroup(
-	user: UserContext,
-	group_id: string,
-): Promise<Group | undefined> {
+export async function getWorkingGroup(user: UserContext, group_id: string): Promise<Group | undefined> {
 	const groups = await getGroupHierarchy(user, group_id);
 	return groups.find((group) => group.type === "wg");
 }
@@ -273,7 +237,7 @@ const rootPermissions: Record<string, number> = {
 	voters: AccessLevel.admin,
 	results: AccessLevel.admin,
 	comments: AccessLevel.admin,
-	polling: AccessLevel.admin,
+	polling: AccessLevel.admin
 };
 
 const wgOfficerPermissions: Record<string, number> = {
@@ -285,7 +249,7 @@ const wgOfficerPermissions: Record<string, number> = {
 	voters: AccessLevel.admin,
 	results: AccessLevel.admin,
 	comments: AccessLevel.admin,
-	polling: AccessLevel.admin,
+	polling: AccessLevel.admin
 };
 
 const tgOfficerPermissions: Record<string, number> = {
@@ -296,7 +260,7 @@ const tgOfficerPermissions: Record<string, number> = {
 	voters: AccessLevel.ro,
 	results: AccessLevel.rw,
 	comments: AccessLevel.rw,
-	polling: AccessLevel.rw,
+	polling: AccessLevel.rw
 };
 
 const memberPermissions: Record<string, number> = {
@@ -305,40 +269,21 @@ const memberPermissions: Record<string, number> = {
 	groups: AccessLevel.ro,
 	ballots: AccessLevel.ro,
 	comments: AccessLevel.ro,
-	polling: AccessLevel.ro,
+	polling: AccessLevel.ro
 };
 
 function getGroupUserPermissions(user: UserContext, group: Group) {
-	if (group.type === "r" && group.officerSAPINs.includes(user.SAPIN))
-		return rootPermissions;
-	else if (
-		["wg", "c"].includes(group.type!) &&
-		group.officerSAPINs.includes(user.SAPIN)
-	)
-		return wgOfficerPermissions;
-	else if (
-		["tg", "sg", "sc", "ah"].includes(group.type!) &&
-		group.officerSAPINs.includes(user.SAPIN)
-	)
+	if (group.type === "r" && group.officerSAPINs.includes(user.SAPIN)) return rootPermissions;
+	else if (["wg", "c"].includes(group.type!) && group.officerSAPINs.includes(user.SAPIN)) return wgOfficerPermissions;
+	else if (["tg", "sg", "sc", "ah"].includes(group.type!) && group.officerSAPINs.includes(user.SAPIN))
 		return tgOfficerPermissions;
 	return memberPermissions;
 }
 
 function groupSetSql(group: Partial<Group>) {
 	// Only parameters that exist in database
-	const {
-		id,
-		parent_id,
-		name,
-		type,
-		status,
-		color,
-		symbol,
-		project,
-		...rest
-	} = group;
-	if (Object.keys(rest).length)
-		console.warn("Superfluous parameters: ", rest);
+	const { id, parent_id, name, type, status, color, symbol, project, ...rest } = group;
+	if (Object.keys(rest).length) console.warn("Superfluous parameters: ", rest);
 	const groupDB = {
 		id,
 		parent_id,
@@ -347,7 +292,7 @@ function groupSetSql(group: Partial<Group>) {
 		status,
 		color,
 		symbol,
-		project,
+		project
 	};
 	for (const key of Object.keys(groupDB)) {
 		if (typeof groupDB[key] === "undefined") delete groupDB[key];
@@ -355,20 +300,14 @@ function groupSetSql(group: Partial<Group>) {
 
 	const sets: string[] = [];
 	for (const [key, value] of Object.entries(groupDB)) {
-		const e_value =
-			key === "id" || key === "parent_id"
-				? `UUID_TO_BIN(${db.escape(value)})`
-				: db.escape(value);
+		const e_value = key === "id" || key === "parent_id" ? `UUID_TO_BIN(${db.escape(value)})` : db.escape(value);
 		sets.push(`${key}=${e_value}`);
 	}
 
 	return sets.join(", ");
 }
 
-async function addGroup(
-	user: UserContext,
-	{ id, ...rest }: GroupCreate,
-): Promise<Group> {
+async function addGroup(user: UserContext, { id, ...rest }: GroupCreate): Promise<Group> {
 	if (!id) id = uuid();
 
 	const sql = "INSERT INTO organization SET " + groupSetSql({ id, ...rest });
@@ -382,16 +321,9 @@ export function addGroups(user: UserContext, groups: GroupCreate[]) {
 	return Promise.all(groups.map((g) => addGroup(user, g)));
 }
 
-async function updateGroup(
-	user: UserContext,
-	{ id, changes }: GroupUpdate,
-): Promise<Group> {
+async function updateGroup(user: UserContext, { id, changes }: GroupUpdate): Promise<Group> {
 	const setSql = groupSetSql(changes);
-	if (setSql)
-		await db.query(
-			"UPDATE organization SET " + setSql + " WHERE `id`=UUID_TO_BIN(?)",
-			[id],
-		);
+	if (setSql) await db.query("UPDATE organization SET " + setSql + " WHERE `id`=UUID_TO_BIN(?)", [id]);
 
 	id = changes.id || id;
 	const groups = await getGroups(user, { id });
@@ -405,10 +337,7 @@ export function updateGroups(user: UserContext, updates: GroupUpdate[]) {
 	return Promise.all(updates.map((u) => updateGroup(user, u)));
 }
 
-export async function removeGroups(
-	user: UserContext,
-	ids: string[],
-): Promise<number> {
+export async function removeGroups(user: UserContext, ids: string[]): Promise<number> {
 	if (ids.includes("00000000-0000-0000-0000-000000000000")) {
 		throw new ForbiddenError("Can't delete root entry");
 	}
@@ -422,22 +351,20 @@ export async function removeGroups(
 		}
 	}
 	if (undeletedChildIds.length > 0) {
-		throw new TypeError(
-			"One or more of the groups has a subgroup that would be orphaned",
-		);
+		throw new TypeError("One or more of the groups has a subgroup that would be orphaned");
 	}
 
 	// Can't delete if the group is referenced
 	const ballots = await getBallots({ groupId: ids });
 	if (ballots.length) {
 		throw new TypeError(
-			"One or more of the groups has a ballot associated with it. These need to be deleted first.",
+			"One or more of the groups has a ballot associated with it. These need to be deleted first."
 		);
 	}
 	const seesions = await getSessions({ groupId: ids });
 	if (seesions.length > 0) {
 		throw new TypeError(
-			"One or more of the groups has a session associated with it. These need to be deleted first.",
+			"One or more of the groups has a session associated with it. These need to be deleted first."
 		);
 	}
 

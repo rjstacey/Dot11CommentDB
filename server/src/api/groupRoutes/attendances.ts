@@ -19,7 +19,7 @@ import {
 	exportAttendeesForMinutes,
 	deleteAllSessionAttendances,
 	exportAttendeesForDVL
-} from "@/services/attendances.js";
+} from "@/services/membership/attendances.js";
 
 function sessionIdOrThrow(req: Request): number {
 	const session_id = Number(req.params.session_id);

@@ -25,7 +25,7 @@ import {
 	uploadMembers,
 	updateMyProjectRosterWithMemberStatus,
 	membersExport
-} from "@/services/members.js";
+} from "@/services/membership/members.js";
 
 function sapinPathParam(req: Request) {
 	const id = Number(req.params.id);

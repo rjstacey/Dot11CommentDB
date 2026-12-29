@@ -1,9 +1,3 @@
-import { NextFunction, Request, Response, Router } from "express";
-import { IeeeClient } from "@/utils/index.js";
-import type { User } from "@802tools/schemas/user.js";
-import { selectUser, getUser, setUser, delUser } from "@/services/users.js";
-import { verifyToken, generateToken } from "./jwt.js";
-
 /*
  * login API
  *
@@ -11,6 +5,11 @@ import { verifyToken, generateToken } from "./jwt.js";
  * POST /login: login with supplied credentials and return user information
  * POST /logout: logout
  */
+import { type NextFunction, type Request, type Response, Router } from "express";
+import { IeeeClient } from "@/utils/index.js";
+import type { User } from "@802tools/schemas/user.js";
+import { selectUser, getUser, setUser, delUser } from "@/services/users.js";
+import { verifyToken, generateToken } from "./jwt.js";
 
 /** For current user context, get user information. Return null for user information if not logged in. */
 async function getLogin(req: Request, res: Response) {
@@ -35,17 +34,14 @@ async function postLogin(req: Request, res: Response, next: NextFunction) {
 		const { username, password } = req.body;
 
 		const ieeeClient = new IeeeClient();
-		const { SAPIN, Name, Email } = await ieeeClient.login(
-			username,
-			password,
-		);
+		const { SAPIN, Name, Email } = await ieeeClient.login(username, password);
 		//const SAPIN = 5073, Name = "Robert Stacey", Email= "rjstacey@gmail.com";
 
 		const user: User = (await selectUser({ SAPIN, Email })) || {
 			SAPIN,
 			Name,
 			Email,
-			Token: null,
+			Token: null
 		};
 
 		user.Token = generateToken(user.SAPIN);
@@ -77,9 +73,6 @@ async function postLogout(req: Request, res: Response, next: NextFunction) {
 }
 
 const router = Router();
-router
-	.get("/login", getLogin)
-	.post("/login", postLogin)
-	.post("/logout", postLogout);
+router.get("/login", getLogin).post("/login", postLogin).post("/logout", postLogout);
 
 export default router;

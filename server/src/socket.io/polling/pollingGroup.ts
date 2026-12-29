@@ -6,19 +6,12 @@ import { Member } from "@802tools/schemas/members.js";
 import type { UserContext } from "../../services/users.js";
 import { ForbiddenError, NotFoundError } from "../../utils/index.js";
 import { getGroups } from "../../services/groups.js";
-import { getPollEvents, getPolls, pollResults } from "../../services/poll.js";
-import { getMember } from "@/services/members.js";
+import { getPollEvents, getPolls, pollResults } from "../../services/polling/poll.js";
+import { getMember } from "@/services/membership/members.js";
 
 import { validCallback, okCallback, errorCallback } from "./pollingBasic.js";
-import {
-	pollingPollVotedInd,
-	pollingPollRegister,
-	pollingPollUnregister,
-} from "./pollingPoll.js";
-import {
-	pollingEventRegister,
-	pollingEventUnregister,
-} from "./pollingEvent.js";
+import { pollingPollVotedInd, pollingPollRegister, pollingPollUnregister } from "./pollingPoll.js";
+import { pollingEventRegister, pollingEventUnregister } from "./pollingEvent.js";
 
 function userToNonVotingMember(user: UserContext, groupId: string): Member {
 	return {
@@ -40,7 +33,7 @@ function userToNonVotingMember(user: UserContext, groupId: string): Member {
 		MemberID: null,
 		Notes: null,
 		InRoster: false,
-		Status: "Non-Voter",
+		Status: "Non-Voter"
 	};
 }
 
@@ -65,8 +58,7 @@ export class GroupContext {
 	public sendVotedInd: () => void;
 
 	addMember(member: Member, access: number) {
-		if (!this.memberEntities[member.SAPIN])
-			this.memberIds.push(member.SAPIN);
+		if (!this.memberEntities[member.SAPIN]) this.memberIds.push(member.SAPIN);
 		this.memberEntities[member.SAPIN] = member;
 		this.accessEntities[member.SAPIN] = access;
 		this.sendVotedInd();
@@ -127,9 +119,7 @@ export class GroupContext {
 	}
 
 	private async sendVoted(): Promise<void> {
-		const members = this.memberIds.map(
-			(sapin) => this.memberEntities[sapin]
-		);
+		const members = this.memberIds.map((sapin) => this.memberEntities[sapin]);
 		const voted = await pollingPollVotedInd(this.activePoll, members);
 		this.adminsEmit("poll:voted", voted);
 	}
@@ -138,12 +128,7 @@ export class GroupContext {
 const groupsContext: Record<string, GroupContext> = {};
 
 /** group:join({groupId}) - Join a group */
-async function onGroupJoin(
-	this: Socket,
-	user: UserContext,
-	payload: unknown,
-	callback: unknown
-) {
+async function onGroupJoin(this: Socket, user: UserContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const { groupId } = groupJoinReqSchema.parse(payload);
@@ -164,7 +149,7 @@ async function onGroupJoin(
 			groupsContext[groupId] = gc;
 			const [activePoll] = await getPolls({
 				groupId,
-				state: ["shown", "opened", "closed"],
+				state: ["shown", "opened", "closed"]
 			});
 			const publishedEvent = events.find((e) => e.isPublished);
 			if (publishedEvent) gc.setPublishedEventId(publishedEvent.id);
@@ -175,13 +160,11 @@ async function onGroupJoin(
 		pollingPollRegister(this, gc, member);
 
 		let polls: Poll[] = [];
-		if (gc.publishedEventId)
-			polls = await getPolls({ eventId: gc.publishedEventId });
-		if (gc.activePoll && gc.activePoll.eventId !== gc.publishedEventId)
-			polls.push(gc.activePoll);
+		if (gc.publishedEventId) polls = await getPolls({ eventId: gc.publishedEventId });
+		if (gc.activePoll && gc.activePoll.eventId !== gc.publishedEventId) polls.push(gc.activePoll);
 		const pollsVotes = await pollResults({
 			pollId: polls.map((p) => p.id),
-			SAPIN: member.SAPIN,
+			SAPIN: member.SAPIN
 		});
 
 		console.log((await gc.nsp.fetchSockets()).length);
@@ -191,7 +174,7 @@ async function onGroupJoin(
 			events,
 			polls,
 			pollsVotes,
-			status: member.Status,
+			status: member.Status
 		} satisfies GroupJoinRes);
 	} catch (error) {
 		errorCallback(callback, error);
@@ -217,8 +200,5 @@ async function onGroupLeave(this: Socket) {
 export function pollingGroupRegister(socket: Socket, user: UserContext) {
 	const onGroupJoinBd = onGroupJoin.bind(socket, user);
 	const onGroupLeaveBd = onGroupLeave.bind(socket);
-	socket
-		.on("group:join", onGroupJoinBd)
-		.on("group:leave", onGroupLeaveBd)
-		.on("disconnecting", onGroupLeaveBd);
+	socket.on("group:join", onGroupJoinBd).on("group:leave", onGroupLeaveBd).on("disconnecting", onGroupLeaveBd);
 }

@@ -3,6 +3,7 @@
  * (IEEE SA attendance system)
  */
 import { type Request, type Response, type NextFunction, Router } from "express";
+import { BadRequestError } from "@/utils/error.js";
 import {
 	getImatCommittees,
 	getImatMeetings,
@@ -14,9 +15,8 @@ import {
 	getImatBreakoutAttendance,
 	getImatMeetingDailyAttendance,
 	getImatMeetingAttendanceSummary
-} from "@/services/imat.js";
+} from "@/services/meetings/imat.js";
 import { breakoutCreatesSchema, breakoutIdsSchema, breakoutUpdatesSchema } from "@802tools/schemas/imat.js";
-import { BadRequestError } from "@/utils/error.js";
 
 function imatMeetingIdOrThrow(req: Request): number {
 	const imatMeetingId = Number(req.params.imatMeetingId);

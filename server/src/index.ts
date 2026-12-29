@@ -11,34 +11,36 @@ import express, { ErrorRequestHandler, RequestHandler } from "express";
 import cors from "cors";
 
 import login from "./auth/login.js";
-import oauth2 from "./auth/oauth2.js";
+import oauth2 from "./oauth2/index.js";
 import api from "./api/index.js";
 
-import { init as initSocketIo } from "./socket.io/index.js";
 import { init as initDatabaseConnection } from "./utils/database.js";
-import { init as initMembers } from "./services/members.js";
-import { init as initComments } from "./services/comments.js";
-import { init as initCommentHistory } from "./services/commentHistory.js";
-import { init as initBallots } from "./services/ballots.js";
-import { init as initBallotVoters } from "./services/voters.js";
-import { init as initBallotResults } from "./services/results.js";
-import { init as webexInit } from "./services/webex.js";
-import { init as calendarInit } from "./services/calendar.js";
+
 import { init as emailInit } from "./services/emailSend.js";
-import { init as meetingsInit } from "./services/meetings.js";
-import { init as membersOverTimeInit } from "./services/membershipOverTime.js";
-import { init as attendancesInit } from "./services/attendances.js";
-import { init as pollInit } from "./services/poll.js";
+
+import { init as initMembers } from "./services/membership/members.js";
+import { init as membersOverTimeInit } from "./services/membership/membershipOverTime.js";
+import { init as attendancesInit } from "./services/membership/attendances.js";
+
+import { init as initBallots } from "./services/commentResolution/ballots.js";
+import { init as initComments } from "./services/commentResolution/comments.js";
+import { init as initCommentHistory } from "./services/commentResolution/commentHistory.js";
+import { init as initBallotVoters } from "./services/commentResolution/voters.js";
+import { init as initBallotResults } from "./services/commentResolution/results.js";
+
+import { init as meetingsInit } from "./services/meetings/meetings.js";
+import { init as webexInit } from "./services/meetings/webex.js";
+import { init as calendarInit } from "./services/meetings/calendar.js";
+
+import { init as initSocketIo } from "./socket.io/index.js";
+import { init as pollInit } from "./services/polling/poll.js";
 
 dotenv.config();
 
 // EnvHttpProxyAgent automatically reads HTTP_PROXY, HTTPS_PROXY, and NO_PROXY environment variables
 setGlobalDispatcher(new EnvHttpProxyAgent());
 
-const timeServiceInit = async (
-	serviceName: string,
-	initFn: () => Promise<void> | void,
-) => {
+const timeServiceInit = async (serviceName: string, initFn: () => Promise<void> | void) => {
 	process.stdout.write(`init ${serviceName}... `);
 	const start = Date.now();
 	await initFn();
@@ -92,8 +94,7 @@ const errorHandler: ErrorRequestHandler = function (err, req, res, next) {
 		message = err;
 	} else if (err instanceof Error) {
 		message = err.message;
-		if (err.name === "BadRequestError" || err.name === "ZodError")
-			status = 400;
+		if (err.name === "BadRequestError" || err.name === "ZodError") status = 400;
 		else if (err.name === "AuthError") status = 401;
 		else if (err.name === "ForbiddenError") status = 403;
 		else if (err.name === "NotFoundError") status = 404;
@@ -132,43 +133,27 @@ function initExpressApp() {
 	app.use(errorHandler); // Error handling
 
 	let dir = process.cwd();
-	if (process.env.NODE_ENV === "development")
-		dir = path.join(dir, "../build");
+	if (process.env.NODE_ENV === "development") dir = path.join(dir, "../build");
 
 	app.use(
 		express.static(dir, {
 			immutable: true,
 			maxAge: "1d",
 			setHeaders: (res, file) => {
-				if (path.extname(file) === ".html")
-					res.setHeader("Cache-Control", "no-cache");
-			},
-		}),
+				if (path.extname(file) === ".html") res.setHeader("Cache-Control", "no-cache");
+			}
+		})
 	);
 
 	/* If we can't find the static file, send the index page
 	 * (e.g., a request for old asset) */
-	app.get("/login", (req, res) =>
-		res.sendFile(path.join(dir, "auth/index.html")),
-	);
-	app.get("/logout", (req, res) =>
-		res.sendFile(path.join(dir, "auth/logout.html")),
-	);
-	app.get(/\/home\/.*/, (req, res) =>
-		res.sendFile(path.join(dir, "home/index.html")),
-	);
-	app.get(/\/comments\/.*/, (req, res) =>
-		res.sendFile(path.join(dir, "comments/index.html")),
-	);
-	app.get(/\/membership\/.*/, (req, res) =>
-		res.sendFile(path.join(dir, "membership/index.html")),
-	);
-	app.get(/\/meetings\/.*/, (req, res) =>
-		res.sendFile(path.join(dir, "meetings/index.html")),
-	);
-	app.get(/\/polling\/.*/, (req, res) =>
-		res.sendFile(path.join(dir, "polling/index.html")),
-	);
+	app.get("/login", (req, res) => res.sendFile(path.join(dir, "auth/index.html")));
+	app.get("/logout", (req, res) => res.sendFile(path.join(dir, "auth/logout.html")));
+	app.get(/\/home\/.*/, (req, res) => res.sendFile(path.join(dir, "home/index.html")));
+	app.get(/\/comments\/.*/, (req, res) => res.sendFile(path.join(dir, "comments/index.html")));
+	app.get(/\/membership\/.*/, (req, res) => res.sendFile(path.join(dir, "membership/index.html")));
+	app.get(/\/meetings\/.*/, (req, res) => res.sendFile(path.join(dir, "meetings/index.html")));
+	app.get(/\/polling\/.*/, (req, res) => res.sendFile(path.join(dir, "polling/index.html")));
 
 	// Redirect root to /root
 	app.get("/", (req, res) => res.redirect("/home"));

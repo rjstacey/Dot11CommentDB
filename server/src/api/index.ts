@@ -7,7 +7,7 @@ import { Router } from "express";
 
 import type { UserContext } from "@/services/users.js";
 import { authorize } from "../auth/authorize.js";
-import groupRouter from "./groupRoutes/index.js";
+import groupRoutes from "./groupRoutes/index.js";
 import ballotRoutes from "./ballotRoutes/index.js";
 import timezones from "./timezones.js";
 import groups from "./groups.js";
@@ -50,6 +50,6 @@ declare module "express-serve-static-core" {
 router.use("/groups", groups); // Groups and subgroups
 router.use("/802world", ieee802world); // Access to schedule802world.com (meeting organizer schedule)
 router.use(ballotRoutes);
-router.use(groupRouter);
+router.use(groupRoutes);
 
 export default router;

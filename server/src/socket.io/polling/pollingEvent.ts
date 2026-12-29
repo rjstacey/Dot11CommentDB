@@ -13,7 +13,7 @@ import {
 	EventUnpublishedInd,
 	EventUpdatedInd,
 	EventDeletedInd,
-	EventAddedInd,
+	EventAddedInd
 } from "@802tools/schemas/poll.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { Member } from "@802tools/schemas/members.js";
@@ -24,23 +24,14 @@ import {
 	deletePollEvent,
 	updatePollEvent,
 	getPolls,
-	pollResults,
-} from "../../services/poll.js";
+	pollResults
+} from "../../services/polling/poll.js";
 
-import {
-	validCallback,
-	okCallback,
-	errorCallback,
-	forbiddenEvent,
-} from "./pollingBasic.js";
+import { validCallback, okCallback, errorCallback, forbiddenEvent } from "./pollingBasic.js";
 import { GroupContext } from "./pollingGroup.js";
 
 /** event:get(query) - return a list of events for this group with the query constraints provided */
-export async function onEventGet(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+export async function onEventGet(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const groupId = gc.id;
@@ -68,36 +59,30 @@ export async function onEventAction(
 		const { eventId } = eventActionReqSchema.parse(payload);
 		const [event] = await getPollEvents({ id: eventId });
 		if (!event) throw new NotFoundError("No such event id=" + eventId);
-		if (
-			gc.publishedEventId &&
-			gc.publishedEventId !== eventId &&
-			action === "publish"
-		) {
+		if (gc.publishedEventId && gc.publishedEventId !== eventId && action === "publish") {
 			throw new TypeError("Another event is already published");
 		}
 		const isPublished = action === "publish";
 		const updatedEvent = await updatePollEvent({
 			id: eventId,
-			changes: { isPublished },
+			changes: { isPublished }
 		});
 		okCallback(callback);
 		if (isPublished) {
-			if (gc.publishedEventId !== eventId)
-				gc.setPublishedEventId(eventId);
+			if (gc.publishedEventId !== eventId) gc.setPublishedEventId(eventId);
 			const polls = await getPolls({ eventId });
 			const activePoll = gc.activePoll;
-			if (activePoll && activePoll.eventId !== eventId)
-				polls.push(activePoll);
+			if (activePoll && activePoll.eventId !== eventId) polls.push(activePoll);
 			const ids = polls.map((p) => p.id);
 			for (const m of gc.getMembers()) {
 				const pollsVotes = await pollResults({
 					pollId: ids,
-					SAPIN: m.SAPIN,
+					SAPIN: m.SAPIN
 				});
 				const params: EventPublishedInd = {
 					event: updatedEvent,
 					polls,
-					pollsVotes,
+					pollsVotes
 				};
 				gc.userEmit(m.SAPIN, "event:published", params);
 			}
@@ -112,11 +97,7 @@ export async function onEventAction(
 }
 
 /** event:create(event) - Create event */
-export async function onEventCreate(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+export async function onEventCreate(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const groupId = gc.id;
@@ -125,7 +106,7 @@ export async function onEventCreate(
 			groupId,
 			name: addIn.name,
 			timeZone: addIn.timeZone || "America/New_York",
-			datetime: addIn.datetime || new Date().toISOString(),
+			datetime: addIn.datetime || new Date().toISOString()
 		};
 		const event = await addPollEvent(add);
 		gc.adminsEmit("event:added", event satisfies EventAddedInd);
@@ -136,11 +117,7 @@ export async function onEventCreate(
 }
 
 /** event:update({id, changes}) - Update event */
-export async function onEventUpdate(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+export async function onEventUpdate(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const update = eventUpdateSchema.parse(payload);
@@ -149,7 +126,7 @@ export async function onEventUpdate(
 			// Send updates to everyone
 			if (!event.isPublished) {
 				gc.usersEmit("event:unpublished", {
-					eventId: event.id,
+					eventId: event.id
 				} satisfies EventUnpublishedInd);
 			}
 		}
@@ -162,11 +139,7 @@ export async function onEventUpdate(
 }
 
 /** event:delete(eventId) - Delete event */
-export async function onEventDelete(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+export async function onEventDelete(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const eventId = eventDeleteSchema.parse(payload);
@@ -174,7 +147,7 @@ export async function onEventDelete(
 		if (eventId === gc.publishedEventId) {
 			// Send updates to everyone
 			gc.usersEmit("event:unpublished", {
-				eventId,
+				eventId
 			} satisfies EventUnpublishedInd);
 		}
 
@@ -186,11 +159,7 @@ export async function onEventDelete(
 	}
 }
 
-export function pollingEventRegister(
-	socket: Socket,
-	gc: GroupContext,
-	member: Member
-) {
+export function pollingEventRegister(socket: Socket, gc: GroupContext, member: Member) {
 	const access = gc.getMemberAccess(member.SAPIN);
 	if (access < AccessLevel.rw) {
 		socket
@@ -208,12 +177,8 @@ export function pollingEventRegister(
 		.on("event:create", (params, cb) => onEventCreate(gc, params, cb))
 		.on("event:delete", (params, cb) => onEventDelete(gc, params, cb))
 		.on("event:update", (params, cb) => onEventUpdate(gc, params, cb))
-		.on("event:publish", (params, cb) =>
-			onEventAction(gc, "publish", params, cb)
-		)
-		.on("event:unpublish", (params, cb) =>
-			onEventAction(gc, "unpublish", params, cb)
-		);
+		.on("event:publish", (params, cb) => onEventAction(gc, "publish", params, cb))
+		.on("event:unpublish", (params, cb) => onEventAction(gc, "unpublish", params, cb));
 }
 
 export function pollingEventUnregister(socket: Socket) {

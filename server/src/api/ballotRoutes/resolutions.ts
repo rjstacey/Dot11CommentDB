@@ -9,8 +9,8 @@ import {
 	resolutionIdsSchema,
 	resolutionUpdatesSchema
 } from "@802tools/schemas/resolutions.js";
-import { addResolutions, updateResolutions, deleteResolutions } from "@/services/resolutions.js";
-import { uploadResolutions } from "@/services/uploadResolutions.js";
+import { addResolutions, updateResolutions, deleteResolutions } from "@/services/commentResolution/resolutions.js";
+import { uploadResolutions } from "@/services/commentResolution/uploadResolutions.js";
 
 async function addMany(req: Request, res: Response, next: NextFunction) {
 	try {

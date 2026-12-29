@@ -1,8 +1,8 @@
-import { IeeeClient } from "../utils/ieeeClient.js";
-import db from "../utils/database.js";
-import type { User } from "@802tools/schemas/user.js";
+import { IeeeClient } from "@/utils/ieeeClient.js";
+import db from "@/utils/database.js";
 import { RowDataPacket } from "mysql2";
 import { AuthError } from "@/utils/index.js";
+import type { User } from "@802tools/schemas/user.js";
 
 /** Context for user performing access. Includes IEEE client API. */
 export type UserContext = User & {
@@ -14,13 +14,7 @@ export function getIeeeClientOrThrow(user: UserContext) {
 	return user.ieeeClient;
 }
 
-export async function selectUser({
-	SAPIN,
-	Email,
-}: {
-	SAPIN?: number;
-	Email?: string;
-}): Promise<User | undefined> {
+export async function selectUser({ SAPIN, Email }: { SAPIN?: number; Email?: string }): Promise<User | undefined> {
 	const sql = `
 		SELECT
 			SAPIN, Name, Email, NULL as Token

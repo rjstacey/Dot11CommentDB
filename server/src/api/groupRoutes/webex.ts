@@ -20,7 +20,7 @@ import {
 	updateWebexMeetings,
 	revokeAuthWebexAccount,
 	deleteWebexMeetings
-} from "@/services/webex.js";
+} from "@/services/meetings/webex.js";
 
 function accountIdOrThrow(req: Request): number {
 	const accountId = Number(req.params.accountId);

@@ -10,7 +10,7 @@ import {
 	importEpollResults,
 	uploadResults,
 	exportResults
-} from "@/services/results.js";
+} from "@/services/commentResolution/results.js";
 import { workingGroupOrThrow } from "./workingGroupOrThrow.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {

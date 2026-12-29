@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { AuthError, ForbiddenError, NotFoundError } from "@/utils/index.js";
 import { verifyToken } from "./jwt.js";
 import { getUser } from "@/services/users.js";
@@ -8,11 +8,7 @@ import { getUser } from "@/services/users.js";
  * Validates the token, looks up the user associated with the token
  * and stores as req.user
  */
-export async function authorize(
-	req: Request,
-	res: Response,
-	next: NextFunction
-) {
+export async function authorize(req: Request, res: Response, next: NextFunction) {
 	try {
 		let userId: number;
 		try {

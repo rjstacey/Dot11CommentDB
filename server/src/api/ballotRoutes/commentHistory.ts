@@ -2,7 +2,7 @@
 import { type Request, type Response, type NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import { getCommentHistory } from "@/services/commentHistory.js";
+import { getCommentHistory } from "@/services/commentResolution/commentHistory.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	const access = req.permissions?.comments || AccessLevel.none;

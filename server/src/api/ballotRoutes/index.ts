@@ -6,7 +6,7 @@
 import { type Request, type Response, type NextFunction, Router } from "express";
 
 import { getGroupHierarchy } from "@/services/groups.js";
-import { getBallot } from "@/services/ballots.js";
+import { getBallot } from "@/services/commentResolution/ballots.js";
 import { BadRequestError, NotFoundError } from "@/utils/index.js";
 
 import voters from "./voters.js";

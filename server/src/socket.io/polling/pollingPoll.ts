@@ -10,8 +10,8 @@ import {
 	pollVote,
 	pollResultsWithSummary,
 	pollVoteCount,
-	pollClearVotes,
-} from "../../services/poll.js";
+	pollClearVotes
+} from "../../services/polling/poll.js";
 import {
 	Poll,
 	PollAddedInd,
@@ -31,15 +31,10 @@ import {
 	pollVoteSchema,
 	pollsQuerySchema,
 	pollResultReqSchema,
-	PollVotersType,
+	PollVotersType
 } from "@802tools/schemas/poll.js";
 
-import {
-	validCallback,
-	okCallback,
-	errorCallback,
-	forbiddenEvent,
-} from "./pollingBasic.js";
+import { validCallback, okCallback, errorCallback, forbiddenEvent } from "./pollingBasic.js";
 import { GroupContext } from "./pollingGroup.js";
 import { Member, MemberStatus } from "@802tools/schemas/members.js";
 
@@ -72,11 +67,7 @@ async function pollWasUpdated(gc: GroupContext, poll: Poll) {
 }
 
 /** poll:get(query) - Get a list of polls for the subscribed group that satisfies the query criteria */
-async function onPollGet(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollGet(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const query = pollsQuerySchema.parse(payload);
@@ -88,17 +79,12 @@ async function onPollGet(
 }
 
 /** poll:create(poll) - add poll */
-async function onPollCreate(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollCreate(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const add = pollCreateSchema.parse(payload);
 		const [event] = await getPollEvents({ id: add.eventId });
-		if (!event)
-			throw new NotFoundError(`Event id=${add.eventId} not found`);
+		if (!event) throw new NotFoundError(`Event id=${add.eventId} not found`);
 		const poll = await addPoll(add);
 		if (event.isPublished || poll.state !== null) {
 			gc.usersEmit("poll:added", poll satisfies PollAddedInd);
@@ -112,11 +98,7 @@ async function onPollCreate(
 }
 
 /** poll:update({id, changes}) - update poll */
-async function onPollUpdate(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollUpdate(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const update = pollUpdateSchema.parse(payload);
@@ -129,11 +111,7 @@ async function onPollUpdate(
 }
 
 /** poll:delete(pollId) - delete poll */
-async function onPollDelete(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollDelete(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const id = pollIdSchema.parse(payload);
@@ -143,7 +121,7 @@ async function onPollDelete(
 		if (poll) {
 			const [event] = await getPollEvents({
 				id: poll.eventId,
-				isPublished: true,
+				isPublished: true
 			});
 			if (event || poll.state !== null) {
 				gc.usersEmit("poll:deleted", id satisfies PollDeletedInd);
@@ -168,12 +146,7 @@ async function onPollDelete(
  *
  * Show, unshow, open, or close a poll
  * */
-async function onPollAction(
-	gc: GroupContext,
-	action: PollAction,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollAction(gc: GroupContext, action: PollAction, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const groupId = gc.id;
@@ -182,25 +155,21 @@ async function onPollAction(
 		if (!poll) throw new NotFoundError("Poll not found");
 		const [activePoll] = await getPolls({
 			groupId,
-			state: ["shown", "opened", "closed"],
+			state: ["shown", "opened", "closed"]
 		});
-		if (
-			(action === "show" || action === "open" || action === "close") &&
-			activePoll &&
-			activePoll.id !== poll.id
-		) {
+		if ((action === "show" || action === "open" || action === "close") && activePoll && activePoll.id !== poll.id) {
 			if (activePoll.state === "opened") {
 				gc.setActivePoll(activePoll);
 				throw new TypeError("Another poll is currently open");
 			}
 			const updatedPoll = await updatePoll({
 				id: activePoll.id,
-				changes: { state: null },
+				changes: { state: null }
 			});
 			gc.setActivePoll(updatedPoll);
 		}
 		const changes: PollChange = {
-			state: null,
+			state: null
 		};
 		if (action === "reset") {
 			await pollClearVotes(poll);
@@ -212,9 +181,7 @@ async function onPollAction(
 			changes.state = "opened";
 		} else if (action === "close") {
 			changes.state = "closed";
-			changes.resultsSummary = (
-				await pollResultsWithSummary(poll)
-			).resultsSummary;
+			changes.resultsSummary = (await pollResultsWithSummary(poll)).resultsSummary;
 		}
 		const updatedPoll = await updatePoll({ id, changes });
 		await pollWasUpdated(gc, updatedPoll);
@@ -225,12 +192,7 @@ async function onPollAction(
 }
 
 /** poll:vote({id, votes}) - Submit vote for a poll */
-async function onPollVote(
-	gc: GroupContext,
-	member: Member,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollVote(gc: GroupContext, member: Member, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const groupId = gc.id;
@@ -249,11 +211,7 @@ async function onPollVote(
 }
 
 /** poll:result({pollId}) - Request results for a poll */
-async function onPollResult(
-	gc: GroupContext,
-	payload: unknown,
-	callback: unknown
-) {
+async function onPollResult(gc: GroupContext, payload: unknown, callback: unknown) {
 	if (!validCallback(callback)) return;
 	try {
 		const groupId = gc.id;
@@ -267,10 +225,7 @@ async function onPollResult(
 	}
 }
 
-export async function pollingPollVotedInd(
-	activePoll: Poll | null,
-	members: Member[]
-): Promise<PollVotedInd> {
+export async function pollingPollVotedInd(activePoll: Poll | null, members: Member[]): Promise<PollVotedInd> {
 	const numMembers = members.length;
 
 	let numVoters = 0;
@@ -282,12 +237,9 @@ export async function pollingPollVotedInd(
 			numVoters = members.length;
 		} else {
 			let statuses: MemberStatus[];
-			if (activePoll.votersType == PollVotersType.VOTER)
-				statuses = ["Voter", "ExOfficio"];
+			if (activePoll.votersType == PollVotersType.VOTER) statuses = ["Voter", "ExOfficio"];
 			else statuses = ["Voter", "Potential Voter", "ExOfficio"];
-			numVoters = members.filter((m) =>
-				statuses.includes(m.Status)
-			).length;
+			numVoters = members.filter((m) => statuses.includes(m.Status)).length;
 		}
 
 		numVotes = await pollVoteCount(activePoll);
@@ -297,16 +249,12 @@ export async function pollingPollVotedInd(
 		pollId,
 		numMembers,
 		numVoters,
-		numVotes,
+		numVotes
 	};
 	return voted;
 }
 
-export function pollingPollRegister(
-	socket: Socket,
-	gc: GroupContext,
-	member: Member
-) {
+export function pollingPollRegister(socket: Socket, gc: GroupContext, member: Member) {
 	socket
 		.on("poll:get", (params, cb) => onPollGet(gc, params, cb))
 		.on("poll:vote", (params, cb) => onPollVote(gc, member, params, cb));
@@ -333,9 +281,7 @@ export function pollingPollRegister(
 		.on("poll:show", (params, cb) => onPollAction(gc, "show", params, cb))
 		.on("poll:open", (params, cb) => onPollAction(gc, "open", params, cb))
 		.on("poll:close", (params, cb) => onPollAction(gc, "close", params, cb))
-		.on("poll:unshow", (params, cb) =>
-			onPollAction(gc, "unshow", params, cb)
-		)
+		.on("poll:unshow", (params, cb) => onPollAction(gc, "unshow", params, cb))
 		.on("poll:reset", (params, cb) => onPollAction(gc, "reset", params, cb))
 		.on("poll:result", (params, cb) => onPollResult(gc, params, cb));
 }

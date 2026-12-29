@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { ForbiddenError } from "../utils/index.js";
-import { getUsers } from "../services/members.js";
+import { getUsers } from "../services/membership/members.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	if (!req.group) {
