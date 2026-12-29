@@ -115,7 +115,25 @@ const errorHandler: ErrorRequestHandler = function (err, req, res, next) {
 function initExpressApp() {
 	const app = express();
 
-	app.use(cors());
+	const configuredOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
+		.split(",")
+		.map((origin) => origin.trim())
+		.filter(Boolean);
+	const isDevelopment = process.env.NODE_ENV === "development";
+	app.use(
+		cors({
+			origin(origin, callback) {
+				if (!origin) {
+					callback(null, true);
+					return;
+				}
+				const allowed =
+					configuredOrigins.includes(origin) ||
+					(isDevelopment && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));
+				callback(null, allowed);
+			}
+		})
+	);
 	app.use(express.json({ limit: "10MB" }));
 	app.use(express.urlencoded({ extended: true }));
 	app.use(express.raw({ type: "application/octet-stream", limit: "100MB" }));

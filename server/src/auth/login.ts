@@ -9,7 +9,7 @@ import { type NextFunction, type Request, type Response, Router } from "express"
 import { IeeeClient } from "@/utils/index.js";
 import type { User } from "@802tools/schemas/user.js";
 import { selectUser, getUser, setUser, delUser } from "@/services/users.js";
-import { verifyToken, generateToken } from "./jwt.js";
+import { verifyToken, generateToken, revokeToken } from "./jwt.js";
 
 /** For current user context, get user information. Return null for user information if not logged in. */
 async function getLogin(req: Request, res: Response) {
@@ -59,10 +59,17 @@ async function postLogout(req: Request, res: Response, next: NextFunction) {
 		const token = req.header("Authorization")?.replace("Bearer ", "");
 		if (token) {
 			const userId = verifyToken(token);
+			revokeToken(token);
 			const user = await getUser(userId);
 			if (user) {
 				const { ieeeClient } = user;
-				if (ieeeClient) ieeeClient.logout();
+				if (ieeeClient) {
+					try {
+						await ieeeClient.logout();
+					} catch (error) {
+						console.warn("IEEE logout failed", error);
+					}
+				}
 				delUser(user.SAPIN);
 			}
 		}

@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import db from "@/utils/database.js";
 import { RowDataPacket, type ResultSetHeader } from "mysql2";
 import { isPlainObject } from "@/utils/index.js";
@@ -17,30 +18,61 @@ type AuthState = {
 	host: string;
 };
 
-function validAuthState(o: unknown): o is AuthState {
+type SignedAuthState = AuthState & {
+	issuedAt: number;
+};
+
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+
+function getOAuthStateSecret() {
+	const secret = process.env.OAUTH_STATE_SECRET;
+	if (secret) return secret;
+	if (process.env.NODE_ENV !== "development") throw new Error("OAUTH_STATE_SECRET not set");
+	return "development-oauth-state-secret";
+}
+
+function validAuthState(o: unknown): o is SignedAuthState {
 	return (
 		isPlainObject(o) &&
 		typeof o.accountId === "number" &&
 		typeof o.userId === "number" &&
-		typeof o.host === "string"
+		typeof o.host === "string" &&
+		typeof o.issuedAt === "number"
 	);
 }
 
 /** Helper function for generating OAuth state */
 export function genOAuthState(obj: AuthState) {
-	return JSON.stringify(obj);
+	const payload: SignedAuthState = { ...obj, issuedAt: Date.now() };
+	const encodedPayload = Buffer.from(JSON.stringify(payload)).toString("base64url");
+	const signature = createHmac("sha256", getOAuthStateSecret()).update(encodedPayload).digest("base64url");
+	return `${encodedPayload}.${signature}`;
 }
 
 /** Helper function for parsing OAuth state */
 export function parseOAuthState(state: string): AuthState | undefined {
-	let obj: AuthState | undefined;
 	try {
-		const output = JSON.parse(state);
-		if (validAuthState(output)) obj = output;
+		const parts = state.split(".");
+		if (parts.length !== 2) return undefined;
+		const [encodedPayload, signature] = parts;
+
+		const expectedSignature = createHmac("sha256", getOAuthStateSecret())
+			.update(encodedPayload)
+			.digest("base64url");
+		const signatureBuffer = Buffer.from(signature);
+		const expectedBuffer = Buffer.from(expectedSignature);
+		if (signatureBuffer.length !== expectedBuffer.length || !timingSafeEqual(signatureBuffer, expectedBuffer))
+			return undefined;
+
+		const output: unknown = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8"));
+		if (!validAuthState(output)) return undefined;
+		if (Math.abs(Date.now() - output.issuedAt) > OAUTH_STATE_TTL_MS) return undefined;
+
+		const { accountId, userId, host } = output;
+		return { accountId, userId, host };
 	} catch {
-		/* empty */
+		return undefined;
 	}
-	return obj;
 }
 
 /**
