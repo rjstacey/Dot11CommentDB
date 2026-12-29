@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { datetimeSchema } from "./common.js";
+import { datetimeSchema, queryBooleanSchema } from "./common.js";
 
 export const activeMemberStatusValues = ["Observer", "Aspirant", "Potential Voter", "Voter", "ExOfficio"] as const;
 export const memberStatusValues = ["Non-Voter", ...activeMemberStatusValues, "Obsolete"] as const;
@@ -10,13 +10,26 @@ export type MemberStatus = z.infer<typeof memberStatusSchema>;
 // Historically we allowed additional values
 export const statusExtendedSchema = z.enum([...memberStatusSchema.options, "Nearly Voter", ""]);
 
-const statusChangeEntrySchema = z.object({
+export type StatusType = z.infer<typeof memberStatusSchema>;
+export type StatusExtendedType = z.infer<typeof statusExtendedSchema>;
+
+export const statusChangeEntrySchema = z.object({
 	id: z.number(),
 	Date: z.union([datetimeSchema, z.iso.date()]).nullable(),
 	OldStatus: z.string(),
 	NewStatus: z.string(),
 	Reason: z.string()
 });
+export const statusChangeEntriesSchema = z.array(statusChangeEntrySchema);
+export const statusChangeEntryUpdateSchema = z.object({
+	id: z.number(),
+	changes: statusChangeEntrySchema.partial()
+});
+export const statusChangeEntryUpdatesSchema = z.array(statusChangeEntryUpdateSchema);
+export const statusChangeEntryIdsSchema = z.array(z.number());
+
+export type StatusChangeEntry = z.infer<typeof statusChangeEntrySchema>;
+export type StatusChangeEntryUpdate = z.infer<typeof statusChangeEntryUpdateSchema>;
 
 const contactEmailSchema = z.object({
 	id: z.number(),
@@ -25,6 +38,7 @@ const contactEmailSchema = z.object({
 	Primary: z.boolean(),
 	Broken: z.boolean()
 });
+export type ContactEmail = z.infer<typeof contactEmailSchema>;
 
 export const contactInfoSchema = z.object({
 	StreetLine1: z.string(),
@@ -36,6 +50,7 @@ export const contactInfoSchema = z.object({
 	Phone: z.optional(z.string()),
 	Fax: z.optional(z.string())
 });
+export type ContactInfo = z.infer<typeof contactInfoSchema>;
 
 const userSchema = z.object({
 	SAPIN: z.number(), // SA PIN (unique identifier for IEEE SA account)
@@ -48,6 +63,7 @@ const userSchema = z.object({
 	ContactInfo: contactInfoSchema.nullable(),
 	ContactEmails: z.array(contactEmailSchema)
 });
+export type UserType = z.infer<typeof userSchema>;
 
 const groupMemberSchema = z.object({
 	SAPIN: z.number(),
@@ -64,8 +80,11 @@ const groupMemberSchema = z.object({
 	Notes: z.string().nullable(),
 	InRoster: z.boolean() // Present in MyProject roster
 });
+export type GroupMember = z.infer<typeof groupMemberSchema>;
 
 export const memberSchema = userSchema.extend(groupMemberSchema.shape);
+export type Member = z.infer<typeof memberSchema>;
+
 export const membersSchema = memberSchema.array();
 
 export const memberQuerySchema = z
@@ -76,6 +95,7 @@ export const memberQuerySchema = z
 		InRoster: z.boolean()
 	})
 	.partial();
+export type MemberQuery = z.infer<typeof memberQuerySchema>;
 
 export const memberCreateSchema = userSchema
 	.pick({
@@ -113,20 +133,26 @@ export const memberCreateSchema = userSchema
 			})
 			.partial().shape
 	);
-
+export type MemberCreate = z.infer<typeof memberCreateSchema>;
 export const memberCreatesSchema = z.array(memberCreateSchema);
+
 export const memberChangeSchema = memberSchema.extend({ StatusChangeReason: z.string() }).partial();
+export type MemberChange = z.infer<typeof memberChangeSchema>;
+
 export const memberUpdateSchema = z.object({
 	id: z.number(),
 	changes: memberChangeSchema
 });
+export type MemberUpdate = z.infer<typeof memberUpdateSchema>;
 export const memberUpdatesSchema = z.array(memberUpdateSchema);
+
 export const memberIdsSchema = z.array(z.number());
 
-export type UpdateRosterOptions = {
-	appendNew?: boolean;
-	removeUnchanged?: boolean;
-};
+export const updateRosterOptionsSchema = z.object({
+	appendNew: queryBooleanSchema.optional(),
+	removeUnchanged: queryBooleanSchema.optional()
+});
+export type UpdateRosterOptions = z.infer<typeof updateRosterOptionsSchema>;
 
 export const membersExportFormatValues = ["dvl", "public", "registration", "publication"] as const;
 export const membersExportQuerySchema = z.object({
@@ -147,18 +173,5 @@ export const userMemberSchema = z.object({
 	Status: memberStatusSchema,
 	Email: z.string().optional() // Only available to users with admin rights
 });
-export const userMembersSchema = userMemberSchema.array();
-
-export type StatusChangeEntry = z.infer<typeof statusChangeEntrySchema>;
-export type ContactEmail = z.infer<typeof contactEmailSchema>;
-export type ContactInfo = z.infer<typeof contactInfoSchema>;
-export type StatusType = z.infer<typeof memberStatusSchema>;
-export type StatusExtendedType = z.infer<typeof statusExtendedSchema>;
-export type UserType = z.infer<typeof userSchema>;
-export type GroupMember = z.infer<typeof groupMemberSchema>;
-export type Member = z.infer<typeof memberSchema>;
-export type MemberQuery = z.infer<typeof memberQuerySchema>;
-export type MemberCreate = z.infer<typeof memberCreateSchema>;
-export type MemberChange = z.infer<typeof memberChangeSchema>;
-export type MemberUpdate = z.infer<typeof memberUpdateSchema>;
 export type UserMember = z.infer<typeof userMemberSchema>;
+export const userMembersSchema = userMemberSchema.array();

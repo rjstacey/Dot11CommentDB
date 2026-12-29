@@ -6,13 +6,7 @@ import { load as cheerioLoad } from "cheerio";
 
 import { getIeeeClientOrThrow, type UserContext } from "./users.js";
 
-import {
-	csvParse,
-	AuthError,
-	NotFoundError,
-	ForbiddenError,
-	validateSpreadsheetHeader,
-} from "../utils/index.js";
+import { csvParse, AuthError, NotFoundError, ForbiddenError, validateSpreadsheetHeader } from "../utils/index.js";
 import { webexMeetingImatLocation } from "./meetings.js";
 import { getGroupHierarchy } from "./groups.js";
 import { getCredit } from "./sessions.js";
@@ -33,7 +27,7 @@ import type {
 	ImatMeetingAttendance,
 	ImatAttendanceSummary,
 	GetImatBreakoutsResponse,
-	ImatDailyAttendanceSummary,
+	ImatDailyAttendanceSummary
 } from "@802tools/schemas/imat.js";
 
 type PageBreakout = {
@@ -98,7 +92,7 @@ function luxonTimeZone(timeZone: string) {
 		PST8PDT: "America/Los_Angeles",
 		EST: "America/New_York",
 		HST: "Pacific/Honolulu",
-		CET: "Europe/Vienna",
+		CET: "Europe/Vienna"
 	};
 	return map[timeZone] || timeZone;
 }
@@ -113,8 +107,7 @@ function getPage(body: string, title: string) {
 	if (titleHtml == "Sign In") throw new AuthError("Not logged in");
 
 	// Make sure we got the expected page
-	if (titleHtml != title)
-		throw new Error("Unexpected page returned by imat.ieee.org");
+	if (titleHtml != title) throw new Error("Unexpected page returned by imat.ieee.org");
 
 	return $;
 }
@@ -139,14 +132,14 @@ const meetingsCsvHeader = [
 	"Timeslot Nomenclature",
 	"Breakout Nomenclature",
 	"Local Server URL",
-	"Event Access Code",
+	"Event Access Code"
 ] as const;
 
 async function parseMeetingsCsv(buffer: Buffer) {
 	const p = await csvParse(buffer, {
 		columns: false,
 		bom: true,
-		encoding: "latin1",
+		encoding: "latin1"
 	});
 	if (p.length === 0) throw new Error("Empty meeting.csv file");
 
@@ -163,7 +156,7 @@ async function parseMeetingsCsv(buffer: Buffer) {
 			type: c[5],
 			start: csvDateToISODate(c[6]),
 			end: csvDateToISODate(c[7]),
-			timezone: luxonTimeZone(c[8]),
+			timezone: luxonTimeZone(c[8])
 		};
 		return meeting;
 	});
@@ -175,9 +168,7 @@ async function parseMeetingsCsv(buffer: Buffer) {
  * get IMAT meetings
  * @returns An array of IMAT meeting objects
  */
-export async function getImatMeetings(
-	user: UserContext,
-): Promise<ImatMeeting[]> {
+export async function getImatMeetings(user: UserContext): Promise<ImatMeeting[]> {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const data = await ieeeClient.getCsv(`/${user.Email}/meeting.csv`);
@@ -185,10 +176,7 @@ export async function getImatMeetings(
 	return meetings;
 }
 
-async function getImatMeeting(
-	user: UserContext,
-	id: number,
-): Promise<ImatMeeting> {
+async function getImatMeeting(user: UserContext, id: number): Promise<ImatMeeting> {
 	const meetings = await getImatMeetings(user);
 	const meeting = meetings.find((m) => m.id === id);
 	if (!meeting) throw new NotFoundError("Meeting does not exist");
@@ -216,7 +204,7 @@ function parseAddMeetingPage(body: string) {
 		pageCommittees.push({ id, symbolName });
 	});
 
-	const timeslotsObj = {};
+	const timeslotsObj: Record<number, Partial<ImatTimeslot> & Pick<ImatTimeslot, "id">> = {};
 	// f12 selects timeslot start
 	$('select[name="f12"] > option').each(function () {
 		const id = parseInt($(this).attr("value") || "0");
@@ -230,10 +218,16 @@ function parseAddMeetingPage(body: string) {
 	$('select[name="f11"] > option').each(function () {
 		const id = parseInt($(this).attr("value") || "0");
 		const p = $(this).html()!.split("&nbsp;");
+		timeslotsObj[id] ??= { id, name: "", startTime: "" };
 		timeslotsObj[id].endTime = p[1];
 	});
 
-	const timeslots: ImatTimeslot[] = Object.values(timeslotsObj); // convert to array
+	const timeslots = Object.values(timeslotsObj).filter(
+		(timeslot): timeslot is ImatTimeslot =>
+			typeof timeslot.name === "string" &&
+			typeof timeslot.startTime === "string" &&
+			typeof timeslot.endTime === "string"
+	);
 
 	return { pageCommittees, timeslots };
 }
@@ -281,14 +275,14 @@ const committeesCsvHeader = [
 	"Committee Type",
 	"Committee Symbol",
 	"Committee Short Name",
-	"Committee Name",
+	"Committee Name"
 ] as const;
 
 async function parseImatCommitteesCsv(buffer: Buffer) {
 	const p = await csvParse(buffer, {
 		columns: false,
 		bom: true,
-		encoding: "latin1",
+		encoding: "latin1"
 	});
 	if (p.length === 0) throw new Error("Empty committees.csv file");
 
@@ -302,7 +296,7 @@ async function parseImatCommitteesCsv(buffer: Buffer) {
 			type: c[2],
 			symbol: c[3],
 			shortName: c[4],
-			name: c[5],
+			name: c[5]
 		};
 		return committee;
 	});
@@ -322,9 +316,7 @@ export async function getImatCommittees(user: UserContext, group: Group) {
 	} catch (error) {
 		if (error instanceof ForbiddenError) {
 			// Improve the message
-			throw new ForbiddenError(
-				"You do not have permission to retrieve IMAT committees",
-			);
+			throw new ForbiddenError("You do not have permission to retrieve IMAT committees");
 		}
 		throw error;
 	}
@@ -355,15 +347,12 @@ export function parseSessionDetailPage(body: string) {
 
 	m = /<td>(.*) Time Zone<\/td>/.exec(body);
 	if (!m) throw new Error("On IMAT 'Session detail', can't find timezone");
-	const timezone = m[1];
+	const timezone = luxonTimeZone(m[1]);
 
-	m = /<td>(\d{2}-[a-zA-Z]{3}-\d{4}) - (\d{2}-[a-zA-Z]{3}-\d{4})<\/td>/.exec(
-		body,
-	);
-	if (!m)
-		throw new Error("On IMAT 'Session detail', can't find session dates");
+	m = /<td>(\d{2}-[a-zA-Z]{3}-\d{4}) - (\d{2}-[a-zA-Z]{3}-\d{4})<\/td>/.exec(body);
+	if (!m) throw new Error("On IMAT 'Session detail', can't find session dates");
 	const sessionStart = DateTime.fromFormat(m[1], "dd-MMM-yyyy", {
-		zone: timezone,
+		zone: timezone
 	});
 
 	const pageBreakouts: PageBreakout[] = [];
@@ -378,7 +367,7 @@ export function parseSessionDetailPage(body: string) {
 			const t: PageTimeslot = {
 				name: tds.eq(0).text(),
 				startTime: tds.eq(1).text(),
-				endTime: tds.eq(2).text(),
+				endTime: tds.eq(2).text()
 			};
 			timeslots[t.name] = t;
 		}
@@ -390,18 +379,13 @@ export function parseSessionDetailPage(body: string) {
 			//   "AM1 Mon, 13-Mar-2023<br>08:00 - 10:00"
 			// There is a slot range if the start slot and end slot are different from each other.
 			const timePeriod = tds.eq(0).html() || "";
-			m =
-				/(.+)&nbsp;[a-zA-Z]{3}, (\d{2}-[a-zA-Z]{3}-\d{4})<br>(\d{2}:\d{2})&nbsp;-&nbsp;(\d{2}:\d{2})/.exec(
-					timePeriod,
-				);
-			if (!m)
-				throw new Error(
-					"On IMAT 'Session detail', can't parse Time Period column; got " +
-						timePeriod,
-				);
+			m = /(.+)&nbsp;[a-zA-Z]{3}, (\d{2}-[a-zA-Z]{3}-\d{4})<br>(\d{2}:\d{2})&nbsp;-&nbsp;(\d{2}:\d{2})/.exec(
+				timePeriod
+			);
+			if (!m) throw new Error("On IMAT 'Session detail', can't parse Time Period column; got " + timePeriod);
 			const slotsRange = m[1];
 			const eventDate = DateTime.fromFormat(m[2], "dd-MMM-yyyy", {
-				zone: timezone,
+				zone: timezone
 			});
 			const day = eventDate.diff(sessionStart, "days").get("days");
 			const startTime = m[3];
@@ -410,14 +394,14 @@ export function parseSessionDetailPage(body: string) {
 				eventDate
 					.set({
 						hour: Number(m[3].substring(0, 2)),
-						minute: Number(m[3].substring(3)),
+						minute: Number(m[3].substring(3))
 					})
 					.toISO() || "";
 			const end =
 				eventDate
 					.set({
 						hour: Number(m[4].substring(0, 2)),
-						minute: Number(m[4].substring(3)),
+						minute: Number(m[4].substring(3))
 					})
 					.toISO() || "";
 
@@ -436,38 +420,21 @@ export function parseSessionDetailPage(body: string) {
 			const name = tds.eq(4).text() || "";
 
 			const creditStr = tds.eq(5).text() || "";
-			const {
-				credit,
-				creditOverrideNumerator,
-				creditOverrideDenominator,
-			} = getCredit(creditStr);
+			const { credit, creditOverrideNumerator, creditOverrideDenominator } = getCredit(creditStr);
 
-			href =
-				tds.eq(7).find('a[href*="breakout-edit"]').attr("href") || "";
-			if (!href)
-				throw new Error(
-					"On IMAT 'Session detail', can't find edit breakout link",
-				);
+			href = tds.eq(7).find('a[href*="breakout-edit"]').attr("href") || "";
+			if (!href) throw new Error("On IMAT 'Session detail', can't find edit breakout link");
 			m = /\/(.*)\/breakout-edit\?t=(\d+)&p=(\d+)&fc=(.+)/.exec(href);
-			if (!m)
-				throw new Error(
-					"On IMAT 'Session detail', can't parse edit breakout link",
-				);
+			if (!m) throw new Error("On IMAT 'Session detail', can't parse edit breakout link");
 			const id = parseInt(m[2]);
 			//b.imatMeetingId = parseInt(m[3]);
 			const editContext = decodeURIComponent(m[4]);
 			const editGroupId = m[1];
 
 			const inputName = $(`input[value="${id}"]`).attr("name");
-			if (!inputName)
-				throw new Error(
-					"On IMAT 'Session detail', can't find breakout delete checkbox",
-				);
+			if (!inputName) throw new Error("On IMAT 'Session detail', can't find breakout delete checkbox");
 			m = /f5_(\d+)/.exec(inputName);
-			if (!m)
-				throw new Error(
-					"On IMAT 'Session detail', can't parse input field",
-				);
+			if (!m) throw new Error("On IMAT 'Session detail', can't parse input field");
 			const formIndex = m[1];
 
 			//console.log(b);
@@ -489,7 +456,7 @@ export function parseSessionDetailPage(body: string) {
 				facilitatorName,
 				editContext,
 				editGroupId,
-				formIndex,
+				formIndex
 			});
 		}
 	});
@@ -574,21 +541,20 @@ function pageBreakoutToBreakout(
 	imatMeeting: ImatMeeting,
 	timeslots: ImatTimeslot[],
 	pageCommittees: PageCommittee[],
-	pageBreakout: PageBreakout,
+	pageBreakout: PageBreakout
 ): Breakout {
-	const { startSlotName, endSlotName, groupShortName, ...rest } =
-		pageBreakout;
+	const { startSlotName, endSlotName, groupShortName, ...rest } = pageBreakout;
 	const startSlot = timeslots.find((t) => t.name === startSlotName);
 	if (!startSlot) throw new Error("Can't find startSlot " + startSlotName);
 	const endSlot = timeslots.find((t) => t.name === endSlotName);
 	if (!endSlot) throw new Error("Can't find endSlot " + endSlotName);
 	// The committee symbolName is something like "C/LM/WG802.11/802.11ax Standard...", where the short name follows
 	// the last slash and is followed by a space.
-	const re = new RegExp(`(.*/${groupShortName}) `);
-	const committee = pageCommittees.find((c) => re.test(c.symbolName));
-	if (!committee)
-		throw new Error("Can't find committee for " + groupShortName);
-	const symbol = re.exec(committee.symbolName)![1];
+	const suffix = `/${groupShortName} `;
+	const committee = pageCommittees.find((c) => c.symbolName.includes(suffix));
+	if (!committee) throw new Error("Can't find committee for " + groupShortName);
+	const symbolEnd = committee.symbolName.indexOf(suffix) + suffix.length - 1;
+	const symbol = committee.symbolName.slice(0, symbolEnd);
 
 	// Set start and end
 	/*const startTime = pageBreakout.startTime || startSlot.startTime;
@@ -618,7 +584,7 @@ function pageBreakoutToBreakout(
 		//end,
 		groupId: committee.id,
 		symbol,
-		facilitator: "",
+		facilitator: ""
 	};
 }
 
@@ -627,10 +593,7 @@ function pageBreakoutToBreakout(
  * @param user The user executing the get
  * @param imatMeetingId The IMAT meeting number
  */
-async function getImatBreakoutsInternal(
-	user: UserContext,
-	imatMeetingId: number,
-) {
+async function getImatBreakoutsInternal(user: UserContext, imatMeetingId: number) {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const imatMeeting = await getImatMeeting(user, imatMeetingId);
@@ -643,11 +606,9 @@ async function getImatBreakoutsInternal(
 	const page2 = await ieeeClient.getHtml(url2);
 	const { timeslots, pageCommittees } = parseAddMeetingPage(page2);
 
-	const breakouts = pageBreakouts.map((b) =>
-		pageBreakoutToBreakout(imatMeeting, timeslots, pageCommittees, b),
-	);
+	const breakouts = pageBreakouts.map((b) => pageBreakoutToBreakout(imatMeeting, timeslots, pageCommittees, b));
 
-	const buffer = await ieeeClient.getCsv(`/802.11/committees.csv`);
+	const buffer = await ieeeClient.getCsv(`/${imatMeeting.organizerId}/committees.csv`);
 	const csvCommittees = await parseImatCommitteesCsv(buffer);
 	/* The committees in the committees.csv file do not have the same ID as that used
 	 * for the committee options in the "Add a new meeting" form. The committee options
@@ -655,14 +616,11 @@ async function getImatBreakoutsInternal(
 	 * list from the CSV file, but use the committee identifier from the web page. */
 	const committees: ImatCommittee[] = csvCommittees.map((c1) => {
 		const c2 = pageCommittees.find(
-			(c2) =>
-				c2.symbolName.search(
-					(c1.symbol + " " + c1.name).substring(0, 60),
-				) === 0,
+			(c2) => c2.symbolName.search((c1.symbol + " " + c1.name).substring(0, 60)) === 0
 		);
 		return {
 			...c1,
-			id: c2 ? c2.id : 0,
+			id: c2 ? c2.id : 0
 		};
 	});
 
@@ -690,14 +648,11 @@ async function getImatBreakoutsInternal(
 		breakouts,
 		timeslots,
 		committees,
-		pageCommittees,
+		pageCommittees
 	};
 }
 
-export async function getImatBreakouts(
-	user: UserContext,
-	imatMeetingId: number,
-): Promise<GetImatBreakoutsResponse> {
+export async function getImatBreakouts(user: UserContext, imatMeetingId: number): Promise<GetImatBreakoutsResponse> {
 	return getImatBreakoutsInternal(user, imatMeetingId);
 }
 
@@ -705,7 +660,7 @@ const breakoutCredit = {
 	Normal: 1,
 	Extra: 2,
 	Zero: 3,
-	Other: 4,
+	Other: 4
 };
 
 async function addImatBreakout(
@@ -713,7 +668,7 @@ async function addImatBreakout(
 	imatMeeting: ImatMeeting,
 	timeslots: ImatTimeslot[],
 	pageCommittees: PageCommittee[],
-	breakout: BreakoutCreate,
+	breakout: BreakoutCreate
 ): Promise<Breakout> {
 	const ieeeClient = user.ieeeClient!;
 
@@ -729,17 +684,13 @@ async function addImatBreakout(
 		f0: breakout.location,
 		f4: breakoutCredit[breakout.credit],
 		f8: breakout.facilitator || user.Email,
-		f9: "OK/Done",
+		f9: "OK/Done"
 	};
 
 	const url = `/${imatMeeting.organizerId}/breakout?p=${imatMeeting.id}`;
 	const page = await ieeeClient.postForm(url, params);
 
-	if (
-		page.search(
-			/<title>IEEE Standards Association - Event detail<\/title>/,
-		) === -1
-	) {
+	if (page.search(/<title>IEEE Standards Association - Event detail<\/title>/) === -1) {
 		const m = page.match(/<div class="field_err">(.*)<\/div>/);
 		throw new Error(m ? m[1] : "An unexpected error occured");
 	}
@@ -749,16 +700,14 @@ async function addImatBreakout(
 
 	/* Override the timeslots from session detail page; the user may not have permission to modify the timeslots
 	 * and thus might not get the slot ID. */
-	const breakouts = pageBreakouts.map((b) =>
-		pageBreakoutToBreakout(imatMeeting, timeslots, pageCommittees, b),
-	);
+	const breakouts = pageBreakouts.map((b) => pageBreakoutToBreakout(imatMeeting, timeslots, pageCommittees, b));
 
 	const b = breakouts.find(
 		(b) =>
 			breakout.name.trim() === b.name &&
 			breakout.location?.trim() === b.location &&
 			breakout.day === b.day &&
-			breakout.startSlotId === b.startSlotId,
+			breakout.startSlotId === b.startSlotId
 	);
 
 	if (!b) {
@@ -769,11 +718,7 @@ async function addImatBreakout(
 	return b;
 }
 
-export async function addImatBreakouts(
-	user: UserContext,
-	imatMeetingId: number,
-	breakouts: BreakoutCreate[],
-) {
+export async function addImatBreakouts(user: UserContext, imatMeetingId: number, breakouts: BreakoutCreate[]) {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const imatMeeting = await getImatMeeting(user, imatMeetingId);
@@ -783,25 +728,13 @@ export async function addImatBreakouts(
 	const { timeslots, pageCommittees } = parseAddMeetingPage(page);
 
 	breakouts = await Promise.all(
-		breakouts.map((breakout) =>
-			addImatBreakout(
-				user,
-				imatMeeting,
-				timeslots,
-				pageCommittees,
-				breakout,
-			),
-		),
+		breakouts.map((breakout) => addImatBreakout(user, imatMeeting, timeslots, pageCommittees, breakout))
 	);
 
 	return { breakouts };
 }
 
-export async function deleteImatBreakouts(
-	user: UserContext,
-	imatMeetingId: number,
-	ids: number[],
-) {
+export async function deleteImatBreakouts(user: UserContext, imatMeetingId: number, ids: number[]) {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const imatMeeting = await getImatMeeting(user, imatMeetingId);
@@ -821,7 +754,7 @@ export async function deleteImatBreakouts(
 		v: 1,
 		f3: "",
 		f4: 0,
-		f2: "Delete",
+		f2: "Delete"
 	};
 
 	pageBreakouts.forEach((b) => (params["f5_" + b.formIndex] = b.id));
@@ -837,7 +770,7 @@ async function updateImatBreakout(
 	imatMeeting: ImatMeeting,
 	timeslots: ImatTimeslot[],
 	pageCommittees: PageCommittee[],
-	breakout: BreakoutUpdate,
+	breakout: BreakoutUpdate
 ) {
 	const ieeeClient = getIeeeClientOrThrow(user);
 	const params = {
@@ -856,18 +789,14 @@ async function updateImatBreakout(
 		f1: breakout.creditOverrideNumerator,
 		f0: breakout.creditOverrideDenominator,
 		f10: breakout.facilitator || user.Email,
-		f12: "OK/Done",
+		f12: "OK/Done"
 	};
 	//console.log(params)
 
 	const url = `/${breakout.editGroupId}/breakout-edit?t=${breakout.id}&p=${imatMeeting.id}`;
 	const data = await ieeeClient.postForm(url, params);
 
-	if (
-		data.search(
-			/<title>IEEE Standards Association - Event detail<\/title>/,
-		) === -1
-	) {
+	if (data.search(/<title>IEEE Standards Association - Event detail<\/title>/) === -1) {
 		const m = /<div class="field_err">(.*)<\/div>/.exec(data);
 		throw new Error(m ? m[1] : "An unexpected error occured");
 	}
@@ -881,11 +810,7 @@ async function updateImatBreakout(
 	return pageBreakoutToBreakout(imatMeeting, timeslots, pageCommittees, b);
 }
 
-export async function updateImatBreakouts(
-	user: UserContext,
-	imatMeetingId: number,
-	breakouts: BreakoutUpdate[],
-) {
+export async function updateImatBreakouts(user: UserContext, imatMeetingId: number, breakouts: BreakoutUpdate[]) {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const imatMeeting = await getImatMeeting(user, imatMeetingId);
@@ -895,15 +820,7 @@ export async function updateImatBreakouts(
 	const { timeslots, pageCommittees } = parseAddMeetingPage(data);
 
 	const breakoutsOut = await Promise.all(
-		breakouts.map((breakout) =>
-			updateImatBreakout(
-				user,
-				imatMeeting,
-				timeslots,
-				pageCommittees,
-				breakout,
-			),
-		),
+		breakouts.map((breakout) => updateImatBreakout(user, imatMeeting, timeslots, pageCommittees, breakout))
 	);
 
 	return breakoutsOut;
@@ -913,12 +830,12 @@ function slotDateTime(date: DateTime, slot: ImatTimeslot) {
 	return [
 		date.set({
 			hour: Number(slot.startTime.substring(0, 2)),
-			minute: Number(slot.startTime.substring(3, 5)),
+			minute: Number(slot.startTime.substring(3, 5))
 		}),
 		date.set({
 			hour: Number(slot.endTime.substring(0, 2)),
-			minute: Number(slot.endTime.substring(3, 5)),
-		}),
+			minute: Number(slot.endTime.substring(3, 5))
+		})
 	];
 }
 
@@ -930,23 +847,22 @@ async function meetingToBreakout(
 	session: Session | undefined,
 	meeting: MeetingCreate,
 	webexMeeting: WebexMeeting | undefined,
-	breakout?: Breakout,
+	breakout?: Breakout
 ) {
 	const sessionStart = DateTime.fromISO(imatMeeting.start, {
-		zone: imatMeeting.timezone,
+		zone: imatMeeting.timezone
 	});
 	const sessionEnd = DateTime.fromISO(imatMeeting.end, {
-		zone: imatMeeting.timezone,
+		zone: imatMeeting.timezone
 	}).plus({ days: 1 });
 	const start = DateTime.fromISO(meeting.start, {
-		zone: imatMeeting.timezone,
+		zone: imatMeeting.timezone
 	});
 	const end = DateTime.fromISO(meeting.end, { zone: imatMeeting.timezone });
 	//console.log(imatMeeting.start, meeting.start)
 
 	// Verify that the meeting is within the date range of the session
-	if (start < sessionStart || start > sessionEnd)
-		throw new TypeError("Meeting outside date range for session");
+	if (start < sessionStart || start > sessionEnd) throw new TypeError("Meeting outside date range for session");
 
 	const day = Math.floor(start.diff(sessionStart, "days").get("day"));
 	let startTime = start.toFormat("HH:mm");
@@ -996,35 +912,18 @@ async function meetingToBreakout(
 	if (!endSlot) throw new TypeError("Can't find end slot");
 
 	// If the startTime/endTime aligns with slot start/end then clear time
-	if (
-		startSlot &&
-		slotDateTime(breakoutDate, startSlot)[0].toFormat("HH:mm") === startTime
-	)
-		startTime = "";
-	if (
-		endSlot &&
-		slotDateTime(breakoutDate, endSlot)[1].toFormat("HH:mm") === endTime
-	)
-		endTime = "";
+	if (startSlot && slotDateTime(breakoutDate, startSlot)[0].toFormat("HH:mm") === startTime) startTime = "";
+	if (endSlot && slotDateTime(breakoutDate, endSlot)[1].toFormat("HH:mm") === endTime) endTime = "";
 
-	const groupHeirarchy = await getGroupHierarchy(
-		user,
-		meeting.organizationId,
-	);
+	const groupHeirarchy = await getGroupHierarchy(user, meeting.organizationId);
 	const group = groupHeirarchy[0];
-	if (!group)
-		throw new TypeError(`Can't find group id=${meeting.organizationId}`);
+	if (!group) throw new TypeError(`Can't find group id=${meeting.organizationId}`);
 	const ancestorGroupWithSymbol = groupHeirarchy.find((g) => g.symbol);
-	if (!ancestorGroupWithSymbol)
-		throw new TypeError(
-			`Can't find committe for ${group.name}. Tried anscestors.`,
-		);
+	if (!ancestorGroupWithSymbol) throw new TypeError(`Can't find committe for ${group.name}. Tried anscestors.`);
 	const symbol = ancestorGroupWithSymbol.symbol;
 	const committee = committees.find((c) => c.symbol === symbol);
 	if (!committee)
-		throw new TypeError(
-			`Can't find committee symbol=${symbol} (group: ${ancestorGroupWithSymbol.name})`,
-		);
+		throw new TypeError(`Can't find committee symbol=${symbol} (group: ${ancestorGroupWithSymbol.name})`);
 	const groupId = committee.id;
 
 	let location = meeting.location || "";
@@ -1034,9 +933,7 @@ async function meetingToBreakout(
 
 	if (session && (session.type === "p" || session.type === "i")) {
 		if (Array.isArray(session.rooms)) {
-			const room = session.rooms.find(
-				(room) => room.id === meeting.roomId,
-			);
+			const room = session.rooms.find((room) => room.id === meeting.roomId);
 			if (room) location = room.name;
 		}
 
@@ -1047,9 +944,7 @@ async function meetingToBreakout(
 
 			// Find the equivalent session timeslot
 			const slotIndex = session.timeslots.findIndex(
-				(slot) =>
-					slot.name === startSlot?.name ||
-					slot.startTime === startSlot?.startTime,
+				(slot) => slot.name === startSlot?.name || slot.startTime === startSlot?.startTime
 			);
 			const dayCredits = session.defaultCredits[day];
 			if (slotIndex >= 0 && dayCredits) {
@@ -1062,10 +957,7 @@ async function meetingToBreakout(
 	}
 
 	if (!location && meeting.webexAccountId && webexMeeting)
-		location = await webexMeetingImatLocation(
-			meeting.webexAccountId,
-			webexMeeting,
-		);
+		location = await webexMeetingImatLocation(meeting.webexAccountId, webexMeeting);
 
 	// We often change the credit in IMAT itself. So if this is an update use the existing setting.
 	if (breakout) {
@@ -1103,38 +995,32 @@ async function meetingToBreakout(
 		credit,
 		creditOverrideNumerator,
 		creditOverrideDenominator,
-		facilitator: user.Email,
+		facilitator: user.Email
 	};
 
 	return breakoutOut;
 }
 
 /** Convert breakout start to a datetime */
-function breakoutStart(
-	imatMeeting: ImatMeeting,
-	timeslots: ImatTimeslot[],
-	breakout: BreakoutCreate,
-) {
-	const startSlot =
-		timeslots.find((t) => t.id === breakout.startSlotId) || timeslots[0];
+function breakoutStart(imatMeeting: ImatMeeting, timeslots: ImatTimeslot[], breakout: BreakoutCreate) {
+	const startSlot = timeslots.find((t) => t.id === breakout.startSlotId) || timeslots[0];
 	const t = breakout.startTime || startSlot.startTime;
 	const [hh, mm] = t.split(":");
-	return DateTime.fromISO(imatMeeting.start)
+	return DateTime.fromISO(imatMeeting.start, {
+		zone: imatMeeting.timezone
+	})
 		.plus(Duration.fromObject({ days: breakout.day }))
 		.set({ hour: Number(hh), minute: Number(mm) });
 }
 
 /** Convert breakout end to a datetime */
-function breakoutEnd(
-	imatMeeting: ImatMeeting,
-	timeslots: ImatTimeslot[],
-	breakout: BreakoutCreate,
-) {
-	const endSlot =
-		timeslots.find((t) => t.id === breakout.endSlotId) || timeslots[0];
+function breakoutEnd(imatMeeting: ImatMeeting, timeslots: ImatTimeslot[], breakout: BreakoutCreate) {
+	const endSlot = timeslots.find((t) => t.id === breakout.endSlotId) || timeslots[0];
 	const t = breakout.endTime || endSlot.endTime;
 	const [hh, mm] = t.split(":");
-	return DateTime.fromISO(imatMeeting.start)
+	return DateTime.fromISO(imatMeeting.start, {
+		zone: imatMeeting.timezone
+	})
 		.plus(Duration.fromObject({ days: breakout.day }))
 		.set({ hour: Number(hh), minute: Number(mm) });
 }
@@ -1144,7 +1030,7 @@ function datetimeHasBreakoutOverlap(
 	imatMeeting: ImatMeeting,
 	timeslots: ImatTimeslot[],
 	breakouts: Breakout[],
-	datetime: DateTime,
+	datetime: DateTime
 ) {
 	for (const b of breakouts) {
 		const bStart = breakoutStart(imatMeeting, timeslots, b);
@@ -1160,12 +1046,14 @@ function breakoutAddGracePeriod<B extends BreakoutCreate>(
 	timeslots: ImatTimeslot[],
 	breakouts: Breakout[],
 	breakout: B,
-	gracePeriod: number,
+	gracePeriod: number
 ): B {
 	let start = breakoutStart(imatMeeting, timeslots, breakout);
 	start = start.minus({ minute: gracePeriod });
-	let dayStart = DateTime.fromISO(imatMeeting.start).plus({
-		days: breakout.day,
+	let dayStart = DateTime.fromISO(imatMeeting.start, {
+		zone: imatMeeting.timezone
+	}).plus({
+		days: breakout.day
 	});
 	if (
 		start >= dayStart && // Don't start before the start of the day
@@ -1193,14 +1081,15 @@ export async function addImatBreakoutFromMeeting(
 	user: UserContext,
 	session: Session | undefined,
 	meeting: MeetingCreate,
-	webexMeeting: WebexMeeting | undefined,
+	webexMeeting: WebexMeeting | undefined
 ): Promise<Breakout> {
 	const imatMeetingId = meeting.imatMeetingId;
-	if (typeof imatMeetingId !== "number")
-		throw new TypeError("IMAT meeting ID not specified");
+	if (typeof imatMeetingId !== "number") throw new TypeError("IMAT meeting ID not specified");
 
-	const { imatMeeting, breakouts, timeslots, committees, pageCommittees } =
-		await getImatBreakoutsInternal(user, imatMeetingId);
+	const { imatMeeting, breakouts, timeslots, committees, pageCommittees } = await getImatBreakoutsInternal(
+		user,
+		imatMeetingId
+	);
 
 	let breakout: BreakoutCreate = await meetingToBreakout(
 		user,
@@ -1209,40 +1098,21 @@ export async function addImatBreakoutFromMeeting(
 		committees,
 		session,
 		meeting,
-		webexMeeting,
+		webexMeeting
 	);
 
 	if (meeting.imatGracePeriod) {
-		breakout = breakoutAddGracePeriod(
-			imatMeeting,
-			timeslots,
-			breakouts,
-			breakout,
-			meeting.imatGracePeriod,
-		);
+		breakout = breakoutAddGracePeriod(imatMeeting, timeslots, breakouts, breakout, meeting.imatGracePeriod);
 	}
 
-	const breakoutOut = await addImatBreakout(
-		user,
-		imatMeeting,
-		timeslots,
-		pageCommittees,
-		breakout,
-	);
+	const breakoutOut = await addImatBreakout(user, imatMeeting, timeslots, pageCommittees, breakout);
 
 	if (breakout.credit === "Other") {
 		/* The "add new meeting" form does not support credit override; we need an update to handle that */
 		breakoutOut.credit = breakout.credit;
 		breakoutOut.creditOverrideNumerator = breakout.creditOverrideNumerator;
-		breakoutOut.creditOverrideDenominator =
-			breakout.creditOverrideDenominator;
-		await updateImatBreakout(
-			user,
-			imatMeeting,
-			timeslots,
-			pageCommittees,
-			breakoutOut,
-		);
+		breakoutOut.creditOverrideDenominator = breakout.creditOverrideDenominator;
+		await updateImatBreakout(user, imatMeeting, timeslots, pageCommittees, breakoutOut);
 	}
 
 	return breakoutOut;
@@ -1252,22 +1122,20 @@ export async function updateImatBreakoutFromMeeting(
 	user: UserContext,
 	session: Session | undefined,
 	meeting: MeetingCreate,
-	webexMeeting: WebexMeeting | undefined,
+	webexMeeting: WebexMeeting | undefined
 ) {
 	const { imatMeetingId, imatBreakoutId } = meeting;
-	if (typeof imatMeetingId !== "number")
-		throw new TypeError("IMAT meeting ID not specified");
-	if (typeof imatBreakoutId !== "number")
-		throw new TypeError("IMAT breakout ID not specified");
+	if (typeof imatMeetingId !== "number") throw new TypeError("IMAT meeting ID not specified");
+	if (typeof imatBreakoutId !== "number") throw new TypeError("IMAT breakout ID not specified");
 
-	const { imatMeeting, breakouts, timeslots, committees, pageCommittees } =
-		await getImatBreakoutsInternal(user, imatMeetingId);
+	const { imatMeeting, breakouts, timeslots, committees, pageCommittees } = await getImatBreakoutsInternal(
+		user,
+		imatMeetingId
+	);
 
 	let breakout = breakouts.find((b) => b.id === imatBreakoutId);
 	if (!breakout)
-		throw new NotFoundError(
-			`Breakout id=${imatBreakoutId} does not exist for imatMeetingId=${imatMeetingId}`,
-		);
+		throw new NotFoundError(`Breakout id=${imatBreakoutId} does not exist for imatMeetingId=${imatMeetingId}`);
 
 	const updatedBreakout_ = await meetingToBreakout(
 		user,
@@ -1277,13 +1145,13 @@ export async function updateImatBreakoutFromMeeting(
 		session,
 		meeting,
 		webexMeeting,
-		breakout,
+		breakout
 	);
 	let updatedBreakout: BreakoutUpdate = {
 		...updatedBreakout_,
 		id: imatBreakoutId,
 		editContext: breakout.editContext,
-		editGroupId: breakout.editGroupId,
+		editGroupId: breakout.editGroupId
 	};
 
 	if (meeting.imatGracePeriod) {
@@ -1292,13 +1160,11 @@ export async function updateImatBreakoutFromMeeting(
 			timeslots,
 			breakouts,
 			updatedBreakout,
-			meeting.imatGracePeriod,
+			meeting.imatGracePeriod
 		);
 	}
 
-	const startSlot = timeslots.find(
-		(s) => s.id === updatedBreakout.startSlotId,
-	)!;
+	const startSlot = timeslots.find((s) => s.id === updatedBreakout.startSlotId)!;
 	const endSlot = timeslots.find((s) => s.id === updatedBreakout.endSlotId)!;
 
 	const doUpdate =
@@ -1309,26 +1175,17 @@ export async function updateImatBreakoutFromMeeting(
 		//breakout.facilitator !== updatedBreakout.facilitator ||
 		breakout.credit !== updatedBreakout.credit ||
 		(breakout.credit === "Other" &&
-			(breakout.creditOverrideNumerator !==
-				updatedBreakout.creditOverrideNumerator ||
-				breakout.creditOverrideDenominator !==
-					updatedBreakout.creditOverrideDenominator)) ||
+			(breakout.creditOverrideNumerator !== updatedBreakout.creditOverrideNumerator ||
+				breakout.creditOverrideDenominator !== updatedBreakout.creditOverrideDenominator)) ||
 		breakout.startSlotId !== updatedBreakout.startSlotId ||
 		breakout.endSlotId !== updatedBreakout.endSlotId ||
-		breakout.startTime !==
-			(updatedBreakout.startTime || startSlot.startTime) ||
+		breakout.startTime !== (updatedBreakout.startTime || startSlot.startTime) ||
 		breakout.endTime !== (updatedBreakout.endTime || endSlot.endTime);
 
 	console.log("IMAT breakout update " + (doUpdate ? "needed" : "not needed"));
 	if (doUpdate) {
 		console.log(breakout, updatedBreakout);
-		breakout = await updateImatBreakout(
-			user,
-			imatMeeting,
-			timeslots,
-			pageCommittees,
-			updatedBreakout,
-		);
+		breakout = await updateImatBreakout(user, imatMeeting, timeslots, pageCommittees, updatedBreakout);
 	}
 
 	return breakout;
@@ -1345,19 +1202,19 @@ function getTimestamp(t: string) {
 export async function getImatBreakoutAttendance(
 	user: UserContext,
 	imatMeetingId: number,
-	breakoutId: number,
+	breakoutId: number
 ): Promise<ImatBreakoutAttendance[]> {
 	const ieeeClient = getIeeeClientOrThrow(user);
+	const imatMeeting = await getImatMeeting(user, imatMeetingId);
 
-	const url = `/802.11/breakout-members?t=${breakoutId}&p=${imatMeetingId}`;
+	const url = `/${imatMeeting.organizerId}/breakout-members?t=${breakoutId}&p=${imatMeetingId}`;
 	const page = await ieeeClient.getHtml(url);
 	const $ = cheerioLoad(page);
 
 	const title = $("div.title").html() || "";
 	if (title === "Sign In") throw new AuthError("Not logged in");
 
-	if (!title.startsWith("Meeting attendance for"))
-		throw new Error("Unexpected page returned by imat.ieee.org");
+	if (!title.startsWith("Meeting attendance for")) throw new Error("Unexpected page returned by imat.ieee.org");
 
 	const attendance: ImatBreakoutAttendance[] = [];
 	$(".b_data_row").each(function () {
@@ -1372,7 +1229,7 @@ export async function getImatBreakoutAttendance(
 			Name,
 			Email: tds.eq(2).text(),
 			Timestamp: getTimestamp(tds.eq(3).text()),
-			Affiliation: tds.eq(4).text(),
+			Affiliation: tds.eq(4).text()
 		} satisfies ImatBreakoutAttendance;
 		attendance.push(entry);
 	});
@@ -1387,17 +1244,14 @@ const imatMeetingAttendanceHeader = [
 	"Name",
 	"Email",
 	"Timestamp",
-	"Affiliation",
+	"Affiliation"
 ] as const;
 
-async function parseImatMeetingAttendance(
-	buffer: Buffer,
-	imatMeeting: ImatMeeting,
-) {
+async function parseImatMeetingAttendance(buffer: Buffer, imatMeeting: ImatMeeting) {
 	const p = await csvParse(buffer, {
 		columns: false,
 		bom: true,
-		encoding: "latin1",
+		encoding: "latin1"
 	});
 	if (p.length === 0) throw new Error("Got empty meeting-members.csv");
 
@@ -1414,9 +1268,9 @@ async function parseImatMeetingAttendance(
 			Email: c[4],
 			Timestamp:
 				DateTime.fromFormat(c[5], "dd-MMM-yyyy HH:mm:ss", {
-					zone: imatMeeting.timezone,
+					zone: imatMeeting.timezone
 				}).toISO() || "",
-			Affiliation: c[6],
+			Affiliation: c[6]
 		};
 		return entry;
 	});
@@ -1424,7 +1278,7 @@ async function parseImatMeetingAttendance(
 
 export async function getImatMeetingAttendance(
 	user: UserContext,
-	imatMeetingId: number,
+	imatMeetingId: number
 ): Promise<ImatMeetingAttendance[]> {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
@@ -1442,14 +1296,14 @@ const attendanceSummaryHeader = [
 	"Middle Name",
 	"Email",
 	"Affiliation",
-	"Current Involvement Level",
+	"Current Involvement Level"
 ] as const;
 
 async function parseImatMeetingAttendanceSummary(buffer: Buffer) {
 	const p = await csvParse(buffer, {
 		columns: false,
 		bom: true,
-		encoding: "latin1",
+		encoding: "latin1"
 	});
 	if (p.length === 0) throw new TypeError("Got empty attendance_summary.csv");
 
@@ -1465,7 +1319,7 @@ async function parseImatMeetingAttendanceSummary(buffer: Buffer) {
 			Email: c[4],
 			Affiliation: c[5],
 			Status: c[6],
-			AttendancePercentage: Number(c[7]),
+			AttendancePercentage: Number(c[7])
 		};
 		entry.Name = entry.FirstName;
 		if (entry.MI) entry.Name += " " + entry.MI;
@@ -1482,12 +1336,7 @@ async function parseImatMeetingAttendanceSummary(buffer: Buffer) {
  * @param end - A date string in form MM/DD/YYYY that represents the meeting end date
  * @returns An array of objects that represent the session attendees
  */
-async function getImatMeetingAttendanceSummaryByDate(
-	user: UserContext,
-	groupName: string,
-	start: string,
-	end: string,
-) {
+async function getImatMeetingAttendanceSummaryByDate(user: UserContext, groupName: string, start: string, end: string) {
 	const ieeeClient = getIeeeClientOrThrow(user);
 
 	const url = `/${groupName}/attendance-summary.csv?b=${start}&d=${end}`;
@@ -1501,27 +1350,18 @@ async function getImatMeetingAttendanceSummaryByDate(
  * @param session - The session object with start and end date
  * @returns An array of objects that represent the session attendees
  */
-export async function getImatMeetingAttendanceSummaryForSession(
-	user: UserContext,
-	group: Group,
-	session: Session,
-) {
+export async function getImatMeetingAttendanceSummaryForSession(user: UserContext, group: Group, session: Session) {
 	const zone = session.timezone;
 
 	let start: DateTime | string;
 	start = DateTime.fromISO(session.startDate, { zone });
 	if (!start.isValid)
-		throw new TypeError(
-			`Invalid session start (${session.startDate}) or timezone (${session.timezone})`,
-		);
+		throw new TypeError(`Invalid session start (${session.startDate}) or timezone (${session.timezone})`);
 	start = start.toFormat("MM/dd/yyyy");
 
 	let end: DateTime | string;
 	end = DateTime.fromISO(session.endDate, { zone });
-	if (!end.isValid)
-		throw new TypeError(
-			`Invalid session end (${session.endDate}) or timezone (${session.timezone})`,
-		);
+	if (!end.isValid) throw new TypeError(`Invalid session end (${session.endDate}) or timezone (${session.timezone})`);
 	end = end.toFormat("MM/dd/yyyy");
 
 	return getImatMeetingAttendanceSummaryByDate(user, group.name, start, end);
@@ -1537,7 +1377,7 @@ export async function getImatMeetingAttendanceSummaryForSession(
 export async function getImatMeetingAttendanceSummary(
 	user: UserContext,
 	group: Group,
-	imatMeetingId: number,
+	imatMeetingId: number
 ): Promise<ImatAttendanceSummary[]> {
 	const imatMeeting = await getImatMeeting(user, imatMeetingId);
 	const zone = imatMeeting.timezone;
@@ -1545,17 +1385,13 @@ export async function getImatMeetingAttendanceSummary(
 	let start: DateTime | string;
 	start = DateTime.fromISO(imatMeeting.start, { zone });
 	if (!start.isValid)
-		throw new TypeError(
-			`Invalid IMAT meeting start (${imatMeeting.start}) or timezone (${imatMeeting.timezone})`,
-		);
+		throw new TypeError(`Invalid IMAT meeting start (${imatMeeting.start}) or timezone (${imatMeeting.timezone})`);
 	start = start.toFormat("MM/dd/yyyy");
 
 	let end: DateTime | string;
 	end = DateTime.fromISO(imatMeeting.end, { zone });
 	if (!end.isValid)
-		throw new TypeError(
-			`Invalid IMAT meeting end (${imatMeeting.end}) or timezone (${imatMeeting.timezone})`,
-		);
+		throw new TypeError(`Invalid IMAT meeting end (${imatMeeting.end}) or timezone (${imatMeeting.timezone})`);
 	end = end.toFormat("MM/dd/yyyy");
 
 	return getImatMeetingAttendanceSummaryByDate(user, group.name, start, end);
@@ -1585,19 +1421,14 @@ const dailyAttendanceHeader = [
 	"Total",
 	"Reciprocal Credits",
 	"Calculated Percentage",
-	"Recorded Percentage",
+	"Recorded Percentage"
 ] as const;
 
-function validateSpreadsheetColumns(
-	row: { [name: string]: string },
-	expectedHeader: readonly string[],
-) {
+function validateSpreadsheetColumns(row: { [name: string]: string }, expectedHeader: readonly string[]) {
 	if (!expectedHeader.every((colName) => colName in row)) {
 		const headings = Object.keys(row);
 		throw new TypeError(
-			`Unexpected column headings:\n${headings.join(
-				", ",
-			)}\n\nExpected:\n${expectedHeader.join(", ")}`,
+			`Unexpected column headings:\n${headings.join(", ")}\n\nExpected:\n${expectedHeader.join(", ")}`
 		);
 	}
 }
@@ -1606,7 +1437,7 @@ async function parseImatMeetingDailyAttendance(buffer: Buffer) {
 	const p = await csvParse(buffer, {
 		columns: true,
 		bom: true,
-		encoding: "latin1",
+		encoding: "latin1"
 	});
 	if (p.length === 0) throw new TypeError("Got empty daily-attendance.csv");
 
@@ -1621,7 +1452,7 @@ async function parseImatMeetingDailyAttendance(buffer: Buffer) {
 			Zip: c["Zip"],
 			Country: c["Country"],
 			Phone: "",
-			Fax: "",
+			Fax: ""
 		};
 		const entry: ImatDailyAttendanceSummary = {
 			SAPIN: Number(c["SA PIN"]),
@@ -1634,7 +1465,7 @@ async function parseImatMeetingDailyAttendance(buffer: Buffer) {
 			Affiliation: c["Affiliation"],
 			Employer: c["Employer"],
 			ContactInfo,
-			AttendancePercentage: Number(c["Recorded Percentage"]),
+			AttendancePercentage: Number(c["Recorded Percentage"])
 		};
 		entry.Name = entry.FirstName;
 		if (entry.MI) entry.Name += " " + entry.MI;
@@ -1653,7 +1484,7 @@ async function parseImatMeetingDailyAttendance(buffer: Buffer) {
 export async function getImatMeetingDailyAttendance(
 	user: UserContext,
 	group: Group,
-	imatMeetingId: number,
+	imatMeetingId: number
 ): Promise<ImatDailyAttendanceSummary[]> {
 	const ieeeClient = getIeeeClientOrThrow(user);
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Dropdown, Form, Button, Row, Col, Spinner, Alert } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
-import { updateMyProjectRoster } from "@/store/myProjectRoster";
+import { updateMyProjectRoster } from "@/store/members";
 
 function RosterUpdateForm({ close }: { close: () => void }) {
 	const dispatch = useAppDispatch();

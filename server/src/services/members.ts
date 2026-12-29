@@ -6,11 +6,7 @@ import type { Response } from "express";
 
 import type { UserContext } from "./users.js";
 
-import {
-	parseMyProjectRosterSpreadsheet,
-	genMyProjectRosterSpreadsheet,
-	updateMyProjectRoster
-} from "./myProjectSpreadsheets.js";
+import { parseMyProjectRosterSpreadsheet, updateMyProjectRoster } from "./myProjectSpreadsheets.js";
 
 import {
 	parseMembersSpreadsheet,
@@ -19,7 +15,7 @@ import {
 	parseHistorySpreadsheet
 } from "./membersSpreadsheets.js";
 
-import { NotFoundError, csvStringify, isPlainObject } from "../utils/index.js";
+import { NotFoundError, csvStringify } from "../utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 
 import {
@@ -29,13 +25,13 @@ import {
 	type MemberQuery,
 	type MemberCreate,
 	type StatusChangeEntry,
+	type StatusChangeEntryUpdate,
 	type ContactEmail,
 	type UpdateRosterOptions,
 	type StatusType,
 	type UserMember,
 	memberStatusValues,
 	type MembersExportQuery,
-	membersUploadFormatValues,
 	type MembersUploadFormat
 } from "@802tools/schemas/members.js";
 import { Group } from "@802tools/schemas/groups.js";
@@ -162,18 +158,22 @@ function selectMembersSql(query: MemberQuery) {
 	return sql;
 }
 
-/** A detailed list of members */
+/** A list of members meeting the query criteria */
 export function getMembers(query: MemberQuery): Promise<Member[]> {
 	const sql = selectMembersSql(query);
 	return db.query<(RowDataPacket & Member)[]>(sql);
 }
 
-export async function getMember(groupId: string, SAPIN: number) {
-	const members: (Member | undefined)[] = await getMembers({
-		groupId,
-		SAPIN
-	});
+/** A member identified by groupId and SAPIN */
+export async function getMember(groupId: string, SAPIN: number): Promise<Member | undefined> {
+	const members = await getMembers({ groupId, SAPIN });
 	return members[0];
+}
+
+async function getMemberOrThrow(groupId: string, sapin: number) {
+	const member = await getMember(groupId, sapin);
+	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
+	return member;
 }
 
 /** A details list of users (IEEE account holders) */
@@ -222,9 +222,8 @@ export function getUserMembers(access: number, groupId: string): Promise<UserMem
 	return db.query<(RowDataPacket & UserMember)[]>(sql);
 }
 
-// eslint-disable-next-line
-function isValidStatus(status: any): status is StatusType {
-	return memberStatusValues.includes(status);
+function isValidStatus(status: string): status is StatusType {
+	return (memberStatusValues as readonly string[]).includes(status);
 }
 
 /*
@@ -367,145 +366,41 @@ export async function addMembers(groupId: string, members: MemberCreate[]) {
 	return await Promise.all(members.map((m) => addMember(groupId, m)));
 }
 
-type StatusChangeUpdate = {
-	id: number;
-	changes: Partial<StatusChangeEntry>;
-};
-
-function validStatusChangeEntry(entry: unknown): entry is StatusChangeEntry {
-	return (
-		isPlainObject(entry) &&
-		typeof entry.id === "number" &&
-		(entry.Date === null || typeof entry.Date === "string") &&
-		typeof entry.OldStatus === "string" &&
-		typeof entry.NewStatus === "string" &&
-		typeof entry.Reason === "string"
-	);
-}
-
-function validStatusChangeEntries(entries: unknown): entries is StatusChangeEntry[] {
-	return Array.isArray(entries) && entries.every(validStatusChangeEntry);
-}
-
-function validStatusChangeUpdate(update: unknown): update is StatusChangeUpdate {
-	return isPlainObject(update) && typeof update.id === "number" && isPlainObject(update.changes);
-}
-
-function validStatusChangeUpdates(updates: unknown): updates is StatusChangeUpdate[] {
-	return Array.isArray(updates) && updates.every(validStatusChangeUpdate);
-}
-
-function validStatusChangeIds(ids: unknown): ids is number[] {
-	return Array.isArray(ids) && ids.every((id) => typeof id === "number");
-}
-
-export async function addMemberStatusChangeEntries(groupId: string, sapin: number, entries: unknown) {
-	if (!validStatusChangeEntries(entries)) throw new TypeError("Expected array of status change entries");
-
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
-	const history = member.StatusChangeHistory.concat(entries);
-
+function setStatusChangeHistory(groupId: string, sapin: number, history: StatusChangeEntry[]) {
 	const sql = `
 		UPDATE groupMembers
 		SET StatusChangeHistory=${db.escape(JSON.stringify(history))}
 		WHERE groupId=UUID_TO_BIN(${db.escape(groupId)}) AND SAPIN=${db.escape(sapin)}
 	`;
-	await db.query(sql);
+	return db.query(sql);
+}
 
+export async function addMemberStatusChangeEntries(groupId: string, sapin: number, entries: StatusChangeEntry[]) {
+	const member = await getMemberOrThrow(groupId, sapin);
+	const history = member.StatusChangeHistory.concat(entries);
+	await setStatusChangeHistory(groupId, sapin, history);
 	return getMember(groupId, sapin);
 }
 
-export async function updateMemberStatusChangeEntries(groupId: string, sapin: number, updates: unknown) {
-	if (!validStatusChangeUpdates(updates))
-		throw new TypeError("Expected array of shape: {id: number, changes: object}[]");
-
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
+export async function updateMemberStatusChangeEntries(
+	groupId: string,
+	sapin: number,
+	updates: StatusChangeEntryUpdate[]
+) {
+	const member = await getMemberOrThrow(groupId, sapin);
 	const history = member.StatusChangeHistory.map((h) => {
 		const update = updates.find((u) => u.id === h.id);
 		return update ? { ...h, ...update.changes } : h;
 	});
-
-	const sql = `
-		UPDATE groupMembers
-		SET StatusChangeHistory=${db.escape(JSON.stringify(history))}
-		WHERE groupId=UUID_TO_BIN(${db.escape(groupId)}) AND SAPIN=${db.escape(sapin)}
-	`;
-	await db.query(sql);
-
+	await setStatusChangeHistory(groupId, sapin, history);
 	return getMember(groupId, sapin);
 }
 
-export async function deleteMemberStatusChangeEntries(groupId: string, sapin: number, ids: unknown) {
-	if (!validStatusChangeIds(ids))
-		throw new TypeError("Expected an array of status change entry identifiers: number[]");
-
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
+export async function deleteMemberStatusChangeEntries(groupId: string, sapin: number, ids: number[]) {
+	const member = await getMemberOrThrow(groupId, sapin);
 	const history = member.StatusChangeHistory.filter((h) => !ids.includes(h.id));
-	const sql = `
-		UPDATE groupMembers
-		SET StatusChangeHistory=${db.escape(JSON.stringify(history))}
-		WHERE groupId=UUID_TO_BIN(${db.escape(groupId)}) AND SAPIN=${db.escape(sapin)}
-	`;
-	await db.query(sql);
-
+	await setStatusChangeHistory(groupId, sapin, history);
 	return getMember(groupId, sapin);
-}
-
-export async function updateMemberContactEmail(groupId: string, sapin: number, entry: Partial<ContactEmail>) {
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
-	const emails = member.ContactEmails.map((h) => (h.id === entry.id ? { ...h, ...entry } : h));
-	const sql = `
-		UPDATE users
-		SET ContactEmails=${db.escape(JSON.stringify(emails))}
-		WHERE SAPIN=${db.escape(sapin)}
-	`;
-	await db.query(sql);
-
-	return (await getMember(groupId, sapin))!;
-}
-
-export async function addMemberContactEmail(
-	groupId: string,
-	sapin: number,
-	entry: Omit<ContactEmail, "id" | "DateAdded"> & { DateAdded?: string }
-) {
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
-	const id = member.ContactEmails.reduce((maxId, h) => (h.id > maxId ? h.id : maxId), 0) + 1;
-	const emails = member.ContactEmails.slice();
-	emails.unshift({ id, DateAdded: DateTime.now().toISO(), ...entry });
-	const sql = `
-		UPDATE users
-		SET ContactEmails=${db.escape(JSON.stringify(emails))}
-		WHERE SAPIN=${db.escape(sapin)}
-	`;
-	await db.query(sql);
-
-	return (await getMember(groupId, sapin))!;
-}
-
-export async function deleteMemberContactEmail(groupId: string, sapin: number, entry: Pick<ContactEmail, "id">) {
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
-	const emails = member.ContactEmails.filter((h) => h.id !== entry.id);
-	const sql = `
-		UPDATE users
-		SET ContactEmails=${db.escape(JSON.stringify(emails))}
-		WHERE SAPIN=${db.escape(sapin)}
-	`;
-	await db.query(sql);
-
-	return (await getMember(groupId, sapin))!;
 }
 
 async function updateMemberStatus(member: Member, status: string, reason: string, dateStr?: string) {
@@ -536,13 +431,12 @@ export async function updateMember(
 	sapin: number,
 	changes: Partial<Member> & { StatusChangeReason?: string }
 ) {
+	const member = await getMemberOrThrow(groupId, sapin);
+
 	const p: Promise<void | ResultSetHeader>[] = [];
 	const { Status, StatusChangeReason, ...changesRest } = changes;
 
 	/* If the member status changes, then update the status change history */
-	const member = await getMember(groupId, sapin);
-	if (!member) throw new NotFoundError(`Member with SAPIN=${sapin} does not exist`);
-
 	if (Status && Status !== member.Status) {
 		p.push(updateMemberStatus(member, Status, StatusChangeReason || "", changes.StatusChangeDate || undefined));
 	}
@@ -846,8 +740,7 @@ export async function uploadMyProjectRoster(groupId: string, buffer: Buffer) {
 				\`Affiliation\`=new.\`Affiliation\`,
 				\`InRoster\`=new.\`InRoster\`
 		`;
-		result = await db.query<ResultSetHeader>(sql);
-		console.log(result);
+		await db.query<ResultSetHeader>(sql);
 	}
 }
 
@@ -859,15 +752,6 @@ export async function uploadMembers(groupId: string, format: MembersUploadFormat
 	else if (format === "roster") await uploadMyProjectRoster(groupId, buffer);
 
 	return getMembers({ groupId });
-}
-
-export async function exportMyProjectRoster(user: UserContext, groupId: string, res: Response) {
-	let members = await getMembers({
-		groupId,
-		Status: ["Voter", "Observer", "Aspirant", "Potential Voter", "Non-Voter", "ExOfficio"]
-	});
-	members = members.filter((m) => m.Status !== "Non-Voter" || m.InRoster);
-	return genMyProjectRosterSpreadsheet(user, members, res);
 }
 
 export async function updateMyProjectRosterWithMemberStatus(
@@ -894,18 +778,6 @@ function memberToPublicEntry(m: Member) {
 		Affiliation: m.Affiliation,
 		Status: m.Status
 	};
-}
-export async function exportMembersPublic(groupId: string, res: Response) {
-	const members = await getMembers({
-		groupId,
-		Status: ["Voter", "Observer", "Aspirant", "Potential Voter", "ExOfficio"]
-	});
-
-	const ssData = members.map(memberToPublicEntry);
-
-	const csv = await csvStringify(ssData, { header: true });
-	res.attachment("members-public.csv");
-	res.status(200).send(csv);
 }
 
 function memberToVotingMemberEntry(m: Member) {
@@ -941,43 +813,6 @@ type MemberMapper = (
 	| ReturnType<typeof memberToVotingMemberEntry>
 	| ReturnType<typeof memberToDVLVotingMemberEntry>
 	| ReturnType<typeof memberToPublicEntry>;
-
-export async function exportVotingMembers(
-	group: Group,
-	forPlenarySession: boolean,
-	forDVL: boolean,
-	date: string | undefined,
-	res: Response
-) {
-	const Status = forPlenarySession ? ["Voter", "ExOfficio", "Potential Voter"] : ["Voter", "ExOfficio"];
-	let members: Member[];
-
-	if (date) {
-		members = await getMembersSnapshot(group.id, date);
-		members = members.filter((m) => Status.includes(m.Status));
-	} else {
-		members = await getMembers({
-			groupId: group.id,
-			Status
-		});
-	}
-
-	let memberMapper: MemberMapper;
-	let filename: string;
-	if (forDVL) {
-		memberMapper = memberToDVLVotingMemberEntry;
-		filename = `${group.name}-voting-members-dvl.csv`;
-	} else {
-		memberMapper = memberToVotingMemberEntry;
-		filename = `${group.name}-voting-members.csv`;
-	}
-
-	const ssData = members.map(memberMapper);
-	const csv = await csvStringify(ssData, { header: true });
-
-	res.attachment(filename);
-	res.status(200).send(csv);
-}
 
 export async function membersExport(group: Group, query: MembersExportQuery, res: Response) {
 	let members: Member[];

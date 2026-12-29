@@ -6,10 +6,11 @@ import {
 	createAppTableDataSlice,
 	getAppTableDataSelectors,
 	FieldType,
-	Fields,
+	Fields
 } from "@802tools/common";
 import {
 	StatusChangeEntry,
+	StatusChangeEntryUpdate,
 	StatusType,
 	StatusExtendedType,
 	ContactInfo,
@@ -24,6 +25,8 @@ import {
 	memberSchema,
 	MemberStatus,
 	MembersExportQuery,
+	MembersUploadFormat,
+	UpdateRosterOptions
 } from "@802tools/schemas/members";
 
 import type { RootState, AppThunk } from ".";
@@ -45,21 +48,21 @@ export type {
 	StatusExtendedType,
 	MemberStatus,
 	MembersExportQuery,
+	MembersUploadFormat,
+	UpdateRosterOptions
 };
 export { AccessLevel };
 
 export type ExpectedStatusType = StatusType | "";
 
 export function isActiveMember(member: Member) {
-	return (activeMemberStatusValues as readonly string[]).includes(
-		member.Status,
-	);
+	return (activeMemberStatusValues as readonly string[]).includes(member.Status);
 }
 
 export { memberStatusValues, activeMemberStatusValues };
 export const statusOptions = memberStatusValues.map((v) => ({
 	value: v,
-	label: v,
+	label: v
 }));
 
 export type MemberWithParticipation = Member & {
@@ -77,7 +80,7 @@ export const memberContactInfoEmpty: ContactInfo = {
 	Zip: "",
 	Country: "",
 	Phone: "",
-	Fax: "",
+	Fax: ""
 };
 
 export const fields: Fields = {
@@ -94,19 +97,19 @@ export const fields: Fields = {
 	StatusChangeDate: {
 		label: "Status change date",
 		dataRenderer: displayDate,
-		type: FieldType.DATE,
+		type: FieldType.DATE
 	},
 	DateAdded: {
 		label: "Date added",
 		dataRenderer: displayDate,
-		type: FieldType.DATE,
+		type: FieldType.DATE
 	},
 	StatusChangeOverride: {
 		label: "Status override",
-		dataRenderer: (d) => (d ? "YES" : "NO"),
+		dataRenderer: (d) => (d ? "YES" : "NO")
 	},
 	AttendancesSummary: { label: "Session participation" },
-	BallotParticipationSummary: { label: "Ballot participation" },
+	BallotParticipationSummary: { label: "Ballot participation" }
 };
 
 /* Fields derived from other fields */
@@ -127,7 +130,7 @@ const selectId = (m: Member) => m.SAPIN;
 const sortComparer = (m1: Member, m2: Member) => m1.SAPIN - m2.SAPIN;
 const initialState: { groupName: string | null; lastLoad: string | null } = {
 	groupName: null,
-	lastLoad: null,
+	lastLoad: null
 };
 const slice = createAppTableDataSlice({
 	name: dataSet,
@@ -148,7 +151,7 @@ const slice = createAppTableDataSlice({
 						state.valid = false;
 						dataAdapter.removeAll(state);
 					}
-				},
+				}
 			)
 			.addMatcher(
 				(action: Action) => action.type === clearMembers.toString(),
@@ -157,9 +160,9 @@ const slice = createAppTableDataSlice({
 					state.groupName = null;
 					state.valid = false;
 					dataAdapter.removeAll(state);
-				},
+				}
 			);
-	},
+	}
 });
 
 export default slice;
@@ -167,16 +170,7 @@ export default slice;
 /* Slice actions */
 export const membersActions = slice.actions;
 
-const {
-	getSuccess,
-	getFailure,
-	setOne,
-	setMany,
-	addMany,
-	removeMany,
-	setUiProperties,
-	setSelected,
-} = slice.actions;
+const { getSuccess, getFailure, setOne, setMany, addMany, removeMany, setUiProperties, setSelected } = slice.actions;
 
 // Overload getPending() with one that sets groupName
 const getPending = createAction<{ groupName: string }>(dataSet + "/getPending");
@@ -199,40 +193,30 @@ const selectMembersAge = (state: RootState) => {
 	if (!lastLoad) return NaN;
 	return new Date().valueOf() - new Date(lastLoad).valueOf();
 };
-export const selectMembersSelected = (state: RootState) =>
-	selectMembersState(state).selected as number[];
+export const selectMembersSelected = (state: RootState) => selectMembersState(state).selected as number[];
 
-export const selectActiveMembers = createSelector(
-	selectMemberIds,
-	selectMemberEntities,
-	(ids, entities) =>
-		ids
-			.map((id) => entities[id]!)
-			.filter(isActiveMember)
-			.sort((m1, m2) => m1.Name.localeCompare(m2.Name)),
+export const selectActiveMembers = createSelector(selectMemberIds, selectMemberEntities, (ids, entities) =>
+	ids
+		.map((id) => entities[id]!)
+		.filter(isActiveMember)
+		.sort((m1, m2) => m1.Name.localeCompare(m2.Name))
 );
 
-export const selectVotingMembers = createSelector(
-	selectMemberIds,
-	selectMemberEntities,
-	(ids, entities) =>
-		ids
-			.map((id) => entities[id]!)
-			.filter((m) => m.Status === "Voter")
-			.sort((m1, m2) => m1.Name.localeCompare(m2.Name)),
+export const selectVotingMembers = createSelector(selectMemberIds, selectMemberEntities, (ids, entities) =>
+	ids
+		.map((id) => entities[id]!)
+		.filter((m) => m.Status === "Voter")
+		.sort((m1, m2) => m1.Name.localeCompare(m2.Name))
 );
 
-export const selectAllMembers = createSelector(
-	selectMemberIds,
-	selectMemberEntities,
-	(ids, entities) => ids.map((id) => entities[id]!),
+export const selectAllMembers = createSelector(selectMemberIds, selectMemberEntities, (ids, entities) =>
+	ids.map((id) => entities[id]!)
 );
 
 export const selectSelectedMembers = createSelector(
 	(state: RootState) => selectMembersState(state).selected,
 	selectMemberEntities,
-	(ids, entities) =>
-		ids.map((id) => entities[id]).filter((m) => Boolean(m)) as Member[],
+	(ids, entities) => ids.map((id) => entities[id]).filter((m) => Boolean(m)) as Member[]
 );
 
 export const selectMemberWithParticipationSummary = createSelector(
@@ -248,73 +232,56 @@ export const selectMemberWithParticipationSummary = createSelector(
 			const ballotParticipationEntity = ballotParticipationEntities[id];
 			newEntities[id] = {
 				...member,
-				AttendancesSummary: attendancesEntity
-					? attendancesEntity.Summary
-					: "",
-				BallotParticipationSummary: ballotParticipationEntity
-					? ballotParticipationEntity.Summary
-					: "",
+				AttendancesSummary: attendancesEntity ? attendancesEntity.Summary : "",
+				BallotParticipationSummary: ballotParticipationEntity ? ballotParticipationEntity.Summary : ""
 			};
 		});
 		return newEntities;
-	},
+	}
 );
 
 export const selectActiveMembersWithParticipationSummary = createSelector(
 	selectActiveMembers,
 	selectMemberWithParticipationSummary,
-	(members, entities) => members.map((m) => entities[m.SAPIN]!),
+	(members, entities) => members.map((m) => entities[m.SAPIN]!)
 );
 
-export function selectMembersStatusChangeSinceDate(
-	state: RootState,
-	dateStr: string,
-) {
+export function selectMembersStatusChangeSinceDate(state: RootState, dateStr: string) {
 	const { ids, entities } = selectMembersState(state);
 	const date = new Date(dateStr);
-	return ids.filter(
-		(id) => new Date(entities[id]!.StatusChangeDate || "") > date,
-	);
+	return ids.filter((id) => new Date(entities[id]!.StatusChangeDate || "") > date);
 }
 
 export const membersSelectors = getAppTableDataSelectors(selectMembersState, {
 	selectEntities: selectMemberWithParticipationSummary,
-	getField,
+	getField
 });
 
 export const selectUiProperties = membersSelectors.selectUiProperties;
 
 export const selectUserMembersAccess = (state: RootState) => {
 	const { groupName } = selectMembersState(state);
-	const group = groupName
-		? selectTopLevelGroupByName(state, groupName)
-		: undefined;
+	const group = groupName ? selectTopLevelGroupByName(state, groupName) : undefined;
 	return group?.permissions.members || AccessLevel.none;
 };
 
-export type MemberSummary = Partial<
-	Record<(typeof activeMemberStatusValues)[number] | "Non-Voter", number>
->;
+export type MemberSummary = Partial<Record<(typeof activeMemberStatusValues)[number] | "Non-Voter", number>>;
 
-export const selectMembersSummary = createSelector(
-	selectMemberIds,
-	selectMemberEntities,
-	(ids, entities) => {
-		const s: MemberSummary = {
-			"Non-Voter": 0,
-			Observer: 0,
-			Aspirant: 0,
-			"Potential Voter": 0,
-			Voter: 0,
-			ExOfficio: 0,
-		};
-		for (const id of ids) {
-			const m = entities[id];
-			if (m && m.Status in s) s[m.Status as keyof MemberSummary]!++;
-		}
-		return s;
-	},
-);
+export const selectMembersSummary = createSelector(selectMemberIds, selectMemberEntities, (ids, entities) => {
+	const s: MemberSummary = {
+		"Non-Voter": 0,
+		Observer: 0,
+		Aspirant: 0,
+		"Potential Voter": 0,
+		Voter: 0,
+		ExOfficio: 0
+	};
+	for (const id of ids) {
+		const m = entities[id];
+		if (m && m.Status in s) s[m.Status as keyof MemberSummary]!++;
+	}
+	return s;
+});
 
 /* Thunk actions */
 const AGE_STALE = 60 * 60 * 1000; // 1 hour
@@ -364,11 +331,6 @@ export const updateMembers =
 		dispatch(setMany(members));
 	};
 
-type StatusChangeEntryUpdate = {
-	id: number;
-	changes: Partial<StatusChangeEntry>;
-};
-
 export const addMemberStatusChangeEntries =
 	(sapin: number, entries: StatusChangeEntry[]): AppThunk =>
 	async (dispatch, getState) => {
@@ -376,10 +338,10 @@ export const addMemberStatusChangeEntries =
 		const url = `/api/${groupName}/members/${sapin}/StatusChangeHistory`;
 		let member: Member;
 		try {
-			const response = await fetcher.put(url, entries);
+			const response = await fetcher.post(url, entries);
 			member = memberSchema.parse(response);
 		} catch (error) {
-			dispatch(setError("PUT " + url, error));
+			dispatch(setError("POST " + url, error));
 			return;
 		}
 		dispatch(setOne(member));
@@ -448,25 +410,16 @@ export const deleteMembers =
 		await dispatch(loadIeeeMembers(true));
 	};
 
-export const UploadFormat = {
-	Members: "members",
-	SAPINs: "sapins",
-	Emails: "emails",
-	History: "history",
-	Roster: "roster", // XXX Add during typescipt conversion
-};
-
 export const uploadMembers =
-	(format: string, file: File): AppThunk =>
+	(format: MembersUploadFormat, file: File): AppThunk =>
 	async (dispatch, getState) => {
 		const { groupName } = selectMembersState(getState());
 		if (!groupName) {
-			dispatch(
-				setError("Unable to upload members", "Group not selected"),
-			);
+			dispatch(setError("Unable to upload members", "Group not selected"));
 			return;
 		}
-		const url = `/api/${groupName}/members/upload/${format}`;
+		const search = new URLSearchParams({ format });
+		const url = `/api/${groupName}/members/upload?${search.toString()}`;
 		dispatch(getPending({ groupName }));
 		let members: Member[];
 		try {
@@ -480,79 +433,18 @@ export const uploadMembers =
 		dispatch(getSuccess(members));
 	};
 
-export const deleteSelectedMembers =
-	(): AppThunk => async (dispatch, getState) => {
-		const state = getState();
-		const selected = selectMembersState(state).selected;
-		const shown = membersSelectors.selectSortedFilteredIds(state);
-		const ids = selected.filter((id) => shown.includes(id));
-		dispatch(deleteMembers(ids as number[]));
-	};
-
-export const exportMyProjectRoster =
-	(): AppThunk => async (dispatch, getState) => {
-		const { groupName } = selectMembersState(getState());
-		if (!groupName) {
-			dispatch(setError("Unable to export roster", "Group not selected"));
-			return;
-		}
-		const url = `/api/${groupName}/members/MyProjectRoster`;
-		try {
-			await fetcher.getFile(url);
-		} catch (error) {
-			dispatch(setError("GET " + url, error));
-		}
-	};
-
-export const exportMembersPublic =
-	(): AppThunk => async (dispatch, getState) => {
-		const { groupName } = selectMembersState(getState());
-		if (!groupName) {
-			dispatch(
-				setError("Unable to export member list", "Group not selected"),
-			);
-			return;
-		}
-		const url = `/api/${groupName}/members/public`;
-		try {
-			await fetcher.getFile(url);
-		} catch (error) {
-			dispatch(setError("GET " + url, error));
-		}
-	};
-
-export const exportMembersPrivate =
-	(): AppThunk => async (dispatch, getState) => {
-		const { groupName } = selectMembersState(getState());
-		if (!groupName) {
-			dispatch(
-				setError("Unable to export member list", "Group not selected"),
-			);
-			return;
-		}
-		const url = `/api/${groupName}/members/private`;
-		try {
-			await fetcher.getFile(url);
-		} catch (error) {
-			dispatch(setError("GET " + url, error));
-		}
-	};
-
 export const exportMembers =
 	(query?: MembersExportQuery): AppThunk =>
 	async (dispatch, getState) => {
 		const { groupName } = selectMembersState(getState());
 		if (!groupName) {
-			dispatch(
-				setError("Unable to export member list", "Group not selected"),
-			);
+			dispatch(setError("Unable to export member list", "Group not selected"));
 			return;
 		}
 		let url = `/api/${groupName}/members/export`;
 		const search = new URLSearchParams();
 		if (query?.status) {
-			if (Array.isArray(query.status))
-				query.status.forEach((s) => search.append("status", s));
+			if (Array.isArray(query.status)) query.status.forEach((s) => search.append("status", s));
 			else search.append("status", query.status);
 		}
 		if (query?.format) search.append("format", query.format);
@@ -562,5 +454,21 @@ export const exportMembers =
 			await fetcher.getFile(url);
 		} catch (error) {
 			dispatch(setError("GET " + url, error));
+		}
+	};
+
+export const updateMyProjectRoster =
+	(file: File, options: UpdateRosterOptions): AppThunk =>
+	async (dispatch, getState) => {
+		const { groupName } = selectMembersState(getState());
+		if (!groupName) {
+			dispatch(setError("Unable to import roster", "Group not selected"));
+			return;
+		}
+		const url = `/api/${groupName}/members/roster`;
+		try {
+			await fetcher.patchFile(url, file, options);
+		} catch (error) {
+			dispatch(setError("Unable to get file", error));
 		}
 	};

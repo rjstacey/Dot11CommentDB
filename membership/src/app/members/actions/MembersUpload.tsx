@@ -2,12 +2,23 @@ import { useState } from "react";
 import { Dropdown, Form, Button, Row, Col, Spinner, Alert } from "react-bootstrap";
 
 import { useAppDispatch } from "@/store/hooks";
-import { uploadMembers, UploadFormat } from "@/store/members";
+import { uploadMembers, MembersUploadFormat } from "@/store/members";
+
+const uploadFormats: Record<MembersUploadFormat, { title: string; label: string }> = {
+	roster: { title: "Import members from MyProject roster", label: "Members from MyProject roster" },
+	members: { title: "Import members (replaces existing)", label: "Members from Access database" },
+	sapins: { title: "Import member SAPINs (replaces existing)", label: "Member SAPINs from Access database" },
+	emails: {
+		title: "Import member email addresses (replaces existing)",
+		label: "Member email addresses from Access database"
+	},
+	history: { title: "Import member history (replaces existing)", label: "Member history from Access database" }
+};
 
 function MembersUploadForm({ close }: { close: () => void }) {
 	const dispatch = useAppDispatch();
 	const [file, setFile] = useState<File | null>(null);
-	const [format, setFormat] = useState(UploadFormat.Roster);
+	const [format, setFormat] = useState<MembersUploadFormat>("roster");
 	const [busy, setBusy] = useState(false);
 
 	async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -19,53 +30,24 @@ function MembersUploadForm({ close }: { close: () => void }) {
 		close();
 	}
 
-	const changeFormat = (e: React.ChangeEvent<HTMLInputElement>) => setFormat(e.target.value);
+	const changeFormat = (e: React.ChangeEvent<HTMLInputElement>) => setFormat(e.target.value as MembersUploadFormat);
 
 	return (
 		<Form noValidate onSubmit={handleSubmit} className="p-3">
 			<Alert variant="info">Import members</Alert>
 			<Form.Group as={Row} className="mb-3">
 				<Col sm={12}>
-					<Form.Check
-						type="radio"
-						title="Import members from MyProject roster"
-						value={UploadFormat.Roster}
-						checked={format === UploadFormat.Roster}
-						onChange={changeFormat}
-						label="Members from MyProject roster"
-					/>
-					<Form.Check
-						type="radio"
-						title="Import members (replaces existing)"
-						value={UploadFormat.Members}
-						checked={format === UploadFormat.Members}
-						onChange={changeFormat}
-						label="Members from Access database"
-					/>
-					<Form.Check
-						type="radio"
-						title="Import member SAPINs (replaces existing)"
-						value={UploadFormat.SAPINs}
-						checked={format === UploadFormat.SAPINs}
-						onChange={changeFormat}
-						label="Member SAPINs from Access database"
-					/>
-					<Form.Check
-						type="radio"
-						title="Import member email addresses (replaces existing)"
-						value={UploadFormat.Emails}
-						checked={format === UploadFormat.Emails}
-						onChange={changeFormat}
-						label="Member email addresses from Access database"
-					/>
-					<Form.Check
-						type="radio"
-						title="Import member history (replaces existing)"
-						value={UploadFormat.History}
-						checked={format === UploadFormat.History}
-						onChange={changeFormat}
-						label="Member history from Access database"
-					/>
+					{Object.entries(uploadFormats).map(([key, { title, label }]) => (
+						<Form.Check
+							key={key}
+							type="radio"
+							title={title}
+							value={key}
+							checked={format === key}
+							onChange={changeFormat}
+							label={label}
+						/>
+					))}
 				</Col>
 			</Form.Group>
 			<Form.Group as={Row} controlId="fileInput" className="mb-3">
