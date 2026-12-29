@@ -1,22 +1,9 @@
-/*
- * Ballots API
- *
- */
-
-import { Request, Response, NextFunction, Router } from "express";
+/** Ballots API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import {
-	ballotCreatesSchema,
-	ballotUpdatesSchema,
-	ballotIdsSchema,
-} from "@802tools/schemas/ballots.js";
-import {
-	getBallots,
-	updateBallots,
-	addBallots,
-	deleteBallots,
-} from "@/services/ballots.js";
+import { ballotCreatesSchema, ballotUpdatesSchema, ballotIdsSchema } from "@802tools/schemas/ballots.js";
+import { getBallots, updateBallots, addBallots, deleteBallots } from "@/services/ballots.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {
@@ -27,8 +14,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 		const grant =
 			(req.method === "GET" && access >= AccessLevel.ro) ||
 			(req.method === "PATCH" && access >= AccessLevel.rw) ||
-			((req.method === "POST" || req.method === "DELETE") &&
-				access >= AccessLevel.admin);
+			((req.method === "POST" || req.method === "DELETE") && access >= AccessLevel.admin);
 
 		if (grant) {
 			next();
@@ -85,11 +71,6 @@ async function removeMany(req: Request, res: Response, next: NextFunction) {
 
 const router = Router();
 router.all(/(.*)/, validatePermissions);
-router
-	.route("/")
-	.get(getAll)
-	.post(addMany)
-	.patch(updateMany)
-	.delete(removeMany);
+router.route("/").get(getAll).post(addMany).patch(updateMany).delete(removeMany);
 
 export default router;

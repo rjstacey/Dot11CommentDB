@@ -1,11 +1,5 @@
-/*
- * ePolls API
- *
- * GET /epolls?{n}
- *		Get a list of ePolls by scraping the mentor webpage for closed epolls.
- *		Returns an array of epoll objects.
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** ePolls API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
 import { getEpolls } from "@/services/epoll.js";
@@ -27,6 +21,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Get a list of epolls */
 async function getAll(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupName = req.group!.name;

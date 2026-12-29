@@ -1,9 +1,4 @@
-/*
- * Supply a list of time zones
- *
- * GET /
- *      Returns an array of strings that is the set of valid timezones.
- */
+/** Timezones API - Returns an array of strings that is the set of valid timezones */
 import { Router } from "express";
 import { DateTime } from "luxon";
 import tzdata from "tzdata" with { type: "json" };

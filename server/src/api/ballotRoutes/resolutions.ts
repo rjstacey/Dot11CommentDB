@@ -1,5 +1,5 @@
 /** Resolutions API */
-import { Request, Response, NextFunction, Router } from "express";
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { ForbiddenError, fileBufferOrThrow } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { commentResolutionQuerySchema } from "@802tools/schemas/comments.js";

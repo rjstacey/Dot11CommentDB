@@ -707,7 +707,7 @@ export async function uploadMyProjectRoster(groupId: string, buffer: Buffer) {
 			AS new ON DUPLICATE KEY UPDATE 
 				${updateKeys.map((k) => `\`${k}\`=new.\`${k}\``).join(", ")}
 		`;
-		let result = await db.query<ResultSetHeader>(sql);
+		await db.query<ResultSetHeader>(sql);
 
 		sql = `
 			UPDATE groupMembers SET InRoster=0

@@ -1,21 +1,9 @@
-/*
- * Officers API
- *
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** Officers API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
-import {
-	officerCreatesSchema,
-	officerIdsSchema,
-	officerUpdatesSchema,
-} from "@802tools/schemas/officers.js";
-import {
-	getOfficers,
-	addOfficers,
-	updateOfficers,
-	removeOfficers,
-} from "@/services/officers.js";
+import { officerCreatesSchema, officerIdsSchema, officerUpdatesSchema } from "@802tools/schemas/officers.js";
+import { getOfficers, addOfficers, updateOfficers, removeOfficers } from "@/services/officers.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	try {
@@ -79,12 +67,6 @@ async function removeMany(req: Request, res: Response, next: NextFunction) {
 }
 
 const router = Router();
-router
-	.all(/(.*)/, validatePermissions)
-	.route("/")
-	.get(get)
-	.post(addMany)
-	.patch(updateMany)
-	.delete(removeMany);
+router.all(/(.*)/, validatePermissions).route("/").get(get).post(addMany).patch(updateMany).delete(removeMany);
 
 export default router;

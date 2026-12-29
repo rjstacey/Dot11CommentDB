@@ -5,7 +5,7 @@
  */
 import { Router } from "express";
 
-import { UserContext } from "@/services/users.js";
+import type { UserContext } from "@/services/users.js";
 import { authorize } from "../auth/authorize.js";
 import groupRouter from "./groupRoutes/index.js";
 import ballotRoutes from "./ballotRoutes/index.js";
@@ -27,8 +27,8 @@ router.get("/", (req, res, next) =>
 	res.json({
 		name: pkg.name,
 		version: pkg.version,
-		description: pkg.description,
-	}),
+		description: pkg.description
+	})
 );
 
 router.use("/timezones", timezones);

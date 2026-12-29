@@ -1,28 +1,14 @@
-/*
- * Groups API
- *
- */
+/** Groups API */
 import { Request, Response, NextFunction, Router } from "express";
-import {
-	groupCreatesSchema,
-	groupUpdatesSchema,
-	groupIdsSchema,
-	groupsQuerySchema,
-} from "@802tools/schemas/groups.js";
-import {
-	getGroups,
-	addGroups,
-	updateGroups,
-	removeGroups,
-} from "../services/groups.js";
+import { groupCreatesSchema, groupUpdatesSchema, groupIdsSchema, groupsQuerySchema } from "@802tools/schemas/groups.js";
+import { getGroups, addGroups, updateGroups, removeGroups } from "../services/groups.js";
 
 async function get(req: Request, res: Response, next: NextFunction) {
 	try {
-		const { user } = req;
 		const parentName = req.params.parentName as string | undefined;
 		let query = groupsQuerySchema.parse(req.query);
 		query = { ...query, parentName };
-		const data = await getGroups(user, query);
+		const data = await getGroups(req.user, query);
 		res.json(data);
 	} catch (error) {
 		next(error);

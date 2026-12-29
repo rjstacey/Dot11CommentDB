@@ -2,7 +2,7 @@
  * /:groupName routes
  *
  */
-import { NextFunction, Response, Request, Router } from "express";
+import { type Request, type Response, type NextFunction, Router } from "express";
 
 import type { Group } from "@802tools/schemas/groups.js";
 import { getGroups } from "@/services/groups.js";
@@ -39,8 +39,7 @@ async function parseGroupName(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { groupName } = req.params;
 		req.groups = await getGroups(req.user, { name: groupName });
-		if (req.groups.length < 1)
-			throw new NotFoundError(`Group ${groupName} does not exist`);
+		if (req.groups.length < 1) throw new NotFoundError(`Group ${groupName} does not exist`);
 		req.group = req.groups[0];
 		next();
 	} catch (error) {
@@ -54,17 +53,9 @@ async function parseGroupName(req: Request, res: Response, next: NextFunction) {
 router.use("/:groupName/members", parseGroupName, members); // Manage membership
 router.use("/:groupName/officers", parseGroupName, officers); // Group and subgroup officers
 router.use("/:groupName/attendances", parseGroupName, attendances); // Attendances
-router.use(
-	"/:groupName/ballotParticipation",
-	parseGroupName,
-	ballotParticipation,
-); // Ballot series participation
+router.use("/:groupName/ballotParticipation", parseGroupName, ballotParticipation); // Ballot series participation
 router.use("/:groupName/affiliationMap", parseGroupName, affiliationMap); // Map affiliation to short name
-router.use(
-	"/:groupName/membershipOverTime",
-	parseGroupName,
-	membershipOverTime,
-); // Membership over time
+router.use("/:groupName/membershipOverTime", parseGroupName, membershipOverTime); // Membership over time
 router.use("/:groupName/email", parseGroupName, email); // Email templates and sending email
 
 /*

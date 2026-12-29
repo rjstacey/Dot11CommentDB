@@ -3,7 +3,7 @@
  *
  * Robert Stacey
  */
-import { NextFunction, Request, Response, Router } from "express";
+import { type Request, type Response, type NextFunction, Router } from "express";
 
 import { getGroupHierarchy } from "@/services/groups.js";
 import { getBallot } from "@/services/ballots.js";
@@ -31,24 +31,19 @@ declare module "express-serve-static-core" {
 async function parseBallot_id(req: Request, res: Response, next: NextFunction) {
 	try {
 		const ballot_id = Number(req.params.ballot_id);
-		if (isNaN(ballot_id))
-			throw new BadRequestError("Bad path parameter :ballot_id");
+		if (isNaN(ballot_id)) throw new BadRequestError("Bad path parameter :ballot_id");
 		const ballot = await getBallot(ballot_id);
 		if (!ballot) {
 			throw new NotFoundError(`Ballot ${ballot_id} does not exist`);
 		}
 		if (!ballot.groupId) {
-			throw new TypeError(
-				`Ballot ${ballot_id} not associated with a group`,
-			);
+			throw new TypeError(`Ballot ${ballot_id} not associated with a group`);
 		}
 
 		req.ballot = ballot;
 		req.groups = await getGroupHierarchy(req.user, ballot.groupId);
 		if (req.groups.length < 1) {
-			throw new NotFoundError(
-				`Group associated with ballot ${ballot_id} does not exist`,
-			);
+			throw new NotFoundError(`Group associated with ballot ${ballot_id} does not exist`);
 		}
 		req.group = req.groups[0];
 		req.permissions = req.group.permissions;

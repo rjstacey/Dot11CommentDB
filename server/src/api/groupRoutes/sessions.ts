@@ -1,19 +1,12 @@
-/*
- * Sessions API
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** Sessions API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import {
 	sessionCreateSchema,
 	sessionUpdateSchema,
 	sessionIdsSchema,
-	sessionsQuerySchema,
+	sessionsQuerySchema
 } from "@802tools/schemas/sessions.js";
-import {
-	getSessions,
-	updateSession,
-	addSession,
-	deleteSessions,
-} from "@/services/sessions.js";
+import { getSessions, updateSession, addSession, deleteSessions } from "@/services/sessions.js";
 
 async function get(req: Request, res: Response, next: NextFunction) {
 	try {

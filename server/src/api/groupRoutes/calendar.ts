@@ -1,35 +1,5 @@
-/*
- * Google calendar accounts API
- *
- * GET /accounts
- *		Get a list of calendar accounts
- *
- * POST /accounts
- *		Add a calendar account.
- *		Body is an object that is the account to be added.
- *		Returns an object that is the account added.
- *
- * PATCH /accounts/{accountId}
- *		Update a calendar account
- *		URL parameters:
- *			accoundId:any 	Identified the account
- *		Body is an object with parameters to be changed.
- *		Returns an object that is the updated account.
- *
- * PATCH /accounts/{accountId}/revoke
- *		Revoke access to a calendar account.
- *		URL parameters:
- *			accoundId:any 	Identifies the account
- *		Returns an object that is the updated account.
- *
- * DELETE /accounts/{accountId}
- * 		Delete a calendar account.
- *		URL parameters:
- *			accoundId:any 	Identifies the account
- *		Returns 1.
- */
-import { Request, Response, NextFunction, Router } from "express";
-
+/** Google calendar accounts API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import {
@@ -37,17 +7,13 @@ import {
 	addCalendarAccount,
 	updateCalendarAccount,
 	revokeAuthCalendarAccount,
-	deleteCalendarAccount,
+	deleteCalendarAccount
 } from "@/services/calendar.js";
-import {
-	calendarAccountChangeSchema,
-	calendarAccountCreateSchema,
-} from "@802tools/schemas/calendar.js";
+import { calendarAccountChangeSchema, calendarAccountCreateSchema } from "@802tools/schemas/calendar.js";
 
 function accountIdOrThrow(req: Request): number {
 	const accountId = Number(req.params.accountId);
-	if (isNaN(accountId))
-		throw new BadRequestError("Bad path parameter :accountId");
+	if (isNaN(accountId)) throw new BadRequestError("Bad path parameter :accountId");
 	return accountId;
 }
 
@@ -59,8 +25,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 		const grant =
 			(req.method === "GET" && access >= AccessLevel.ro) ||
 			(req.method === "PATCH" && access >= AccessLevel.rw) ||
-			((req.method === "DELETE" || req.method === "POST") &&
-				access >= AccessLevel.admin);
+			((req.method === "DELETE" || req.method === "POST") && access >= AccessLevel.admin);
 
 		if (grant) {
 			next();
@@ -73,6 +38,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Get a list of calendar accounts */
 async function getAccounts(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
@@ -84,6 +50,7 @@ async function getAccounts(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Add a calendar account */
 async function addAccount(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
@@ -96,25 +63,21 @@ async function addAccount(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Update a calendar account */
 async function updateAccount(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
 		const changes = calendarAccountChangeSchema.parse(req.body);
-		const data = await updateCalendarAccount(
-			req,
-			user,
-			groupId,
-			accountId,
-			changes
-		);
+		const data = await updateCalendarAccount(req, user, groupId, accountId, changes);
 		res.json(data);
 	} catch (error) {
 		next(error);
 	}
 }
 
+/** Revoke a calendar account's authorization */
 function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
@@ -127,6 +90,7 @@ function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Remove an account */
 function removeAccount(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupId = req.group!.id;
@@ -139,11 +103,7 @@ function removeAccount(req: Request, res: Response, next: NextFunction) {
 }
 
 const router = Router();
-router
-	.all(/(.*)/, validatePermissions)
-	.route("/accounts")
-	.get(getAccounts)
-	.post(addAccount);
+router.all(/(.*)/, validatePermissions).route("/accounts").get(getAccounts).post(addAccount);
 router
 	.patch("/accounts/:accountId", updateAccount)
 	.patch("/accounts/:accountId/revoke", revokeAccountAuth)

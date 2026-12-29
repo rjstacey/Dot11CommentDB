@@ -2,7 +2,7 @@
  * IMAT API
  * (IEEE SA attendance system)
  */
-import { Request, Response, NextFunction, Router } from "express";
+import { type Request, type Response, type NextFunction, Router } from "express";
 import {
 	getImatCommittees,
 	getImatMeetings,
@@ -13,26 +13,20 @@ import {
 	getImatMeetingAttendance,
 	getImatBreakoutAttendance,
 	getImatMeetingDailyAttendance,
-	getImatMeetingAttendanceSummary,
+	getImatMeetingAttendanceSummary
 } from "@/services/imat.js";
-import {
-	breakoutCreatesSchema,
-	breakoutIdsSchema,
-	breakoutUpdatesSchema,
-} from "@802tools/schemas/imat.js";
+import { breakoutCreatesSchema, breakoutIdsSchema, breakoutUpdatesSchema } from "@802tools/schemas/imat.js";
 import { BadRequestError } from "@/utils/error.js";
 
 function imatMeetingIdOrThrow(req: Request): number {
 	const imatMeetingId = Number(req.params.imatMeetingId);
-	if (isNaN(imatMeetingId))
-		throw new BadRequestError("Bad path parameter :imatMeetingId");
+	if (isNaN(imatMeetingId)) throw new BadRequestError("Bad path parameter :imatMeetingId");
 	return imatMeetingId;
 }
 
 function imatBreakoutIdOrThrow(req: Request): number {
 	const imatBreakoutId = Number(req.params.imatBreakoutId);
-	if (isNaN(imatBreakoutId))
-		throw new BadRequestError("Bad path parameter :imatBreakoutId");
+	if (isNaN(imatBreakoutId)) throw new BadRequestError("Bad path parameter :imatBreakoutId");
 	return imatBreakoutId;
 }
 
@@ -79,11 +73,7 @@ async function addBreakouts(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
-async function updateBreakouts(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function updateBreakouts(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user, body } = req;
 		const imatMeetingId = imatMeetingIdOrThrow(req);
@@ -95,11 +85,7 @@ async function updateBreakouts(
 	}
 }
 
-async function removeBreakouts(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function removeBreakouts(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user, body } = req;
 		const imatMeetingId = imatMeetingIdOrThrow(req);
@@ -111,11 +97,7 @@ async function removeBreakouts(
 	}
 }
 
-async function getMeetingAttendance(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function getMeetingAttendance(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user } = req;
 		const imatMeetingId = imatMeetingIdOrThrow(req);
@@ -126,18 +108,12 @@ async function getMeetingAttendance(
 	}
 }
 
-async function getMeetingAttendanceSummary(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function getMeetingAttendanceSummary(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user, group, query } = req;
 		const imatMeetingId = imatMeetingIdOrThrow(req);
 		const useDaily = query.useDaily !== "false";
-		const getAttendance = useDaily
-			? getImatMeetingDailyAttendance
-			: getImatMeetingAttendanceSummary;
+		const getAttendance = useDaily ? getImatMeetingDailyAttendance : getImatMeetingAttendanceSummary;
 		const data = await getAttendance(user, group!, imatMeetingId);
 		res.json(data);
 	} catch (error) {
@@ -145,20 +121,12 @@ async function getMeetingAttendanceSummary(
 	}
 }
 
-async function getBreakoutAttendance(
-	req: Request,
-	res: Response,
-	next: NextFunction,
-) {
+async function getBreakoutAttendance(req: Request, res: Response, next: NextFunction) {
 	try {
 		const { user } = req;
 		const imatMeetingId = imatMeetingIdOrThrow(req);
 		const imatBreakoutId = imatBreakoutIdOrThrow(req);
-		const data = await getImatBreakoutAttendance(
-			user,
-			imatMeetingId,
-			imatBreakoutId,
-		);
+		const data = await getImatBreakoutAttendance(user, imatMeetingId, imatBreakoutId);
 		res.json(data);
 	} catch (error) {
 		next(error);

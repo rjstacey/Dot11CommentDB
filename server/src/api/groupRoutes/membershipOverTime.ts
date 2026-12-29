@@ -1,4 +1,5 @@
-import { Request, Response, NextFunction, Router } from "express";
+/** Membership over time API - maintain data for membership over time report */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import {
 	membershipEventCreatesSchema,
 	membershipEventUpdatesSchema,

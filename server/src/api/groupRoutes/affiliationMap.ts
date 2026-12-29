@@ -1,14 +1,14 @@
-import { Request, Response, NextFunction, Router } from "express";
+import { type Request, type Response, type NextFunction, Router } from "express";
 import {
 	affiliationMapCreatesSchema,
 	affiliationMapUpdatesSchema,
-	affiliationMapIdsSchema,
+	affiliationMapIdsSchema
 } from "@802tools/schemas/affiliationMap.js";
 import {
 	getAffiliationMaps,
 	updateAffiliationMaps,
 	addAffiliationMaps,
-	removeAffiliationMaps,
+	removeAffiliationMaps
 } from "@/services/affiliationMap.js";
 
 async function getAll(req: Request, res: Response, next: NextFunction) {
@@ -55,11 +55,6 @@ async function removeMany(req: Request, res: Response, next: NextFunction) {
 }
 
 const router = Router();
-router
-	.route("/")
-	.get(getAll)
-	.post(addMany)
-	.patch(updateMany)
-	.delete(removeMany);
+router.route("/").get(getAll).post(addMany).patch(updateMany).delete(removeMany);
 
 export default router;

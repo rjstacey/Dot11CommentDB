@@ -1,7 +1,5 @@
-/*
- * Webex accounts and meetings API
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** Webex accounts and meetings API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import {
@@ -10,7 +8,7 @@ import {
 	webexMeetingDeletesSchema,
 	webexMeetingChangesSchema,
 	webexMeetingCreatesSchema,
-	webexMeetingsQuerySchema,
+	webexMeetingsQuerySchema
 } from "@802tools/schemas/webex.js";
 import {
 	getWebexAccounts,
@@ -21,13 +19,12 @@ import {
 	addWebexMeetings,
 	updateWebexMeetings,
 	revokeAuthWebexAccount,
-	deleteWebexMeetings,
+	deleteWebexMeetings
 } from "@/services/webex.js";
 
 function accountIdOrThrow(req: Request): number {
 	const accountId = Number(req.params.accountId);
-	if (isNaN(accountId))
-		throw new BadRequestError("Bad path parameter :accountId");
+	if (isNaN(accountId)) throw new BadRequestError("Bad path parameter :accountId");
 	return accountId;
 }
 
@@ -36,8 +33,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	const grant =
 		(req.method === "GET" && access >= AccessLevel.ro) ||
 		(req.method === "PATCH" && access >= AccessLevel.rw) ||
-		((req.method === "DELETE" || req.method === "POST") &&
-			access >= AccessLevel.admin);
+		((req.method === "DELETE" || req.method === "POST") && access >= AccessLevel.admin);
 
 	if (grant) {
 		next();
@@ -76,34 +72,19 @@ async function updateAccount(req: Request, res: Response, next: NextFunction) {
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
 		const changes = webexAccountChangeSchema.parse(req.body);
-		const data = await updateWebexAccount(
-			req,
-			user,
-			groupId,
-			accountId,
-			changes
-		);
+		const data = await updateWebexAccount(req, user, groupId, accountId, changes);
 		res.json(data);
 	} catch (error) {
 		next(error);
 	}
 }
 
-async function revokeAccountAuth(
-	req: Request,
-	res: Response,
-	next: NextFunction
-) {
+async function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
 	try {
 		const user = req.user;
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
-		const data = await revokeAuthWebexAccount(
-			req,
-			user,
-			groupId,
-			accountId
-		);
+		const data = await revokeAuthWebexAccount(req, user, groupId, accountId);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -164,20 +145,11 @@ async function removeMeetings(req: Request, res: Response, next: NextFunction) {
 }
 
 const router = Router();
-router
-	.all(/(.*)/, validatePermissions)
-	.route("/accounts")
-	.get(getAccounts)
-	.post(addAccount);
+router.all(/(.*)/, validatePermissions).route("/accounts").get(getAccounts).post(addAccount);
 router
 	.patch("/accounts/:accountId", updateAccount)
 	.patch("/accounts/:accountId/revoke", revokeAccountAuth)
 	.delete("/accounts/:accountId", removeAccount);
-router
-	.route("/meetings")
-	.get(getMeetings)
-	.post(addMeetings)
-	.patch(updateMeetings)
-	.delete(removeMeetings);
+router.route("/meetings").get(getMeetings).post(addMeetings).patch(updateMeetings).delete(removeMeetings);
 
 export default router;

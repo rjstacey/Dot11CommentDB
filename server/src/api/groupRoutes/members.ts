@@ -1,9 +1,5 @@
-/*
- * Members API
- *
- * Maintain the members roster.
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** Members API - Maintain the members roster. */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError, fileBufferOrThrow } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import {

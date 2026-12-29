@@ -1,51 +1,13 @@
-/*
- * Meetings API
- *
- * GET /
- *		Get a list of meetings that meet an optionally specified set of constraints (e.g., groupId, toDate, fromDate, id).
- *		Query parameters:
- *			groupId:any 		Identifies the parent group for the meetings
- *			fromDate:string 	An ISO date string that is the earliest meeting date
- *			toDate:string 		An IDO date string that is the latest meeting date
- *			id:string or array 	A meeting identifier or array of meeting identifiers
- *		Returns an object with parameters:
- *			meetings:array		An array of meetings that meet the constraints
- *			webexMeetings:array	An array of Webex meetings associated with the meetings
- *
- * POST /
- *		Add meetings
- *		Body is an array of objects that are the meetings to add
- *		Returns an object with parameters:
- *			meetings:array 		An array of objects that are the meetings as added
- *			webexMeetings:array An array of Webex meeting objects associated with the meetings added
- *
- * PATCH /
- *		Update meetings.
- *		Body is an array of objects with shape {id, changes}, where id identifies the meeting and changes is an object
- *		with parameters that change.
- *		Returns an object with parameters:
- *			meetings:array 		An array of objects that are the updated meetings
- *			webexMeetings:array An array of Webex meeting objects associated with the updated meetings
- *
- * DELETE /
- *		Delete meetings.
- *		Body is an array of meeting IDs.
- *		Returns the number of meetings deleted.
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** Meetings API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { ForbiddenError } from "@/utils/index.js";
-import {
-	getMeetings,
-	updateMeetings,
-	addMeetings,
-	deleteMeetings,
-} from "@/services/meetings.js";
+import { getMeetings, updateMeetings, addMeetings, deleteMeetings } from "@/services/meetings.js";
 import {
 	meetingCreatesSchema,
 	meetingUpdatesSchema,
 	meetingIdsSchema,
-	meetingsQuerySchema,
+	meetingsQuerySchema
 } from "@802tools/schemas/meetings.js";
 
 function validatePermissions(req: Request, res: Response, next: NextFunction) {
@@ -57,8 +19,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 		const grant =
 			(req.method === "GET" && access >= AccessLevel.ro) ||
 			(req.method === "PATCH" && access >= AccessLevel.rw) ||
-			((req.method === "DELETE" || req.method === "POST") &&
-				access >= AccessLevel.admin);
+			((req.method === "DELETE" || req.method === "POST") && access >= AccessLevel.admin);
 
 		if (grant) {
 			next();
@@ -70,6 +31,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Get a list of meetings that meet an optionally specified set of constraints (e.g., groupId, toDate, fromDate, id). */
 async function get(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupId = req.group!.id;
@@ -82,6 +44,7 @@ async function get(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Add meetings */
 async function addMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const meetings = meetingCreatesSchema.parse(req.body);
@@ -92,6 +55,7 @@ async function addMany(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Update meetings */
 async function updateMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const updates = meetingUpdatesSchema.parse(req.body);
@@ -102,6 +66,7 @@ async function updateMany(req: Request, res: Response, next: NextFunction) {
 	}
 }
 
+/** Remove meetings */
 async function removeMany(req: Request, res: Response, next: NextFunction) {
 	try {
 		const ids = meetingIdsSchema.parse(req.body);
@@ -113,12 +78,6 @@ async function removeMany(req: Request, res: Response, next: NextFunction) {
 }
 
 const router = Router();
-router
-	.all(/(.*)/, validatePermissions)
-	.route("/")
-	.get(get)
-	.post(addMany)
-	.patch(updateMany)
-	.delete(removeMany);
+router.all(/(.*)/, validatePermissions).route("/").get(get).post(addMany).patch(updateMany).delete(removeMany);
 
 export default router;

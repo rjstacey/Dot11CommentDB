@@ -1,7 +1,5 @@
-/*
- * Comments History API
- */
-import { Request, Response, NextFunction, Router } from "express";
+/** Comments History API */
+import { type Request, type Response, type NextFunction, Router } from "express";
 import { BadRequestError, ForbiddenError } from "@/utils/index.js";
 import { AccessLevel } from "@802tools/schemas/access.js";
 import { getCommentHistory } from "@/services/commentHistory.js";
@@ -20,10 +18,7 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 async function get(req: Request, res: Response, next: NextFunction) {
 	try {
 		const comment_id = Number(req.params.comment_id);
-		if (isNaN(comment_id))
-			throw new BadRequestError(
-				"Path parameter :comment_id not a number"
-			);
+		if (isNaN(comment_id)) throw new BadRequestError("Path parameter :comment_id not a number");
 		const data = await getCommentHistory(comment_id);
 		res.json(data);
 	} catch (error) {
