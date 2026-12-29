@@ -11,12 +11,9 @@ function Layout() {
 				<Outlet />
 			</Container>
 			<Container as="footer" className="d-flex justify-content-around">
-				<Link
-					to="https://www.ieee.org/about/help/site-terms-conditions"
-					replace
-				>
+				<a href="https://www.ieee.org/about/help/site-terms-conditions" target="_blank" rel="noreferrer">
 					Terms of Service
-				</Link>
+				</a>
 				<Link to="privacy">Privacy Policy</Link>
 			</Container>
 			<ErrorModal />

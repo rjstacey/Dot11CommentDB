@@ -5,7 +5,6 @@ import ErrorPage from "./errorPage";
 import Tools from "./tools";
 import AppLayout from "./layout";
 import Privacy from "./privacy";
-import Terms from "./terms";
 import loader from "./loader";
 
 /*
@@ -21,11 +20,7 @@ const routes: RouteObject[] = [
 		children: [
 			{
 				path: "privacy",
-				element: <Privacy />,
-			},
-			{
-				path: "terms",
-				element: <Terms />,
+				element: <Privacy />
 			},
 			{
 				path: ":groupName",
@@ -34,16 +29,16 @@ const routes: RouteObject[] = [
 				children: [
 					{
 						index: true,
-						Component: Tools,
-					},
-				],
+						Component: Tools
+					}
+				]
 			},
 			{
 				index: true,
-				Component: Main,
-			},
-		],
-	},
+				Component: Main
+			}
+		]
+	}
 ];
 
 export default routes;

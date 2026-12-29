@@ -1,5 +1,5 @@
 import { Dropdown } from "react-bootstrap";
-import { clearUserLocalStorage } from "@802tools/common";
+import { loginAndReturn } from "@802tools/common";
 import { resetStore, persistor, selectUser, setUser } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
@@ -14,17 +14,9 @@ export function AccountDropdown({ className }: { className?: string }) {
 		await persistor.flush();
 		window.location.reload();
 	};
-	async function logout() {
-		clearUserLocalStorage();
-		dispatch(resetStore());
-	}
-
 	return (
 		<Dropdown id="account-dropdown" className={className}>
-			<Dropdown.Toggle
-				variant="outline-secondary"
-				id="account-dropdown-toggle"
-			>
+			<Dropdown.Toggle variant="outline-secondary" id="account-dropdown-toggle">
 				{`${user.Name} (${user.SAPIN})`}
 			</Dropdown.Toggle>
 			<Dropdown.Menu align="end">
@@ -34,7 +26,7 @@ export function AccountDropdown({ className }: { className?: string }) {
 				<Dropdown.ItemText>{user.Email}</Dropdown.ItemText>
 				<Dropdown.Divider />
 				<Dropdown.Item onClick={reload}>Clear and Reload</Dropdown.Item>
-				<Dropdown.Item onClick={logout}>Sign Out</Dropdown.Item>
+				<Dropdown.Item onClick={loginAndReturn}>Sign Out</Dropdown.Item>
 			</Dropdown.Menu>
 		</Dropdown>
 	);
