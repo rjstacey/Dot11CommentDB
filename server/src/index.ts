@@ -15,6 +15,7 @@ import oauth2 from "./oauth2/index.js";
 import api from "./api/index.js";
 
 import { init as initDatabaseConnection } from "./utils/database.js";
+import { init as jwtInit } from "./auth/jwt.js";
 
 import { init as emailInit } from "./services/emailSend.js";
 
@@ -145,6 +146,7 @@ function initExpressApp() {
 		res.status(200).send("I'm healthy!");
 	});
 
+	jwtInit();
 	app.use("/auth", login); // User autherization (login and logout)
 	app.use("/oauth2", oauth2); // OAuth2 completion callbacks
 	app.use("/api", api); // Secure access to the REST API
