@@ -119,6 +119,7 @@ const errorHandler: ErrorRequestHandler = function (err, req, res, next) {
 
 function initExpressApp() {
 	const app = express();
+	app.set("trust proxy", "loopback");
 
 	const configuredOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
 		.split(",")

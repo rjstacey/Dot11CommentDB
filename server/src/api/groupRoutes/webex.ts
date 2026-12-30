@@ -21,6 +21,7 @@ import {
 	revokeAuthWebexAccount,
 	deleteWebexMeetings
 } from "@/services/meetings/webex.js";
+import { getHost } from "./getHost.js";
 
 function accountIdOrThrow(req: Request): number {
 	const accountId = Number(req.params.accountId);
@@ -44,10 +45,10 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 }
 
 async function getAccounts(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
-		const user = req.user;
 		const groupId = req.group!.id;
-		const data = await getWebexAccounts(req, user, { groupId });
+		const data = await getWebexAccounts(req.user, host, { groupId });
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -55,11 +56,11 @@ async function getAccounts(req: Request, res: Response, next: NextFunction) {
 }
 
 async function addAccount(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
-		const user = req.user;
 		const groupId = req.group!.id;
 		const account = webexAccountCreateSchema.parse(req.body);
-		const data = await addWebexAccount(req, user, groupId, account);
+		const data = await addWebexAccount(req.user, host, groupId, account);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -67,12 +68,12 @@ async function addAccount(req: Request, res: Response, next: NextFunction) {
 }
 
 async function updateAccount(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
-		const user = req.user;
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
 		const changes = webexAccountChangeSchema.parse(req.body);
-		const data = await updateWebexAccount(req, user, groupId, accountId, changes);
+		const data = await updateWebexAccount(req.user, host, groupId, accountId, changes);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -80,11 +81,11 @@ async function updateAccount(req: Request, res: Response, next: NextFunction) {
 }
 
 async function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
-		const user = req.user;
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
-		const data = await revokeAuthWebexAccount(req, user, groupId, accountId);
+		const data = await revokeAuthWebexAccount(req.user, host, groupId, accountId);
 		res.json(data);
 	} catch (error) {
 		next(error);

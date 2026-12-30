@@ -1,7 +1,6 @@
 // Google Calendar: https://developers.google.com/calendar/api/v3/reference/calendars
 import { auth, calendar, calendar_v3 } from "@googleapis/calendar";
 import qs from "node:querystring";
-import type { Request } from "express";
 import type { UserContext } from "../users.js";
 import { NotFoundError } from "@/utils/index.js";
 
@@ -248,11 +247,7 @@ async function cleanCalendarAccounts() {
 	}
 }
 
-export async function getCalendarAccounts(req: Request, user: UserContext, query?: CalendarAccountsQuery) {
-	const proxyHost = req.headers["x-forwarded-host"] as string;
-	const m = /(http[s]?:\/\/[^/]+)\//.exec(req.headers["referer"] || "");
-	const host = m ? m[1] : proxyHost || req.headers.host || "";
-
+export async function getCalendarAccounts(user: UserContext, host: string, query?: CalendarAccountsQuery) {
 	// Use "get" as a way to clean stale entries in the cache
 	await cleanCalendarAccounts();
 
@@ -299,15 +294,15 @@ export async function getCalendarAccounts(req: Request, user: UserContext, query
 
 /**
  * Add calendar account
- * @param req The express request
  * @param user User executing the add
+ * @param host Host portion of public URL
  * @param groupId Working group identifier
  * @param accountIn Expects calendar account create object
  * @returns Calendar account object as added
  */
 export async function addCalendarAccount(
-	req: Request,
 	user: UserContext,
+	host: string,
 	groupId: string,
 	accountIn: CalendarAccountCreate
 ) {
@@ -317,21 +312,21 @@ export async function addCalendarAccount(
 		groupId
 	};
 	const id = await addOAuthAccount(oauthAccountIn);
-	const [account] = await getCalendarAccounts(req, user, { id });
+	const [account] = await getCalendarAccounts(user, host, { id });
 	return account;
 }
 
 /**
  * Update calendar account
- * @param req The express request
  * @param user User executing the update
+ * @param host Host portion of public URL
  * @param groupId Working group identifier
  * @param id Calendar account identifier
  * @param changes Calendar account change object
  */
 export async function updateCalendarAccount(
-	req: Request,
 	user: UserContext,
+	host: string,
 	groupId: string,
 	id: number,
 	changes: CalendarAccountChange
@@ -343,7 +338,7 @@ export async function updateCalendarAccount(
 	});
 	if (!oauthAccount) throw new NotFoundError(`Calendar account id=${id} not found`);
 	await updateOAuthAccount(groupId, id, changes);
-	const [account] = await getCalendarAccounts(req, user, { id });
+	const [account] = await getCalendarAccounts(user, host, { id });
 	return account;
 }
 
@@ -360,12 +355,12 @@ export async function deleteCalendarAccount(groupId: string, id: number) {
 
 /**
  * Revoke calendar account authorization
- * @param req The express request
  * @param user User revoking authorization
+ * @param host Host portion of public URL
  * @param groupId Working group identifier
  * @param id Calendar account identifier
  */
-export async function revokeAuthCalendarAccount(req: Request, user: UserContext, groupId: string, id: number) {
+export async function revokeAuthCalendarAccount(user: UserContext, host: string, groupId: string, id: number) {
 	const [oauthAccount] = await getOAuthAccounts({
 		id,
 		groupId,
@@ -391,7 +386,7 @@ export async function revokeAuthCalendarAccount(req: Request, user: UserContext,
 	await setAuthParams(id, null, user.SAPIN);
 	deactivateCalendarAccount(id);
 
-	const [accountOut] = await getCalendarAccounts(req, user, { id });
+	const [accountOut] = await getCalendarAccounts(user, host, { id });
 	return accountOut;
 }
 

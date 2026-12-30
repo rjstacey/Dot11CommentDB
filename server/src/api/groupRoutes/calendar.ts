@@ -10,6 +10,7 @@ import {
 	deleteCalendarAccount
 } from "@/services/meetings/calendar.js";
 import { calendarAccountChangeSchema, calendarAccountCreateSchema } from "@802tools/schemas/calendar.js";
+import { getHost } from "./getHost.js";
 
 function accountIdOrThrow(req: Request): number {
 	const accountId = Number(req.params.accountId);
@@ -40,10 +41,11 @@ function validatePermissions(req: Request, res: Response, next: NextFunction) {
 
 /** Get a list of calendar accounts */
 async function getAccounts(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
 		const user = req.user;
 		const groupId = req.group!.id;
-		const data = await getCalendarAccounts(req, user, { groupId });
+		const data = await getCalendarAccounts(user, host, { groupId });
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -52,11 +54,12 @@ async function getAccounts(req: Request, res: Response, next: NextFunction) {
 
 /** Add a calendar account */
 async function addAccount(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
 		const user = req.user;
 		const groupId = req.group!.id;
 		const account = calendarAccountCreateSchema.parse(req.body);
-		const data = await addCalendarAccount(req, user, groupId, account);
+		const data = await addCalendarAccount(user, host, groupId, account);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -65,12 +68,13 @@ async function addAccount(req: Request, res: Response, next: NextFunction) {
 
 /** Update a calendar account */
 async function updateAccount(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
 		const user = req.user;
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
 		const changes = calendarAccountChangeSchema.parse(req.body);
-		const data = await updateCalendarAccount(req, user, groupId, accountId, changes);
+		const data = await updateCalendarAccount(user, host, groupId, accountId, changes);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -78,12 +82,13 @@ async function updateAccount(req: Request, res: Response, next: NextFunction) {
 }
 
 /** Revoke a calendar account's authorization */
-function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
+async function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
+	const host = getHost(req);
 	try {
 		const user = req.user;
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
-		const data = revokeAuthCalendarAccount(req, user, groupId, accountId);
+		const data = await revokeAuthCalendarAccount(user, host, groupId, accountId);
 		res.json(data);
 	} catch (error) {
 		next(error);
@@ -91,11 +96,11 @@ function revokeAccountAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 /** Remove an account */
-function removeAccount(req: Request, res: Response, next: NextFunction) {
+async function removeAccount(req: Request, res: Response, next: NextFunction) {
 	try {
 		const groupId = req.group!.id;
 		const accountId = accountIdOrThrow(req);
-		const data = deleteCalendarAccount(groupId, accountId);
+		const data = await deleteCalendarAccount(groupId, accountId);
 		res.json(data);
 	} catch (error) {
 		next(error);

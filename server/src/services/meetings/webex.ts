@@ -1,5 +1,4 @@
 import { DateTime } from "luxon";
-import type { Request } from "express";
 import { NotFoundError } from "@/utils/index.js";
 import { WebexClient, WebexAuthParams } from "@/utils/webexClient.js";
 import type { UserContext } from "../users.js";
@@ -92,7 +91,7 @@ function removeWebexAccount(id: number) {
  * Get the URL for authorizing webex access
  *
  * @param user The user executing the request
- * @param host Hostname (from HTTP request)
+ * @param host Host portion of public URL
  * @param id Webex account identifier
  * @returns The URL for authorizing Webex access
  */
@@ -183,11 +182,7 @@ async function activatedWebexAccount(id: number) {
 	throw new NotFoundError(`Active Webex account (id=${id}) not found`);
 }
 
-export async function getWebexAccounts(req: Request, user: UserContext, query?: WebexAccountsQuery) {
-	const proxyHost = req.headers["x-forwarded-host"] as string;
-	const m = /(http[s]?:\/\/[^/]+)\//.exec(req.headers["referer"] || "");
-	const host = m ? m[1] : proxyHost || req.headers.host || "";
-
+export async function getWebexAccounts(user: UserContext, host: string, query?: WebexAccountsQuery) {
 	// Use "get" as a way to remove stale entries from the cache
 	await cleanWebexAccounts();
 
@@ -230,36 +225,36 @@ export async function getWebexAccounts(req: Request, user: UserContext, query?: 
  * Add a Webex account.
  * Just creates a database entry. Instatiation occurs following OAuth2 process.
  *
- * @param req Express request object
  * @param user The user executing the request
+ * @param host Host portion of public URL
  * @param groupId The group identifier for the request
  * @param accountIn Expects a Webex account create object
  * @returns The Webex account object as added.
  */
-export async function addWebexAccount(req: Request, user: UserContext, groupId: string, accountIn: WebexAccountCreate) {
+export async function addWebexAccount(user: UserContext, host: string, groupId: string, accountIn: WebexAccountCreate) {
 	const oauthAccountIn: OAuthAccountCreate = {
 		...accountIn,
 		type: "webex",
 		groupId
 	};
 	const id = await addOAuthAccount(oauthAccountIn);
-	const [account] = await getWebexAccounts(req, user, { id });
+	const [account] = await getWebexAccounts(user, host, { id });
 	return account;
 }
 
 /**
  * Update a Webex account.
  *
- * @param req Express request object
  * @param user The user executing the request
+ * @param host Host portion of public URL
  * @param groupId The group identifier for the request
  * @param id The Webex account identifier.
  * @param changes Webex account change object.
  * @returns The Webex account object as updated.
  */
 export async function updateWebexAccount(
-	req: Request,
 	user: UserContext,
+	host: string,
 	groupId: string,
 	id: number,
 	changes: WebexAccountChange
@@ -271,13 +266,13 @@ export async function updateWebexAccount(
 	});
 	if (!oauthAccount) throw new NotFoundError(`Webex account id=${id} not found`);
 	await updateOAuthAccount(groupId, id, changes);
-	const [account] = await getWebexAccounts(req, user, { id });
+	const [account] = await getWebexAccounts(user, host, { id });
 	return account;
 }
 
 /**
  * Delete a Webex account.
- * If an API has been instatiated, delete that too.
+ * If an API has been instantiated, delete that too.
  *
  * @param id The Webex account identifier.
  * @returns The number of OAuth accounts deleted (0 or 1)
@@ -289,17 +284,17 @@ export async function deleteWebexAccount(groupId: string, id: number): Promise<n
 }
 
 /**
- * Revoke calendar account authorization
- * @param req The express request
+ * Revoke Webex account authorization
  * @param user User revoking authorization
+ * @param host Host portion of public URL
  * @param groupId Working group identifier
- * @param id Calendar account identifier
+ * @param id Webex account identifier
  */
-export async function revokeAuthWebexAccount(req: Request, user: UserContext, groupId: string, id: number) {
+export async function revokeAuthWebexAccount(user: UserContext, host: string, groupId: string, id: number) {
 	const account = await activatedWebexAccount(id);
 	if (account) await account.api.revokeAuth();
 
-	const [accountOut] = await getWebexAccounts(req, user, { id });
+	const [accountOut] = await getWebexAccounts(user, host, { id });
 	if (!accountOut) throw new NotFoundError(`Webex account id=${id} not found`);
 	return accountOut;
 }
