@@ -8,7 +8,7 @@ export function init() {
 	if (!secret) throw new Error("JWT_SECRET not set");
 }
 
-const REVOKED_TOKEN_LIMIT = 1000;
+const REVOKED_TOKEN_LIMIT = 200;
 const revokedTokens = new Set<string>();
 
 function addRevokedToken(jti: string) {

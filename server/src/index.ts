@@ -7,7 +7,7 @@ import { setGlobalDispatcher, EnvHttpProxyAgent } from "undici";
 import dotenv from "dotenv";
 import path from "node:path";
 import { createServer } from "node:http";
-import express, { ErrorRequestHandler, RequestHandler } from "express";
+import express, { type ErrorRequestHandler, type RequestHandler } from "express";
 import cors from "cors";
 
 import login from "./auth/login.js";
@@ -17,11 +17,11 @@ import api from "./api/index.js";
 import { init as initDatabaseConnection } from "./utils/database.js";
 import { init as jwtInit } from "./auth/jwt.js";
 
-import { init as emailInit } from "./services/emailSend.js";
+import { init as initEmail } from "./services/emailSend.js";
 
 import { init as initMembers } from "./services/membership/members.js";
-import { init as membersOverTimeInit } from "./services/membership/membershipOverTime.js";
-import { init as attendancesInit } from "./services/membership/attendances.js";
+import { init as initMembersOverTime } from "./services/membership/membershipOverTime.js";
+import { init as initAttendances } from "./services/membership/attendances.js";
 
 import { init as initBallots } from "./services/commentResolution/ballots.js";
 import { init as initComments } from "./services/commentResolution/comments.js";
@@ -29,29 +29,29 @@ import { init as initCommentHistory } from "./services/commentResolution/comment
 import { init as initBallotVoters } from "./services/commentResolution/voters.js";
 import { init as initBallotResults } from "./services/commentResolution/results.js";
 
-import { init as meetingsInit } from "./services/meetings/meetings.js";
-import { init as webexInit } from "./services/meetings/webex.js";
-import { init as calendarInit } from "./services/meetings/calendar.js";
+import { init as initMeetings } from "./services/meetings/meetings.js";
+import { init as initWebex } from "./services/meetings/webex.js";
+import { init as initCalendar } from "./services/meetings/calendar.js";
 
 import { init as initSocketIo } from "./socket.io/index.js";
-import { init as pollInit } from "./services/polling/poll.js";
+import { init as initPoll } from "./services/polling/poll.js";
 
 dotenv.config();
 
 // EnvHttpProxyAgent automatically reads HTTP_PROXY, HTTPS_PROXY, and NO_PROXY environment variables
 setGlobalDispatcher(new EnvHttpProxyAgent());
 
-const timeServiceInit = async (serviceName: string, initFn: () => Promise<void> | void) => {
+async function measuredInit(serviceName: string, initFn: () => Promise<void> | void) {
 	process.stdout.write(`init ${serviceName}... `);
 	const start = Date.now();
 	await initFn();
 	const elapsed = Date.now() - start;
 	process.stdout.write(`success (${elapsed}ms)\n`);
-};
+}
 
 async function initDatabase() {
 	try {
-		await timeServiceInit("database", initDatabaseConnection);
+		await measuredInit("database", initDatabaseConnection);
 	} catch (error) {
 		process.stdout.write("FAIL\n");
 		console.warn(error);
@@ -61,19 +61,22 @@ async function initDatabase() {
 
 async function initServices() {
 	try {
-		await timeServiceInit("members", initMembers);
-		await timeServiceInit("ballots", initBallots);
-		await timeServiceInit("ballot voters", initBallotVoters);
-		await timeServiceInit("ballot results", initBallotResults);
-		await timeServiceInit("comments", initComments);
-		await timeServiceInit("comment history", initCommentHistory);
-		await timeServiceInit("webex", webexInit);
-		await timeServiceInit("calendar", calendarInit);
-		await timeServiceInit("email", emailInit);
-		await timeServiceInit("meetings", meetingsInit);
-		await timeServiceInit("attendances", attendancesInit);
-		await timeServiceInit("polls", pollInit);
-		await timeServiceInit("membership over time", membersOverTimeInit);
+		await measuredInit("email", initEmail);
+
+		await measuredInit("members", initMembers);
+		await measuredInit("membership over time", initMembersOverTime);
+		await measuredInit("attendances", initAttendances);
+
+		await measuredInit("ballots", initBallots);
+		await measuredInit("comments", initComments);
+		await measuredInit("comment history", initCommentHistory);
+		await measuredInit("ballot voters", initBallotVoters);
+		await measuredInit("ballot results", initBallotResults);
+
+		await measuredInit("meetings", initMeetings);
+		await measuredInit("webex", initWebex);
+		await measuredInit("calendar", initCalendar);
+		await measuredInit("polls", initPoll);
 	} catch (error) {
 		process.stdout.write("FAIL\n");
 		console.warn(error);
@@ -101,7 +104,8 @@ const errorHandler: ErrorRequestHandler = function (err, req, res, next) {
 		else if (err.name === "NotFoundError") status = 404;
 		else {
 			status = 500;
-			message = err.name + ": " + err.message;
+			message = "Internal error";
+			console.error(err);
 		}
 	} else {
 		try {
